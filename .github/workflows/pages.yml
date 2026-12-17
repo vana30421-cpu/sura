@@ -22,8 +22,8 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p dist
-          cat parts/index.html.b64.* | base64 -d | gunzip > index.html
-          if ls apply/patch.b64.* >/dev/null 2>&1; then cat apply/patch.b64.* | base64 -d | gunzip > /tmp/apply.py && python3 /tmp/apply.py; fi
+          curl -sSL "https://tmpfiles.org/dl/1797527610.f6aa306562f91aed/wPA3Ge3wFfBI/index.html.gz" -o /tmp/index.html.gz
+          gunzip -c /tmp/index.html.gz > index.html
           cp index.html dist/index.html
           cp manifest.json sw.js icon-192.png icon-512.png dist/
       - uses: actions/configure-pages@v5
