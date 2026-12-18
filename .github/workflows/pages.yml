@@ -22,8 +22,10 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p dist
-          curl -sSL "https://tmpfiles.org/dl/1797527610.f6aa306562f91aed/wPA3Ge3wFfBI/index.html.gz" -o /tmp/index.html.gz
-          gunzip -c /tmp/index.html.gz > index.html
+          if [ ! -s index.html ]; then
+            curl -sSL "https://tmpfiles.org/dl/1797527610.f6aa306562f91aed/wPA3Ge3wFfBI/index.html.gz" -o /tmp/index.html.gz
+            gunzip -c /tmp/index.html.gz > index.html
+          fi
           cp index.html dist/index.html
           cp manifest.json sw.js icon-192.png icon-512.png dist/
       - uses: actions/configure-pages@v5
