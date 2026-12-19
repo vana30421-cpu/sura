@@ -1,4 +1,4 @@
-const CACHE = 'sura-v17';
+const CACHE = 'sura-v18';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
-  // Офлайн-доступ к приложению важнее кэша: сеть первая, кэш - запасной вариант.
+  // Network-first для HTML и навигации, чтобы не отдавать stale index.html
   const isAppFile = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
   if (isAppFile) {
     e.respondWith(
