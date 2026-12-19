@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           git show c4b3aaceb0485d95102c416235aa3a123e17e9be:lifeos/index.html > lifeos/index.html
-          sed -i 's/<script src=/<script fetchpriority="low" src=/g' lifeos/index.html
+          sed -i 's/<script defer src=/<script defer fetchpriority="low" src=/g' lifeos/index.html
           test -s lifeos/index.html
       - name: Assemble site
         run: |
