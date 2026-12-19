@@ -28,6 +28,7 @@ jobs:
           gunzip -c /tmp/index.html.gz > index.html
           test -s index.html
           cp index.html dist/index.html
+          cp -r lifeos dist/lifeos
           cp manifest.json sw.js icon-192.png icon-512.png dist/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -1,0 +1,5 @@
+/* LIFEOS Android effects bridge 2.1 — single renderer, low-cost mode */
+(function(){'use strict';
+function refresh(){if(typeof window.startEffects==='function')window.startEffects();}
+function boot(){refresh();var queued=false;var observer=new MutationObserver(function(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;refresh();});});observer.observe(document.body,{attributes:true,attributeFilter:['class','data-lifeos-effects']});document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh();});window.addEventListener('pageshow',refresh);window.LIFEOS_EFFECTS={refresh:refresh,version:'2.1-single-renderer',current:function(){return (document.body.className.match(/theme-([\\w-]+)/)||[])[1]||'dark';}};}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();})();
