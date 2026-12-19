@@ -21,10 +21,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Assemble site
         run: |
+          set -euo pipefail
           mkdir -p dist
-          if [ ! -s index.html ]; then
-            curl -fsSL "https://sura-file.vana30421.workers.dev/" -o index.html
-          fi
+          cat parts/index.html.gz.b64.* > /tmp/index.html.gz.b64
+          base64 -d /tmp/index.html.gz.b64 > /tmp/index.html.gz
+          gunzip -c /tmp/index.html.gz > index.html
           test -s index.html
           cp index.html dist/index.html
           cp manifest.json sw.js icon-192.png icon-512.png dist/
