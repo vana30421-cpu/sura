@@ -1,10 +1,10 @@
-const CACHE = 'sura-v18';
+const CACHE = 'sura-v19';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
-  self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
+
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
@@ -12,32 +12,24 @@ self.addEventListener('activate', e => {
       .then(() => self.clients.claim())
   );
 });
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-
-  // Network-first для HTML и навигации, чтобы не отдавать stale index.html
-  const isAppFile = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
-  if (isAppFile) {
+  if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req)
-        .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
-          return res;
-        })
-        .catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
+        .then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); return r; })
+        .catch(() => caches.match('./index.html'))
     );
     return;
   }
-
   e.respondWith(
-    caches.match(req).then(r => r || fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
-      return res;
+    caches.match(req).then(hit => hit || fetch(req).then(r => {
+      if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); }
+      return r;
     }))
   );
 });
