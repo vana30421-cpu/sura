@@ -18,6 +18,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
+  // Network-first для HTML и навигации, чтобы не отдавать stale index.html
   const isAppFile = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
   if (isAppFile) {
     e.respondWith(
