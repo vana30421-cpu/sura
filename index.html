@@ -758,6 +758,19 @@ views.kanban=(root)=>{
  let html='<div class="page-head"><div><h1 class="page-title">Канбан-доски</h1></div><div style="display:flex;gap:8px"><button class="btn sm" onclick="toggleKanbanView()">'+(S.kanbanView==='board'?'Список':'Доска')+'</button><button class="btn primary" onclick="openGoal()">+ Цель</button></div></div>';
  html+='<div class="quickadd"><input id="quickGoal" placeholder="Быстро добавить задачу…" onkeydown="if(event.key===\'Enter\'){event.preventDefault();quickAddGoal()}"><button class="btn primary" type="button" onclick="quickAddGoal()">Добавить</button><button class="micbtn" id="micQuick" type="button" title="Голосовой ввод" aria-label="Голосовой ввод" onclick="toggleVoice(\'quickGoal\',this)"></button></div>';
  const list=S.goals.filter(g=>g.space===S.currentSpace);
+ const projNames=[...new Set(list.map(g=>(g.project||'Без проекта')))];
+ const plannedCount=list.filter(g=>g.column==='planned'&&!g.done).length;
+ const ktab=S.kanbanTab||'tasks';
+ html+='<div class="seg" style="margin-bottom:12px">'+[['projects','Проекты',projNames.length],['tasks','Задачи',list.length]].map(t=>'<button class="'+(ktab===t[0]?'active':'')+'" onclick="setKanbanTab(\''+t[0]+'\')">'+t[1]+' <span style="opacity:.7">'+t[2]+'</span></button>').join('')+'</div>';
+ html+='<div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;margin-bottom:12px"><div style="font-size:14px">Запланировано <b>'+plannedCount+'</b></div><button class="btn sm" type="button" title="Добавить в «Запланировано»" aria-label="Добавить в Запланировано" onclick="openGoal(null,\'planned\')">+</button></div>';
+ if(ktab==='projects'){
+  html+='<div class="klist">';
+  projNames.forEach(pn=>{const items=list.filter(g=>(g.project||'Без проекта')===pn);const doneN=items.filter(g=>g.done).length;html+='<div class="krow" style="cursor:pointer" onclick="S.kanbanProject=(S.kanbanProject===pn?null:pn);render()"><div class="krow-title">📁 '+esc(pn)+' <span class="pill muted">'+items.length+'</span>'+(doneN?'<span class="pill muted">✓ '+doneN+'</span>':'')+'</div><span class="pill muted">'+Math.round(doneN/Math.max(1,items.length)*100)+'%</span></div>';if(S.kanbanProject===pn){items.forEach(g=>{html+='<div class="krow '+(g.done?'done':'')+'" style="margin-left:18px"><input type="checkbox" '+(g.done?'checked':'')+' onchange="toggleGoalDone(\''+g.id+'\',this.checked)"><div class="krow-title"><span class="pdot pdot-'+(g.priority||'medium')+'"></span>'+esc(g.title)+'</div><span class="pill muted">'+(COLS.find(c=>c[0]===g.column)||['',''])[1]+'</span></div>'})}});
+  if(projNames.length===0)html+=emptyBox('','Проектов пока нет','Добавьте задачу с проектом — он появится здесь.','+ Цель','openGoal()');
+  html+='</div>';
+  root.innerHTML=html;
+  return;
+ }
  if(S.kanbanView==='board'){
   html+='<div class="kboard" id="kboard">';
   COLS.forEach(c=>{
@@ -781,6 +794,7 @@ function dragGoal(e,id){dragId=id;try{e.dataTransfer.effectAllowed='move';e.data
 function dropGoal(e,col){e.preventDefault();try{e.currentTarget.classList.remove('drag')}catch(err){}const id=dragId||(e.dataTransfer&&e.dataTransfer.getData&&e.dataTransfer.getData('text/plain'));if(id){dragId=null;moveGoal(id,col)}}
 function moveGoalBy(id,dir){const g=S.goals.find(x=>x.id===id);if(!g)return;const i=COLS.findIndex(c=>c[0]===g.column);const ni=Math.max(0,Math.min(COLS.length-1,(i<0?0:i)+dir));if(ni===i)return;moveGoal(id,COLS[ni][0])}
 function toggleKanbanView(){S.kanbanView=S.kanbanView==='board'?'list':'board';save();render()}
+function setKanbanTab(t){S.kanbanTab=t;save();render()}
 function toggleGoalDone(id,v){const g=S.goals.find(x=>x.id===id);if(!g)return;g.done=v;if(v){g.column='today';g.doneAt=Date.now();logFeed('Цель выполнена: '+g.title,'')}else delete g.doneAt;save();render()}
 function moveGoal(id,col){const g=S.goals.find(x=>x.id===id);if(!g)return;g.column=col;logFeed('Цель перемещена: '+g.title+' → '+COLS.find(c=>c[0]===col)[1],'');save();render()}
 function deleteGoal(id){if(!confirm('Удалить цель?'))return;const g=S.goals.find(x=>x.id===id);S.goals=S.goals.filter(x=>x.id!==id);logFeed('Удалена цель: '+(g?g.title:''),'');save();render()}
