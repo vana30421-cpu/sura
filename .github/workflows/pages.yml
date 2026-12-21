@@ -4,11 +4,26 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Restore LifeOS index.html
+        run: |
+          set -euo pipefail
+          git show c4b3aaceb0485d95102c416235aa3a123e17e9be:lifeos/index.html > lifeos/index.html
+          sed -i 's/<script defer src=/<script defer fetchpriority="low" src=/g' lifeos/index.html
+          test -s lifeos/index.html
       - name: Assemble site
         run: |
           set -euo pipefail
@@ -18,3 +33,16 @@ jobs:
           gunzip -c /tmp/index.html.gz > index.html
           test -s index.html
           cp index.html dist/index.html
+          cp -r lifeos dist/lifeos
+          cp manifest.json sw.js icon-192.png icon-512.png dist/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
