@@ -1,0 +1,56 @@
+name: Deploy Sura to Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore LifeOS index.html
+        run: |
+          set -euo pipefail
+          git show c4b3aaceb0485d95102c416235aa3a123e17e9be:lifeos/index.html > lifeos/index.html
+          sed -i 's/<script defer src=/<script defer fetchpriority="low" src=/g' lifeos/index.html
+          test -s lifeos/index.html
+      - name: Apply LifeOS declension fix
+        run: |
+          set -euo pipefail
+          git apply lifeos/declension.patch
+          grep -q "раздела" lifeos/app.js
+      - name: Assemble site
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cat parts/index.html.gz.b64.* | base64 -d | gunzip > dist/index.html
+          test -s dist/index.html
+          cp -r lifeos dist/lifeos
+          cp manifest.json sw.js icon-192.png icon-512.png dist/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
