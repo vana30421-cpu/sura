@@ -2134,7 +2134,7 @@ if(!location.hash)location.hash='#/home';
 render();
 if(needsOnboarding())openOnboarding(0);
 if(loadNotice)toast(loadNotice);
-if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').then(r=>{try{r.update()}catch(e){}}).catch(()=>{})})}
 (function(){var b=document.getElementById('offlineBar');if(!b)return;function u(){var off=!navigator.onLine;b.classList.toggle('show',off);document.body.style.paddingBottom=off?'44px':'';}window.addEventListener('offline',u);window.addEventListener('online',u);u();})();
 </script>
 </body>
