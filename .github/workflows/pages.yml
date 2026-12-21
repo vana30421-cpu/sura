@@ -27,6 +27,11 @@ jobs:
           git show c4b3aaceb0485d95102c416235aa3a123e17e9be:lifeos/index.html > lifeos/index.html
           sed -i 's/<script defer src=/<script defer fetchpriority="low" src=/g' lifeos/index.html
           test -s lifeos/index.html
+      - name: Apply LifeOS declension fix
+        run: |
+          set -euo pipefail
+          git apply lifeos/declension.patch
+          grep -q "раздела" lifeos/app.js
       - name: Assemble site
         run: |
           set -euo pipefail
@@ -42,10 +47,6 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
