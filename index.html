@@ -395,9 +395,12 @@ body[data-theme="light"] .gnode{box-shadow:0 6px 18px rgba(60,40,120,.12)}
  .btn{padding:8px 12px;font-size:13px}
  .chartwrap{padding:12px}
 }
+.offline-bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#fbbf24;color:#1b1836;font-size:12.5px;font-weight:600;text-align:center;padding:8px 12px;padding-bottom:calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.3)}
+.offline-bar.show{display:block}
 </style>
 </head>
 <body>
+<div class="offline-bar" id="offlineBar" role="status" aria-live="polite">Нет сети — изменения сохранятся на устройстве</div>
 <div class="topbar">
  <button class="icon-btn" id="menuBtn" aria-label="Меню"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
  <div style="display:flex;align-items:center;gap:8px"><span class="logo" style="width:30px;height:30px;font-size:14px">S</span><b>Sura</b></div>
@@ -2132,6 +2135,7 @@ render();
 if(needsOnboarding())openOnboarding(0);
 if(loadNotice)toast(loadNotice);
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}
+(function(){var b=document.getElementById('offlineBar');if(!b)return;function u(){var off=!navigator.onLine;b.classList.toggle('show',off);document.body.style.paddingBottom=off?'44px':'';}window.addEventListener('offline',u);window.addEventListener('online',u);u();})();
 </script>
 </body>
 </html>
