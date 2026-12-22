@@ -32,6 +32,8 @@ jobs:
           set -euo pipefail
           git apply lifeos/declension.patch
           grep -q "раздела" lifeos/app.js
+      - name: Rebuild parts from index.html
+        run: bash tools/rebuild-parts.sh
       - name: Assemble site
         run: |
           set -euo pipefail
@@ -47,10 +49,6 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
