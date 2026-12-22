@@ -12,6 +12,10 @@ repls = [
  ("class=\"pill muted\"> '+esc(g.project",
   "class=\"pill muted\">📌 '+esc(g.project"),
  ("📁 ", "📌 "),
+ ("    <a class=\"nav-item\" data-route=\"analytics\" href=\"#/analytics\"><span class=\"nav-ico\" aria-hidden=\"true\"></span>Аналитика</a>\n    <a class=\"nav-item\" data-route=\"archive\" href=\"#/archive\"><span class=\"nav-ico\" aria-hidden=\"true\"></span>Архив</a>",
+  "    <a class=\"nav-item\" data-route=\"archive\" href=\"#/archive\"><span class=\"nav-ico\" aria-hidden=\"true\"></span>Архив</a>"),
+ ("   <div class=\"nav-section\">\n    <div class=\"space-item\" data-space=\"prima\"><span class=\"sdot\" style=\"background:#f472b6\"></span>Prisma</div>\n   </div>\n  </nav>",
+  "  </nav>"),
 ]
 
 def variants(new):
