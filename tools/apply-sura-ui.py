@@ -9,14 +9,19 @@ repls = [
   "<button data-k=\"project\" title=\"Добавить проект\">+</button><button data-k=\"task\" title=\"Добавить задачу\">+</button><button data-k=\"event\" title=\"Добавить событие\">+</button>"),
  ("(n.collapsed&&hc?'<div class=\"gcount\">Свёрнуто дочерних: '+hc+'</div>':'')",
   "(n.collapsed&&hc?'<div class=\"gcount\">+'+hc+'</div>':'')"),
- ("class=\"pill muted\"> '+esc(g.project", "class=\"pill muted\"> 📌 '+esc(g.project"),
+ ("class=\"pill muted\"> '+esc(g.project",
+  "class=\"pill muted\">📌 '+esc(g.project"),
  ("📁 ", "📌 "),
 ]
 
+def variants(new):
+    return {new, new.replace("📌", " 📌"), new.replace(" 📌", "📌")}
+
 for old, new in repls:
-    if old not in s:
+    if old in s:
+        s = s.replace(old, new, 1)
+    elif not any(v in s for v in variants(new)):
         raise SystemExit("NOT FOUND: " + repr(old[:80]))
-    s = s.replace(old, new, 1)
 
 p.write_text(s, encoding='utf-8')
 print("OK")
