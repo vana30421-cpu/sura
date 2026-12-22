@@ -765,7 +765,7 @@ views.kanban=(root)=>{
  html+='<div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;margin-bottom:12px"><div style="font-size:14px">Запланировано <b>'+plannedCount+'</b></div><button class="btn sm" type="button" title="Добавить в «Запланировано»" aria-label="Добавить в Запланировано" onclick="openGoal(null,\'planned\')">+</button></div>';
  if(ktab==='projects'){
   html+='<div class="klist">';
-  projNames.forEach(pn=>{const items=list.filter(g=>(g.project||'Без проекта')===pn);const doneN=items.filter(g=>g.done).length;html+='<div class="krow" style="cursor:pointer" onclick="S.kanbanProject=(S.kanbanProject===pn?null:pn);render()"><div class="krow-title">📁 '+esc(pn)+' <span class="pill muted">'+items.length+'</span>'+(doneN?'<span class="pill muted">✓ '+doneN+'</span>':'')+'</div><span class="pill muted">'+Math.round(doneN/Math.max(1,items.length)*100)+'%</span></div>';if(S.kanbanProject===pn){items.forEach(g=>{html+='<div class="krow '+(g.done?'done':'')+'" style="margin-left:18px"><input type="checkbox" '+(g.done?'checked':'')+' onchange="toggleGoalDone(\''+g.id+'\',this.checked)"><div class="krow-title"><span class="pdot pdot-'+(g.priority||'medium')+'"></span>'+esc(g.title)+'</div><span class="pill muted">'+(COLS.find(c=>c[0]===g.column)||['',''])[1]+'</span></div>'})}});
+  projNames.forEach(pn=>{const items=list.filter(g=>(g.project||'Без проекта')===pn);const doneN=items.filter(g=>g.done).length;html+='<div class="krow" style="cursor:pointer" onclick="S.kanbanProject=(S.kanbanProject===pn?null:pn);render()"><div class="krow-title">📁 '+esc(pn)+' <span class="pill muted">'+items.length+'</span><button class="icon-btn" style="padding:1px 7px;margin-left:6px" title="Добавить задачу в проект" aria-label="Добавить задачу в проект" data-p="'+esc(pn)+'" onclick="event.stopPropagation();openGoal(null,\'planned\',this.dataset.p)">+</button>'+(doneN?'<span class="pill muted">✓ '+doneN+'</span>':'')+'</div><span class="pill muted">'+Math.round(doneN/Math.max(1,items.length)*100)+'%</span></div>';if(S.kanbanProject===pn){items.forEach(g=>{html+='<div class="krow '+(g.done?'done':'')+'" style="margin-left:18px"><input type="checkbox" '+(g.done?'checked':'')+' onchange="toggleGoalDone(\''+g.id+'\',this.checked)"><div class="krow-title"><span class="pdot pdot-'+(g.priority||'medium')+'"></span>'+esc(g.title)+'</div><span class="pill muted">'+(COLS.find(c=>c[0]===g.column)||['',''])[1]+'</span></div>'})}});
   if(projNames.length===0)html+=emptyBox('','Проектов пока нет','Добавьте задачу с проектом — он появится здесь.','+ Цель','openGoal()');
   html+='</div>';
   root.innerHTML=html;
@@ -798,10 +798,10 @@ function setKanbanTab(t){S.kanbanTab=t;save();render()}
 function toggleGoalDone(id,v){const g=S.goals.find(x=>x.id===id);if(!g)return;g.done=v;if(v){g.column='today';g.doneAt=Date.now();logFeed('Цель выполнена: '+g.title,'')}else delete g.doneAt;save();render()}
 function moveGoal(id,col){const g=S.goals.find(x=>x.id===id);if(!g)return;g.column=col;logFeed('Цель перемещена: '+g.title+' → '+COLS.find(c=>c[0]===col)[1],'');save();render()}
 function deleteGoal(id){if(!confirm('Удалить цель?'))return;const g=S.goals.find(x=>x.id===id);S.goals=S.goals.filter(x=>x.id!==id);logFeed('Удалена цель: '+(g?g.title:''),'');save();render()}
-function openGoal(id,col){
+function openGoal(id,col,project){
  const g=id?S.goals.find(x=>x.id===id):null;
  const body='<div class="field"><label>Текст</label><input name="title" value="'+esc(g?g.title:'')+'" required></div>'+
- '<div class="field"><label>Проект</label><input name="project" value="'+esc(g?g.project:'')+'"></div>'+
+ '<div class="field"><label>Проект</label><input name="project" value="'+esc(g?g.project:(project||''))+'"></div>'+
  '<div class="grid grid-2"><div class="field"><label>Приоритет</label><select name="priority">'+prioOpts(g?g.priority:'medium')+'</select></div>'+
  '<div class="field"><label>Колонка</label><select name="column">'+colOpts(g?g.column:(col||'today'))+'</select></div></div>'+
  '<div class="grid grid-2"><div class="field"><label>Срок</label><input type="date" name="due" value="'+(g&&g.due?g.due:'')+'"></div><div class="field"><label>Пространство</label><select name="space">'+spaceOpts(g?g.space:S.currentSpace)+'</select></div></div>'+
