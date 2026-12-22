@@ -27,7 +27,7 @@ button,input,select,textarea{font:inherit;color:inherit}a{color:inherit;text-dec
 .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;color:var(--muted);cursor:pointer;font-size:14px;transition:.15s}
 .nav-item:hover{background:rgba(255,255,255,.04);color:var(--text)}
 .nav-item.active{background:var(--accent-soft);color:#fff;box-shadow:inset 0 0 0 1px rgba(139,92,246,.35)}
-.nav-ico{width:20px;text-align:center;font-size:15px}
+ .nav-ico{width:18px;height:18px;flex:0 0 18px;opacity:.9}
 .nbadge{margin-left:auto;font-size:10.5px;font-weight:700;background:#f87171;color:#fff;border-radius:999px;padding:1px 7px;line-height:1.5}
 .space-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;color:var(--muted);cursor:pointer;font-size:13.5px;transition:.15s}
 .space-item:hover{background:rgba(255,255,255,.04);color:var(--text)}
@@ -127,6 +127,8 @@ button,input,select,textarea{font:inherit;color:inherit}a{color:inherit;text-dec
 .cev.done{opacity:.55;text-decoration:line-through}
 .cev.canceled{opacity:.4;filter:grayscale(.6)}
 .cev.past{opacity:.45;filter:grayscale(.5)}
+.cev.thinking{opacity:.6;filter:saturate(.6);border:1px dashed rgba(255,255,255,.45)}
+.cev.done{opacity:.55;filter:grayscale(.3)}
 .nowline{position:absolute;left:0;right:0;height:2px;background:#f87171;z-index:5;pointer-events:none}
 .nowline::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#f87171}
 .month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -395,6 +397,12 @@ body[data-theme="light"] .gnode{box-shadow:0 6px 18px rgba(60,40,120,.12)}
  .btn{padding:8px 12px;font-size:13px}
  .chartwrap{padding:12px}
 }
+body.sb-collapsed .sidebar{display:none}
+body.sb-collapsed .main{padding-left:64px}
+.sb-show{display:none;position:fixed;left:12px;top:14px;z-index:45;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;align-items:center;justify-content:center}
+body.sb-collapsed .sb-show{display:flex}
+.sb-hide{margin-left:auto;border:0;background:transparent;color:var(--muted);cursor:pointer;padding:4px;border-radius:8px;display:flex;align-items:center}
+.sb-hide:hover{background:rgba(255,255,255,.06);color:var(--text)}
 .offline-bar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#fbbf24;color:#1b1836;font-size:12.5px;font-weight:600;text-align:center;padding:8px 12px;padding-bottom:calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.3)}
 .offline-bar.show{display:block}
 </style>
@@ -404,12 +412,14 @@ body[data-theme="light"] .gnode{box-shadow:0 6px 18px rgba(60,40,120,.12)}
 <div class="topbar">
  <button class="icon-btn" id="menuBtn" aria-label="Меню"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
  <div style="display:flex;align-items:center;gap:8px"><span class="logo" style="width:30px;height:30px;font-size:14px">S</span><b>Sura</b></div>
+ <div class="topbar-controls" id="topBarControls" style="display:flex;gap:6px;align-items:center;margin-left:auto"><button class="icon-btn sm" id="themeToggle" aria-label="Переключить тему" title="Тёмная / светлая тема" style="width:28px;height:28px;padding:4px 6px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9 8 8 0 0 1-9-9Z"/></svg></button><span id="topClock" style="font-size:12px;color:var(--muted);min-width:42px;text-align:center">--:--</span><button class="icon-btn sm" id="notifyToggle" aria-label="Уведомления" title="Уведомления" style="width:28px;height:28px;padding:4px 6px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></button><button class="icon-btn sm" id="wifiToggle" aria-label="Сеть" title="Сеть" style="width:28px;height:28px;padding:4px 6px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg></button></div>
  <div class="topbar-space" id="topSpace"></div>
 </div>
+<button type="button" class="sb-show" id="sbShow" aria-label="Показать боковую панель" title="Показать панель"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
 <div class="overlay" id="overlay"></div>
 <div class="app">
  <aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="logo">S</div><div><div class="brand-name">Sura</div><div class="brand-sub">Ваш личный помощник</div></div></div>
+  <div class="brand"><div class="logo">S</div><div><div class="brand-name">Sura</div><div class="brand-sub">Ваш личный помощник</div></div><button type="button" class="sb-hide" id="sbHide" aria-label="Скрыть боковую панель" title="Скрыть панель"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
   <div class="searchbox" role="button" tabindex="0" aria-label="Поиск и команды" onclick="openSearch()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSearch()}"><span></span><span>Поиск…</span><kbd>Ctrl K</kbd></div>
   <nav aria-label="Разделы">
    <div class="nav-section">
@@ -426,10 +436,10 @@ body[data-theme="light"] .gnode{box-shadow:0 6px 18px rgba(60,40,120,.12)}
    <div class="nav-section"><div class="nav-label">Целеполагание</div>
     <a class="nav-item" data-route="goalmap" href="#/goalmap"><span class="nav-ico" aria-hidden="true"></span>Карта целей</a>
     <a class="nav-item" data-route="kanban" href="#/kanban"><span class="nav-ico" aria-hidden="true"></span>Канбан-доски</a>
-    <a class="nav-item" data-route="budgets" href="#/budgets"><span class="nav-ico" aria-hidden="true">⏱</span>Бюджеты времени</a>
+    <a class="nav-item" data-route="budgets" href="#/budgets"><span class="nav-ico" aria-hidden="true"></span>Бюджеты времени</a>
    </div>
    <div class="nav-section"><div class="nav-label">LifeOS</div>
-    <a class="nav-item" data-route="lifeos" href="#/lifeos"><span class="nav-ico" aria-hidden="true">🧠</span>LifeOS и Jarvis</a>
+    <a class="nav-item" data-route="lifeos" href="#/lifeos"><span class="nav-ico" aria-hidden="true"></span>LifeOS и Jarvis</a>
    </div>
    <div class="nav-section"><div class="nav-label">Исполнение</div>
     <a class="nav-item" data-route="calendar" href="#/calendar"><span class="nav-ico" aria-hidden="true"></span>Календарь</a>
@@ -440,6 +450,7 @@ body[data-theme="light"] .gnode{box-shadow:0 6px 18px rgba(60,40,120,.12)}
    </div>
    <div class="nav-section"><div class="nav-label">Аналитика</div>
     <a class="nav-item" data-route="heatmap" href="#/heatmap"><span class="nav-ico" aria-hidden="true"></span>Тепловая карта</a>
+    <a class="nav-item" data-route="besttools" href="#/besttools"><span class="nav-ico" aria-hidden="true"></span>Лучшие места 2026</a>
     <a class="nav-item" data-route="review" href="#/review"><span class="nav-ico" aria-hidden="true"></span>Недельный обзор</a>
     <a class="nav-item" data-route="analytics" href="#/analytics"><span class="nav-ico" aria-hidden="true"></span>Аналитика</a>
    </div>
@@ -618,7 +629,7 @@ function seedDemo(st){
  st.currentSpace='focal';
  return st;
 }
-function render(){if(typeof VOICE!=='undefined'&&VOICE.active)stopVoice();const sb=document.getElementById('sidebar'),ov=document.getElementById('overlay');if(sb)sb.classList.remove('open');if(ov)ov.classList.remove('show');const rb=document.getElementById('reqBadge');if(rb){const n=S.requests.filter(x=>x.status==='pending'&&(!x.space||x.space===S.currentSpace)).length;rb.textContent=n;rb.hidden=!n}const r=(location.hash.replace(/^#\/?/,'')||'home');const v=document.getElementById('view');document.querySelectorAll('.nav-item').forEach(a=>a.classList.toggle('active',a.dataset.route===r));document.querySelectorAll('.space-item').forEach(a=>a.classList.toggle('active',a.dataset.space===S.currentSpace));const top=document.getElementById('topSpace');top.textContent=curSpace().name;const pb=document.getElementById('profileBox');if(pb){pb.innerHTML='<div class="profile-ava">'+esc(S.profile.emoji||'')+'</div><div style="min-width:0"><div style="font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(S.profile.name||'Профиль')+'</div><div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(S.profile.role||'Настроить профиль')+'</div></div>'}const fn=views[r]||views.home;v.innerHTML='';fn(v);window.scrollTo(0,0)}
+function render(){if(typeof VOICE!=='undefined'&&VOICE.active)stopVoice();const sb=document.getElementById('sidebar'),ov=document.getElementById('overlay');if(sb)sb.classList.remove('open');if(ov)ov.classList.remove('show');const rb=document.getElementById('reqBadge');if(rb){const n=S.requests.filter(x=>x.status==='pending'&&(!x.space||x.space===S.currentSpace)).length;rb.textContent=n;rb.hidden=!n}const r=(location.hash.replace(/^#\/?/,'')||'home');const v=document.getElementById('view');document.querySelectorAll('.nav-item').forEach(a=>a.classList.toggle('active',a.dataset.route===r));document.querySelectorAll('.space-item').forEach(a=>a.classList.toggle('active',a.dataset.space===S.currentSpace));const top=document.getElementById('topSpace');top.textContent=curSpace().name;const pb=document.getElementById('profileBox');if(pb){pb.innerHTML='<div class="profile-ava">'+esc(S.profile.emoji||'')+'</div><div style="min-width:0"><div style="font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(S.profile.name||'Профиль')+'</div><div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(S.profile.role||'Настроить профиль')+'</div></div>'}const fn=views[r]||views.home;v.innerHTML='';fn(v);paintNavIcons();window.scrollTo(0,0)}
 window.addEventListener('hashchange',render);
 document.getElementById('menuBtn').addEventListener('click',()=>{document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('show')});
 document.getElementById('overlay').addEventListener('click',()=>{document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show')});
@@ -766,7 +777,7 @@ views.kanban=(root)=>{
  html+='<div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;margin-bottom:12px"><div style="font-size:14px">Запланировано <b>'+plannedCount+'</b></div><button class="btn sm" type="button" title="Добавить в «Запланировано»" aria-label="Добавить в Запланировано" onclick="openGoal(null,\'planned\')">+</button></div>';
  if(ktab==='projects'){
   html+='<div class="klist">';
-  projNames.forEach(pn=>{const items=list.filter(g=>(g.project||'Без проекта')===pn);const doneN=items.filter(g=>g.done).length;html+='<div class="krow" style="cursor:pointer" onclick="S.kanbanProject=(S.kanbanProject===pn?null:pn);render()"><div class="krow-title">📁 '+esc(pn)+' <span class="pill muted">'+items.length+'</span><button class="icon-btn" style="padding:1px 7px;margin-left:6px" title="Добавить задачу в проект" aria-label="Добавить задачу в проект" data-p="'+esc(pn)+'" onclick="event.stopPropagation();openGoal(null,\'planned\',this.dataset.p)">+</button>'+(doneN?'<span class="pill muted">✓ '+doneN+'</span>':'')+'</div><span class="pill muted">'+Math.round(doneN/Math.max(1,items.length)*100)+'%</span></div>';if(S.kanbanProject===pn){items.forEach(g=>{html+='<div class="krow '+(g.done?'done':'')+'" style="margin-left:18px"><input type="checkbox" '+(g.done?'checked':'')+' onchange="toggleGoalDone(\''+g.id+'\',this.checked)"><div class="krow-title"><span class="pdot pdot-'+(g.priority||'medium')+'"></span>'+esc(g.title)+'</div><span class="pill muted">'+(COLS.find(c=>c[0]===g.column)||['',''])[1]+'</span></div>'})}});
+  projNames.forEach(pn=>{const items=list.filter(g=>(g.project||'Без проекта')===pn);const doneN=items.filter(g=>g.done).length;html+='<div class="krow" style="cursor:pointer" onclick="S.kanbanProject=(S.kanbanProject===pn?null:pn);render()"><div class="krow-title">📌 '+esc(pn)+' <span class="pill muted">'+items.length+'</span><button class="icon-btn" style="padding:1px 7px;margin-left:6px" title="Добавить задачу в проект" aria-label="Добавить задачу в проект" data-p="'+esc(pn)+'" onclick="event.stopPropagation();openGoal(null,\'planned\',this.dataset.p)">+</button>'+(doneN?'<span class="pill muted">✓ '+doneN+'</span>':'')+'</div><span class="pill muted">'+Math.round(doneN/Math.max(1,items.length)*100)+'%</span></div>';if(S.kanbanProject===pn){items.forEach(g=>{html+='<div class="krow '+(g.done?'done':'')+'" style="margin-left:18px"><input type="checkbox" '+(g.done?'checked':'')+' onchange="toggleGoalDone(\''+g.id+'\',this.checked)"><div class="krow-title"><span class="pdot pdot-'+(g.priority||'medium')+'"></span>'+esc(g.title)+'</div><span class="pill muted">'+(COLS.find(c=>c[0]===g.column)||['',''])[1]+'</span></div>'})}});
   if(projNames.length===0)html+=emptyBox('','Проектов пока нет','Добавьте задачу с проектом — он появится здесь.','+ Цель','openGoal()');
   html+='</div>';
   root.innerHTML=html;
@@ -777,7 +788,7 @@ views.kanban=(root)=>{
   COLS.forEach(c=>{
    const items=list.filter(g=>g.column===c[0]);
    html+='<div class="kcol" data-col="'+c[0]+'" ondragover="event.preventDefault();this.classList.add(\'drag\')" ondragleave="this.classList.remove(\'drag\')" ondrop="dropGoal(event,\''+c[0]+'\')"><div class="kcol-head"><span>'+c[1]+'</span><span class="kcount">'+items.length+'</span></div>';
-   items.forEach(g=>{const gtags=kbTags(g);html+='<div class="kcard '+(g.done?'done':'')+'" draggable="true" tabindex="0" ondragstart="dragGoal(event,\''+g.id+'\')" onkeydown="if(event.key===\'ArrowLeft\'){event.preventDefault();moveGoalBy(\''+g.id+'\',-1)}else if(event.key===\'ArrowRight\'){event.preventDefault();moveGoalBy(\''+g.id+'\',1)}"><input type="checkbox" '+(g.done?'checked':'')+' onchange="toggleGoalDone(\''+g.id+'\',this.checked)"><div class="kcard-body"><div class="kcard-title"><span class="pdot pdot-'+(g.priority||'medium')+'" title="Приоритет: '+PRIO[g.priority||'medium']+'"></span>'+esc(g.title)+'</div><div class="kcard-meta"><span class="pill muted"> '+esc(g.project||'Без проекта')+'</span>'+gtags+(g.due?'<span class="pill '+(g.due<todayISO()&&!g.done?'high':'muted')+'">⏳ '+fmtDate(g.due)+'</span>':'')+'</div></div><div class="kcard-tools"><select onchange="moveGoal(\''+g.id+'\',this.value)">'+colOpts(g.column)+'</select><div style="display:flex;gap:4px"><button class="icon-btn ktimer'+(trackId===g.id?' running':'')+'" style="padding:3px 7px" onclick="toggleGoalTimer(\''+g.id+'\')" title="Таймер задачи" aria-label="'+(trackId===g.id?'Остановить таймер':'Запустить таймер')+' задачи">'+(trackId===g.id?'⏹':'▶')+'</button><button class="icon-btn" style="padding:3px 7px" onclick="openGoalTime(\''+g.id+'\')" title="Править минуты" aria-label="Править минуты задачи">⏱</button></div><div style="font-size:11px;color:var(--muted)" title="Учтённое время"> '+(trackId===g.id?'идёт':'')+' '+fmtMinutes(g.timeMin)+'</div><div style="display:flex;gap:4px"><button class="icon-btn karrow" style="padding:3px 7px" title="Переместить влево" aria-label="Переместить влево" onclick="moveGoalBy(\''+g.id+'\',-1)">◀</button><button class="icon-btn karrow" style="padding:3px 7px" title="Переместить вправо" aria-label="Переместить вправо" onclick="moveGoalBy(\''+g.id+'\',1)">▶</button></div><div style="display:flex;gap:4px"><button class="icon-btn" style="padding:3px 7px" onclick="openGoal(\''+g.id+'\')" title="Редактировать" aria-label="Редактировать задачу"></button><button class="icon-btn" style="padding:3px 7px" onclick="deleteGoal(\''+g.id+'\')" title="Удалить" aria-label="Удалить задачу">×</button></div></div></div>'});
+   items.forEach(g=>{const gtags=kbTags(g);html+='<div class="kcard '+(g.done?'done':'')+'" draggable="true" tabindex="0" ondragstart="dragGoal(event,\''+g.id+'\')" onkeydown="if(event.key===\'ArrowLeft\'){event.preventDefault();moveGoalBy(\''+g.id+'\',-1)}else if(event.key===\'ArrowRight\'){event.preventDefault();moveGoalBy(\''+g.id+'\',1)}"><input type="checkbox" '+(g.done?'checked':'')+' onchange="toggleGoalDone(\''+g.id+'\',this.checked)"><div class="kcard-body"><div class="kcard-title"><span class="pdot pdot-'+(g.priority||'medium')+'" title="Приоритет: '+PRIO[g.priority||'medium']+'"></span>'+esc(g.title)+'</div><div class="kcard-meta"><span class="pill muted">📌 '+esc(g.project||'Без проекта')+'</span>'+gtags+(g.due?'<span class="pill '+(g.due<todayISO()&&!g.done?'high':'muted')+'">⏳ '+fmtDate(g.due)+'</span>':'')+'</div></div><div class="kcard-tools"><select onchange="moveGoal(\''+g.id+'\',this.value)">'+colOpts(g.column)+'</select><div style="display:flex;gap:4px"><button class="icon-btn ktimer'+(trackId===g.id?' running':'')+'" style="padding:3px 7px" onclick="toggleGoalTimer(\''+g.id+'\')" title="Таймер задачи" aria-label="'+(trackId===g.id?'Остановить таймер':'Запустить таймер')+' задачи">'+(trackId===g.id?'⏹':'▶')+'</button><button class="icon-btn" style="padding:3px 7px" onclick="openGoalTime(\''+g.id+'\')" title="Править минуты" aria-label="Править минуты задачи">⏱</button></div><div style="font-size:11px;color:var(--muted)" title="Учтённое время"> '+(trackId===g.id?'идёт':'')+' '+fmtMinutes(g.timeMin)+'</div><div style="display:flex;gap:4px"><button class="icon-btn karrow" style="padding:3px 7px" title="Переместить влево" aria-label="Переместить влево" onclick="moveGoalBy(\''+g.id+'\',-1)">◀</button><button class="icon-btn karrow" style="padding:3px 7px" title="Переместить вправо" aria-label="Переместить вправо" onclick="moveGoalBy(\''+g.id+'\',1)">▶</button></div><div style="display:flex;gap:4px"><button class="icon-btn" style="padding:3px 7px" onclick="openGoal(\''+g.id+'\')" title="Редактировать" aria-label="Редактировать задачу"></button><button class="icon-btn" style="padding:3px 7px" onclick="deleteGoal(\''+g.id+'\')" title="Удалить" aria-label="Удалить задачу">×</button></div></div></div>'});
    html+='<button class="btn sm kadd" type="button" onclick="openGoal(null,\''+c[0]+'\')">+ Добавить задачу</button>';
    html+='</div>';
   });
@@ -825,11 +836,11 @@ function mapRestore(stack,pushTo){if(!stack.length){toast('Нет действи
 function mapUndoDo(){mapRestore(mapUndo,mapRedo)}
 function mapRedoDo(){mapRestore(mapRedo,mapUndo)}
 views.goalmap=(root)=>{
- let html='<div class="page-head"><div><h1 class="page-title">Карта целей</h1><div class="page-sub">Визуализируй свои цели</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="mapUndoDo()" title="Отменить" aria-label="Отменить действие">↶</button><button class="btn sm" onclick="mapRedoDo()" title="Повторить" aria-label="Повторить действие">↷</button><button class="btn sm" onclick="zoomMap(-0.1)" aria-label="Уменьшить масштаб">−</button><span id="zoomLabel" style="align-self:center;font-size:12px;color:var(--muted);min-width:42px;text-align:center">'+Math.round((S.mapZoom||1)*100)+'%</span><button class="btn sm" onclick="zoomMap(0.1)" aria-label="Увеличить масштаб">+</button><button class="btn sm" onclick="zoomMap(0,1)" aria-label="Масштаб 100 процентов">100%</button><button class="btn primary" onclick="addMapNode(null)">+ Узел</button><button class="btn" onclick="linkMapNodes()">+ Связь</button><button class="btn sm" onclick="collapseAllMap()" title="Свернуть или развернуть все ветки">Свернуть всё</button><button class="btn sm danger" onclick="deleteMapNode()">Удалить узел</button></div></div>';
+ let html='<div class="page-head"><div><h1 class="page-title">Карта целей</h1><div class="page-sub">Визуализируй свои цели</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" style="margin:0"><button class="'+((S.mapView||'map')==='map'?'active':'')+'" onclick="S.mapView=\'map\';save();render()">Карта целей</button><button class="'+(S.mapView==='budget'?'active':'')+'" onclick="location.hash=\'#/budgets\'">Бюджет жизни</button></div><button class="btn sm" onclick="mapUndoDo()" title="Отменить" aria-label="Отменить действие">↶</button><button class="btn sm" onclick="mapRedoDo()" title="Повторить" aria-label="Повторить действие">↷</button><button class="btn sm" onclick="zoomMap(-0.1)" aria-label="Уменьшить масштаб">−</button><span id="zoomLabel" style="align-self:center;font-size:12px;color:var(--muted);min-width:42px;text-align:center">'+Math.round((S.mapZoom||1)*100)+'%</span><button class="btn sm" onclick="zoomMap(0.1)" aria-label="Увеличить масштаб">+</button><button class="btn sm" onclick="zoomMap(0,1)" aria-label="Масштаб 100 процентов">100%</button><select class="inp" style="padding:6px 8px;font-size:12.5px" onchange="S.mapArrowStyle=this.value;save();renderMap()" title="Стиль стрелок"><option value="round"'+((S.mapArrowStyle||'round')==='round'?' selected':'')+'>Скруглённые</option><option value="straight"'+(S.mapArrowStyle==='straight'?' selected':'')+'>Прямые</option><option value="angle"'+(S.mapArrowStyle==='angle'?' selected':'')+'>Под углом</option></select><button class="btn sm" onclick="S.mapCompact=!S.mapCompact;save();render()" title="Сжатая карта">'+(S.mapCompact?'Развернуть':'Сжать')+'</button><button class="btn sm" onclick="mapFillExample()">Заполнить примером</button><button class="btn sm" onclick="updateMap()" title="Обновить">↻ Обновить</button><button class="btn primary" onclick="addMapNode(null)">+ Узел</button><button class="btn" onclick="linkMapNodes()">+ Связь</button><button class="btn sm" onclick="collapseAllMap()" title="Свернуть или развернуть все ветки">Свернуть всё</button><button class="btn sm danger" onclick="deleteMapNode()">Удалить узел</button></div></div>';
  if(!S.mapNodes.length)html+=emptyBox('','Карта целей пуста','Добавьте первый узел — мечту, цель или проект — и связывайте их ветвями. Кончики веток можно перетаскивать.','+ Узел','addMapNode(null)');
  if(!S.mapNodes.length)html+='<div class="card" style="margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:13px;color:var(--muted);flex:1">Карта пуста. Начните с корня «Жизнь мечты» или создайте свой узел.</span><button class="btn sm primary" onclick="mapQuickRoot()">+ Жизнь мечты</button></div>';
  html+='<div class="mapwrap" id="mapwrap"><svg class="mapsvg" id="mapsvg" width="1800" height="1200"></svg><div class="mapcanvas" id="mapcanvas" style="width:1800px;height:1200px;transform:scale('+(S.mapZoom||1)+')"></div></div>';
- html+='<div class="map-hint">Перетаскивайте узлы. Двойной клик — редактировать. Кружок на ветке — свернуть или развернуть. Тяните пустое место, чтобы двигать карту. Ctrl + колесо — масштаб.</div>';
+ html+='<div class="map-hint">Тепловая карта — приоритетность • Курсор на ветке — сфокусироваться</div>';
  root.innerHTML=html;
  setupMapPan();
  renderMap();
@@ -860,8 +871,8 @@ function renderMap(){
  visibleNodes().forEach(n=>{
   const col=n.color||mapRootColor(n);const k=KINDS[n.kind]||KINDS.goal;const hc=hiddenKidsCount(n);
   const div=document.createElement('div');div.className='gnode'+(S.mapSel===n.id?' sel':'')+(n.collapsed?' collapsed':'');div.style.left=n.x+'px';div.style.top=n.y+'px';div.dataset.id=n.id;
-  div.innerHTML='<div class="gbar" style="background:'+col+'"></div><div class="ghead"><span class="gico">'+esc(n.icon||k[0])+'</span><div class="gtitle">'+esc(n.title)+'</div><button class="gstar'+(n.star?' on':'')+'" title="Важное">'+(n.star?'':'')+'</button></div>'+(n.desc?'<div class="desc">'+esc(n.desc)+'</div>':'')+(n.collapsed&&hc?'<div class="gcount">Свёрнуто дочерних: '+hc+'</div>':'')+
-  '<div class="gtools"><button data-k="project" title="Добавить проект">+ Проект</button><button data-k="task" title="Добавить задачу">+ Задача</button><button data-k="event" title="Добавить событие">+ Событие</button><button data-edit="1" title="Редактировать"></button></div>';
+  div.innerHTML='<div class="gbar" style="background:'+col+'"></div><div class="ghead"><span class="gico">'+esc(n.icon||k[0])+'</span><div class="gtitle">'+esc(n.title)+'</div><button class="gstar'+(n.star?' on':'')+'" title="Важное">'+(n.star?'':'')+'</button></div>'+(n.desc?'<div class="desc">'+esc(n.desc)+'</div>':'')+(n.collapsed&&hc?'<div class="gcount">+'+hc+'</div>':'')+
+  '<div class="gtools"><button data-k="project" title="Добавить проект">+</button><button data-k="task" title="Добавить задачу">+</button><button data-k="event" title="Добавить событие">+</button><button data-edit="1" title="Редактировать"></button></div>';
   canvas.appendChild(div);
   let dragging=false,sx=0,sy=0,ox=0,oy=0,moved=false;
   div.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;dragging=true;moved=false;try{div.setPointerCapture(e.pointerId)}catch(err){}sx=e.clientX;sy=e.clientY;ox=n.x;oy=n.y;div.style.cursor='grabbing'});
@@ -878,7 +889,8 @@ function renderMap(){
 function drawLinks(){
  const svg=document.getElementById('mapsvg');if(!svg)return;svg.innerHTML='';
  const vis=new Set(visibleNodes().map(n=>n.id));const NS='http://www.w3.org/2000/svg';
- const addPath=(x1,y1,x2,y2,color,w,dash)=>{const path=document.createElementNS(NS,'path');path.setAttribute('d','M'+x1+' '+y1+' C'+x1+' '+(y1+50)+','+x2+' '+(y2-50)+','+x2+' '+y2);path.setAttribute('stroke',color);path.setAttribute('stroke-width',w);path.setAttribute('fill','none');if(dash)path.setAttribute('stroke-dasharray',dash);svg.appendChild(path)};
+ const style=S.mapArrowStyle||'round';
+ const addPath=(x1,y1,x2,y2,color,w,dash)=>{const path=document.createElementNS(NS,'path');let d='';if(style==='straight')d='M'+x1+' '+y1+' L'+x2+' '+y2;else if(style==='angle'){const mx=(x1+x2)/2;d='M'+x1+' '+y1+' L'+mx+' '+y1+' L'+mx+' '+y2+' L'+x2+' '+y2}else d='M'+x1+' '+y1+' C'+x1+' '+(y1+50)+','+x2+' '+(y2-50)+','+x2+' '+y2;path.setAttribute('d',d);path.setAttribute('stroke',color);path.setAttribute('stroke-width',w);path.setAttribute('fill','none');if(dash)path.setAttribute('stroke-dasharray',dash);svg.appendChild(path)};
  S.mapNodes.forEach(n=>{
   if(n.parent&&vis.has(n.id)&&vis.has(n.parent)){const p=S.mapNodes.find(x=>x.id===n.parent);if(!p)return;addPath(p.x+95,p.y+58,n.x+95,n.y+6,n.color||mapRootColor(n),2.5)}
  });
@@ -897,6 +909,23 @@ function drawLinks(){
 }
 function toggleCollapse(id){const n=S.mapNodes.find(x=>x.id===id);if(!n)return;mapSnap();n.collapsed=!n.collapsed;save();renderMap()}
 function collapseAllMap(){mapSnap();const parents=new Set(S.mapNodes.filter(n=>n.parent).map(n=>n.parent));const anyOpen=[...parents].some(id=>{const n=S.mapNodes.find(x=>x.id===id);return n&&!n.collapsed});parents.forEach(id=>{const n=S.mapNodes.find(x=>x.id===id);if(n)n.collapsed=anyOpen});save();renderMap()}
+function updateMap(){renderMap();toast('Карта обновлена')}
+function mapFillExample(){
+ if(S.mapNodes.length&&!confirm('Заменить текущую карту примером?'))return;
+ const N=(id,title,desc,x,y,parent,color,kind)=>({id,title,desc,x,y,parent,color,icon:'',kind,star:false,collapsed:false});
+ S.mapNodes=[
+  N('m0','Жизнь мечты','Свободная, здоровая и осознанная жизнь',820,30,null,'#8b5cf6','dream'),
+  N('m1','Здоровье','Энергия и долголетие',60,230,'m0','#f59e0b','goal'),
+  N('m2','Бизнес','Alaba Group и Focal',360,230,'m0','#8b5cf6','goal'),
+  N('m3','Отношения','Семья и близкие',660,230,'m0','#3b82f6','goal'),
+  N('m4','Финансы','Капитал и свобода',960,230,'m0','#ef4444','goal'),
+  N('m5','Обучение','Знания и навыки',1260,230,'m0','#b45309','goal'),
+  N('m6','Марафон 42 км','Подготовка за 6 месяцев',60,360,'m1','#f59e0b','project'),
+  N('m7','Сон 7–8 часов','Ложиться до 23:00',60,470,'m1','#f59e0b','task'),
+  N('m8','Запуск Focal 2.0','Новая версия продукта',360,360,'m2','#8b5cf6','project'),
+  N('m9','Стратегия Alaba 2027','Рост выручки ×2',360,470,'m2','#8b5cf6','project')
+ ];
+ S.mapLinks=[];S.mapSel=null;save();render();toast('Пример карты загружен')}
 function isDescendant(candId,ancestorId){const byId={};S.mapNodes.forEach(n=>byId[n.id]=n);let cur=byId[candId],g=0;while(cur&&cur.parent&&g++<80){if(cur.parent===ancestorId)return true;cur=byId[cur.parent]}return false}
 function editMapNode(id){
  const n=S.mapNodes.find(x=>x.id===id);if(!n)return;
@@ -1024,7 +1053,7 @@ views.calendar=(root)=>{
  let html='<div class="page-head"><div><h1 class="page-title">Календарь</h1><div class="page-sub">'+label+' · перетаскивайте события мышью, чтобы изменить время</div></div></div>';
  html+='<div class="cal-toolbar"><div class="seg" id="seg">';
  [['today','Сегодня'],['day','День'],['3days','3 дня'],['week','Неделя'],['month','Месяц']].forEach(p=>{html+='<button class="'+(mode===p[0]?'active':'')+'" onclick="setCalMode(\''+p[0]+'\')">'+p[1]+'</button>'});
- html+='</div><button class="btn sm" onclick="calShift(-1)">‹</button><button class="btn sm" onclick="calToday()">Сегодня</button><button class="btn sm" onclick="calShift(1)">›</button><span style="font-weight:600;margin-left:6px">'+label+'</span><button class="btn sm" style="margin-left:auto" onclick="openScheduleTemplate()" aria-label="Заполнить расписание по шаблону"> Заполнить по шаблону</button><button class="btn sm primary" onclick="openEvent(null,\''+defDate+'\',\'09:00\')">+ Событие</button></div>';
+ html+='</div><button class="btn sm" onclick="calShift(-1)">‹</button><button class="btn sm" onclick="calToday()">Сегодня</button><button class="btn sm" onclick="calShift(1)">›</button><span style="font-weight:600;margin-left:6px">'+label+'</span><button class="btn sm" onclick="openCalInterval()" title="Интервал сетки" aria-label="Интервал сетки"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg> '+(S.calInterval||30)+' мин</button><button class="btn sm" style="margin-left:auto" onclick="openScheduleTemplate()" aria-label="Заполнить расписание по шаблону"> Заполнить по шаблону</button><button class="btn sm primary" onclick="openEvent(null,\''+defDate+'\',\'09:00\')">+ Событие</button></div>';
  if(mode==='month'){renderMonth(root,html,date);return}
  const cols=days.length;
  html+='<div class="calscroll"><div class="cal" style="--cols:'+cols+'"><div class="cal-head"><div class="cal-hd time"></div>';
@@ -1070,6 +1099,7 @@ function calLabel(mode,days){
 }
 function setCalMode(m){S.calMode=m;if(m==='today')S.calDate=todayISO();save();render()}
 function calToday(){S.calDate=todayISO();save();render()}
+function openCalInterval(){openModal({title:'Интервал сетки',body:'<div class="field"><label>Шаг сетки</label><select name="iv">'+[15,30,60].map(v=>'<option value="'+v+'"'+((S.calInterval||30)===v?' selected':'')+'>'+v+' минут</option>').join('')+'</select></div>',submitText:'Применить',onSubmit:f=>{S.calInterval=+fv(f,'iv')||30;save();toast('Интервал: '+S.calInterval+' мин');render();return true}})}
 function calShift(n){const m=S.calMode;if(m==='month'){const d=parseISO(S.calDate);S.calDate=toISO(new Date(d.getFullYear(),d.getMonth()+n,1))}else if(m==='week')S.calDate=addDays(S.calDate,n*7);else if(m==='3days')S.calDate=addDays(S.calDate,n*3);else S.calDate=addDays(S.calDate,n);save();render()}
 function calCellClick(e,date){if(e.target&&e.target.closest&&e.target.closest('.cev'))return;const col=e.currentTarget;const rect=col.getBoundingClientRect();const y=e.clientY-rect.top;const slot=Math.max(0,Math.min(44,Math.floor(y/30)));const start=hm(slot*30);openEvent(null,date,start)}
 let dragEvId=null;
@@ -1945,6 +1975,34 @@ async function sendChat(){
   const d=await r.json();typing.content=(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||'Нет ответа';save();render();
  }catch(err){typing.content='Ошибка запроса: '+err.message+'\n\n'+stubReply(role);save();render()}
 }
+// BEST TOOLS 2026
+views.besttools=(root)=>{
+ const items=[
+  {name:'TickTick',price:'Free 9 списков / Premium $49.99/год',sec:'Облако, аккаунт',best:'Личное планирование, привычки, напоминания',url:'https://ticktick.com'},
+  {name:'Todoist',price:'Free 5 проектов / Pro $5/мес',sec:'Облако, аккаунт',best:'Простота, быстрый ввод, проекты'},
+  {name:'Things 3',price:'Платно (единоразово)',sec:'Локально, iCloud',best:'Минималистичный UX, задачи по датам'},
+  {name:'Amazing Marvin',price:'$8/мес при годовой оплате, trial 14 дней',sec:'Облако',best:'300+ настроек, гибкие рабочие процессы'},
+  {name:'Sunsama',price:'Подписка',sec:'Облако',best:'Планирование дня, календарь + задачи'},
+  {name:'Motion',price:'Подписка',sec:'Облако, ИИ',best:'Автопланирование, дедлайны'},
+  {name:'Super Productivity',price:'Free, MIT',sec:'Локально, без аккаунта',best:'Приватность, офлайн-first, таймеры'},
+  {name:'Vikunja',price:'Self-hosted',sec:'Свой сервер, AGPL',best:'Канбан, календарь, команды'},
+  {name:'Plane',price:'Community, до 12',sec:'Self-hosted, AGPL',best:'Проекты, задачи, циклы'},
+  {name:'OpenProject',price:'Community',sec:'Self-hosted, GPL',best:'Gantt, доски, портфели'},
+  {name:'Taiga',price:'Open source',sec:'Self-hosted, MPL',best:'Scrum/Kanban, спринты'},
+  {name:'Leantime',price:'Self-hosted',sec:'AGPL',best:'Цели, проекты, задачи'},
+  {name:'Kanboard',price:'Self-hosted',sec:'MIT, 256 МБ',best:'Лёгкий канбан'},
+  {name:'WeKan',price:'Self-hosted',sec:'MIT',best:'Простой канбан'},
+  {name:'Redmine',price:'Self-hosted',sec:'GPL',best:'Учёт времени, проекты'},
+  {name:'Huly',price:'Self-hosted',sec:'EPL',best:'Задачи, документы, чат'}
+ ];
+ let html='<div class="page-head"><div><h1 class="page-title">Лучшие места под задачи и проекты 2026</h1><div class="page-sub">Каталог инструментов по исследованию · цена, функции, безопасность</div></div></div>';
+ html+='<div class="card" style="margin-bottom:14px"><div style="font-size:13px;color:var(--muted)">Идеи, которые стоит перенять в Sura: офлайн-first, простая структура, быстрый ввод одной строкой, связка цель → проект → задача → привычка → событие, экспорт/импорт, приватность, интеграции Todoist и Google Calendar.</div></div>';
+ html+='<div class="card" style="margin-bottom:14px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px">';
+ items.forEach(it=>{html+='<div class="card" style="padding:12px"><div style="font-weight:700;font-size:15px;margin-bottom:4px">'+esc(it.name)+'</div><div style="font-size:12px;color:var(--muted);margin-bottom:6px">'+esc(it.price)+'</div><div style="font-size:12.5px;margin-bottom:4px"><b>Безопасность:</b> '+esc(it.sec)+'</div><div style="font-size:12.5px"><b>Лучше всего для:</b> '+esc(it.best)+'</div></div>'});
+ html+='</div></div>';
+ html+='<div class="card"><h3 style="margin:0 0 8px;font-size:15px">Что уже есть в Sura</h3><div style="font-size:13px;color:var(--muted)">Локальное хранение (localStorage), экспорт/импорт JSON, быстрый ввод задачи одной строкой, связка целей, задач, событий и привычек, интеграция с Todoist/Google Calendar через ручной перенос, работа офлайн.</div></div>';
+ root.innerHTML=html;
+};
 // PROFILE
 views.profile=(root)=>{
  const pr=S.profile||{};
@@ -1978,11 +2036,12 @@ views.settings=(root)=>{
  html+='<div class="grid grid-2"><div class="card"><h3 style="margin:0 0 12px;font-size:16px"> Профиль</h3><div class="field"><label>Имя</label><input id="pfName" value="'+esc(pr.name||'')+'" placeholder="Например, Маргулан"></div><div class="field"><label>Роль или описание</label><input id="pfRole" value="'+esc(pr.role||'')+'" placeholder="Основатель, предприниматель"></div><div class="field"><label>Аватар (эмодзи)</label><input id="pfEmoji" value="'+esc(pr.emoji||'')+'" maxlength="4"></div><button class="btn primary" onclick="saveProfile()">Сохранить профиль</button></div>';
  html+='<div class="card"><h3 style="margin:0 0 4px;font-size:16px"> Оформление</h3><div class="set-row" style="border-top:0;padding-top:8px"><div><div style="font-weight:600;font-size:14px">Тема</div><div class="set-desc">Тёмная включена по умолчанию</div></div><div class="seg"><button class="'+((st.theme||'dark')==='dark'?'active':'')+'" onclick="setTheme(\'dark\')">Тёмная</button><button class="'+(st.theme==='light'?'active':'')+'" onclick="setTheme(\'light\')">Светлая</button></div></div><div class="set-row"><div><div style="font-weight:600;font-size:14px">Часовой пояс</div><div class="set-desc">Сейчас: '+esc(tzTime(st.tz||'Europe/Moscow'))+'</div></div><select id="setTz" class="inp" onchange="setTz(this.value)" style="padding:8px 10px">'+TZS.map(t=>'<option value="'+t[0]+'"'+((st.tz||'Europe/Moscow')===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select></div></div></div>';
  html+='<div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px;font-size:16px"> Уведомления о привычках</h3><div class="set-row" style="border-top:0;padding-top:8px"><div><div style="font-weight:600;font-size:14px">Напоминать о привычках</div><div class="set-desc">Браузер напомнит о привычке и за 10 минут до начала события. Нужно разрешение. Статус: '+perm+'</div></div><button class="btn '+(notifyOn?'':'primary')+'" onclick="enableNotify()">'+(notifyOn?'Выключить':'Включить')+'</button></div></div>';
- html+='<div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px;font-size:16px"> Данные</h3><div class="set-row" style="border-top:0;padding-top:8px"><div><div style="font-weight:600;font-size:14px">Экспорт JSON</div><div class="set-desc">Сохраните резервную копию всех данных</div></div><button class="btn" onclick="exportData()">Скачать JSON</button></div><div class="set-row"><div><div style="font-weight:600;font-size:14px">Экспорт дневника</div><div class="set-desc">Markdown-файл со всеми записями и недельным обзором</div></div><button class="btn" onclick="exportDiaryMd()">Скачать .md</button></div><div class="set-row"><div><div style="font-weight:600;font-size:14px">Импорт JSON</div><div class="set-desc">Загрузит данные из файла и заменит текущие</div></div><div><input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importData(this)"><button class="btn" onclick="document.getElementById(\'importFile\').click()">Выбрать файл</button></div></div><div class="set-row"><div><div style="font-weight:600;font-size:14px">Сброс</div><div class="set-desc">Удалит все данные и вернёт пустой старт</div></div><button class="btn danger" onclick="resetData()">Сбросить всё</button></div><div class="set-row"><div><div style="font-weight:600;font-size:14px">Ключ Помощник Suraа</div><div class="set-desc">'+(S.aiKey?'Ключ сохранён':'Ключ не задан — ассистент работает в режиме заглушки')+'</div></div><button class="btn" onclick="location.hash=\'#/ai\'">Настроить</button></div></div>';
+ html+='<div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px;font-size:16px"> Хранилище</h3><div class="set-row" style="border-top:0;padding-top:8px"><div><div style="font-weight:600;font-size:14px">Размер данных</div><div class="set-desc" id="storageSize">—</div></div><button class="btn sm" onclick="showStorageSize()">Обновить</button></div><div class="set-row"><div><div style="font-weight:600;font-size:14px">Экспорт JSON</div><div class="set-desc">Сохраните резервную копию всех данных</div></div><button class="btn" onclick="exportData()">Скачать JSON</button></div><div class="set-row"><div><div style="font-weight:600;font-size:14px">Экспорт дневника</div><div class="set-desc">Markdown-файл со всеми записями и недельным обзором</div></div><button class="btn" onclick="exportDiaryMd()">Скачать .md</button></div><div class="set-row"><div><div style="font-weight:600;font-size:14px">Импорт JSON</div><div class="set-desc">Загрузит данные из файла и заменит текущие</div></div><div><input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importData(this)"><button class="btn" onclick="document.getElementById(\'importFile\').click()">Выбрать файл</button></div></div><div class="set-row"><div><div style="font-weight:600;font-size:14px">Сброс</div><div class="set-desc">Удалит все данные и вернёт пустой старт</div></div><button class="btn danger" onclick="resetData()">Сбросить всё</button></div><div class="set-row"><div><div style="font-weight:600;font-size:14px">Ключ Помощник Suraа</div><div class="set-desc">'+(S.aiKey?'Ключ сохранён':'Ключ не задан — ассистент работает в режиме заглушки')+'</div></div><button class="btn" onclick="location.hash=\'#/ai\'">Настроить</button></div></div>';
  html+='<div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px;font-size:16px"> Установка приложения</h3><div class="set-row" style="border-top:0;padding-top:8px"><div><div style="font-weight:600;font-size:14px">Sura как приложение</div><div class="set-desc">Установи Sura на телефон или компьютер: откроется в отдельном окне и будет работать без интернета.</div></div><button class="btn primary" id="installSuraBtn" onclick="installSura()" style="'+(window.__suraInstallPrompt?'':'display:none')+'">Установить</button></div></div>';
 html+='<div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px;font-size:16px"> Промпты AI-ролей</h3><div class="set-desc" style="margin-bottom:10px">Системные промпты ролей DSS-Akme. Используются в запросах к OpenAI и задают стиль офлайн-ответов.</div>'+Object.keys(AI_ROLES).map(k=>'<div style="margin-bottom:10px"><div style="font-weight:600;font-size:13.5px;margin-bottom:4px">'+AI_ROLES[k].icon+' '+esc(AI_ROLES[k].name)+'</div><div class="prompt-box">'+esc(AI_ROLES[k].prompt)+'</div></div>').join('')+'</div>';
  html+='<div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px;font-size:16px">⌨ Горячие клавиши</h3><div style="display:flex;flex-direction:column;gap:8px;font-size:13px">'+HK.map(h=>'<div style="display:flex;justify-content:space-between;gap:10px"><span>'+h[1]+'</span><span class="kbd">'+h[0]+'</span></div>').join('')+'</div></div>';
  root.innerHTML=html;
+ setTimeout(showStorageSize,0);
 };
 window.__suraInstallPrompt=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__suraInstallPrompt=e;var b=document.getElementById('installSuraBtn');if(b)b.style.display='';});window.addEventListener('appinstalled',function(){window.__suraInstallPrompt=null;toast('Sura установлена');});
 async function installSura(){const p=window.__suraInstallPrompt;if(!p){toast('Установка пока недоступна в этом браузере');return}try{p.prompt();const r=await p.userChoice;if(r&&r.outcome==='accepted'){toast('Sura устанавливается');}else{toast('Установка отменена');}}catch(e){toast('Не удалось открыть установку');}window.__suraInstallPrompt=null;render();}
@@ -1995,6 +2054,8 @@ async function enableNotify(){
  try{const p=await Notification.requestPermission();if(p==='granted'){S.settings.notify=true;save();toast('Напоминания включены');try{new Notification('Sura',{body:'Уведомления о привычках включены.',icon:'icon-192.png'})}catch(e){}}else{S.settings.notify=false;toast('Уведомления запрещены. Разреши их для этого сайта в настройках браузера и попробуй снова.')}}catch(e){toast('Не удалось включить уведомления')}
  render();
 }
+function storageSizeBytes(){try{return new Blob([localStorage.getItem('sura_v1')||'']).size}catch(e){return 0}}
+function showStorageSize(){const b=storageSizeBytes();const el=document.getElementById('storageSize');if(el)el.textContent=(b/1024).toFixed(1)+' КБ на устройстве · офлайн-first'}
 function exportData(){const data=JSON.stringify(S,null,2);const blob=new Blob([data],{type:'application/json'});const a=document.createElement('a');let url='';try{url=URL.createObjectURL(blob)}catch(e){url='data:application/json;charset=utf-8,'+encodeURIComponent(data)}a.href=url;a.download='sura-backup-'+todayISO()+'.json';document.body.appendChild(a);a.click();a.remove();if(url.indexOf('blob:')===0)setTimeout(()=>URL.revokeObjectURL(url),2000);toast('Файл экспорта скачан')}
 function importData(input){
  const file=input.files&&input.files[0];if(!file)return;
@@ -2083,6 +2144,65 @@ function checkHabitNotifications(forceMin){
 setInterval(checkHabitNotifications,60000);
 setInterval(pomoHeartbeat,1000);
 setTimeout(checkHabitNotifications,2500);
+
+// VECTOR ICONS (single style, no emoji)
+const ICONS={
+ home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
+ feed:'<path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/>',
+ analytics:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ archive:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/>',
+ goalmap:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5 10.5 16M16 7.5 13.5 16M8.5 6h7"/>',
+ kanban:'<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/>',
+ budgets:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ lifeos:'<path d="M12 3a4 4 0 0 0-4 4v1a4 4 0 0 0 0 8v1a4 4 0 0 0 8 0v-1a4 4 0 0 0 0-8V7a4 4 0 0 0-4-4Z"/><path d="M12 8v8"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ events:'<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
+ requests:'<path d="M4 5h16v11H8l-4 4V5Z"/><path d="M8 9h8M8 12h5"/>',
+ habits:'<path d="M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9Z"/><path d="M12 21v-4"/>',
+ tags:'<path d="M3 12V4h8l9 9-8 8-9-9Z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+ heatmap:'<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="10" y="3" width="5" height="5" rx="1"/><rect x="17" y="3" width="4" height="5" rx="1"/><rect x="3" y="10" width="5" height="5" rx="1"/><rect x="10" y="10" width="5" height="5" rx="1"/><rect x="17" y="10" width="4" height="5" rx="1"/><rect x="3" y="17" width="5" height="4" rx="1"/><rect x="10" y="17" width="5" height="4" rx="1"/>',
+ review:'<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/>',
+ ai:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/>',
+ besttools:'<path d="M14 6a4 4 0 0 0-5 5L3 17l4 4 6-6a4 4 0 0 0 5-5l-3 3-3-3 3-3Z"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
+ profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ bell:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
+ wifi:'<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/>',
+ wifiOff:'<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/><path d="M3 3l18 18"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
+ panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+ edit:'<path d="M4 20h4L20 8l-4-4L4 16v4Z"/><path d="M14 6l4 4"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+ check:'<path d="M4 12l5 5L20 6"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ fire:'<path d="M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9Z"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/>',
+ storage:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+ download:'<path d="M12 3v12M7 11l5 5 5-5M4 21h16"/>',
+ upload:'<path d="M12 21V9M7 13l5-5 5 5M4 3h16"/>',
+ tools:'<path d="M14 6a4 4 0 0 0-5 5L3 17l4 4 6-6a4 4 0 0 0 5-5l-3 3-3-3 3-3Z"/>',
+ arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'
+};
+function ico(name,size){const p=ICONS[name]||ICONS.home;const s=size||18;return '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
+function paintNavIcons(){document.querySelectorAll('.nav-item[data-route]').forEach(a=>{const el=a.querySelector('.nav-ico');if(el)el.innerHTML=ico(a.dataset.route,18)})}
+
+// TOPBAR CONTROLS
+function updateTopClock(){const el=document.getElementById('topClock');if(el){const d=new Date();el.textContent=pad(d.getHours())+':'+pad(d.getMinutes())}}
+function updateTopNetwork(){const el=document.getElementById('wifiToggle');const bar=document.getElementById('offlineBar');const on=!!navigator.onLine;if(bar)bar.classList.toggle('show',!on);if(el)el.style.color=on?'var(--green)':'var(--red)';el&&el.setAttribute('title',on?'Сеть: онлайн':'Сеть: офлайн')}
+function wireTopbar(){
+ const h=document.getElementById('sbHide');if(h)h.onclick=()=>document.body.classList.add('sb-collapsed');
+ const sh=document.getElementById('sbShow');if(sh)sh.onclick=()=>document.body.classList.remove('sb-collapsed');
+ const t=document.getElementById('themeToggle');if(t)t.onclick=()=>setTheme((S.settings&&S.settings.theme)==='light'?'dark':'light');
+ const n=document.getElementById('notifyToggle');if(n)n.onclick=()=>enableNotify();
+ updateTopClock();updateTopNetwork();
+}
+setInterval(updateTopClock,1000);setInterval(updateTopNetwork,5000);
+window.addEventListener('online',updateTopNetwork);window.addEventListener('offline',updateTopNetwork);
 // VOICE INPUT
 const VOICE={rec:null,active:false,targetId:null,btn:null,base:'',final:'',hadError:false,stopped:false};
 function voiceCtor(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
@@ -2175,6 +2295,7 @@ function onboardFinish(){S.onboarded=true;save();closeModal()}
 applyTheme();
 if(!location.hash)location.hash='#/home';
 render();
+wireTopbar();
 if(needsOnboarding())openOnboarding(0);
 if(loadNotice)toast(loadNotice);
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}
