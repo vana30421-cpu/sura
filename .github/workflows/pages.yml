@@ -32,11 +32,8 @@ jobs:
           set -euo pipefail
           git apply lifeos/declension.patch
           grep -q "раздела" lifeos/app.js
-      - name: Apply Sura index patch
-        run: |
-          set -euo pipefail
-          if [ -f index.patch ]; then git apply index.patch; fi
-          test -s index.html
+      - name: Apply Sura UI tweaks
+        run: python3 tools/apply-sura-ui.py
       - name: Rebuild parts from index.html
         run: bash tools/rebuild-parts.sh
       - name: Assemble site
