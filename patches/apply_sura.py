@@ -83,6 +83,14 @@ if _t_old in s:
 else:
     print("MISSING: tags seed", file=sys.stderr)
 
+# Repair: one embedded replacement drops the escaped quotes and breaks the script.
+_bad_q = "''+h.id+''"
+_good_q = "\\''+h.id+'\\'"
+if _bad_q in s:
+    _n = s.count(_bad_q)
+    s = s.replace(_bad_q, _good_q)
+    print("FIXED: habit quoting x%d" % _n)
+
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
 
