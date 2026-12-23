@@ -1,17 +1,17 @@
 --- dist/index.html
 +++ dist/index.html
-@@ -491 +491 @@ function normalizeState(d){const s=Object.assign(emptyState(),d||{});s.settings=
+@@ -491 +491 @@
 -try{const __lo=localStorage.getItem('life_os_v45');if(__lo){const __lp=JSON.parse(__lo);if(__lp&&typeof __lp==='object'&&!Array.isArray(__lp))s.lifeos=__lp;}}catch(e){}if(!s.lifeos||typeof s.lifeos!=='object')s.lifeos=null;if(typeof s.onboarded!=='boolean')s.onboarded=false;s.goals.forEach(g=>{if(!Array.isArray(g.tags))g.tags=[]});s.events.forEach(e=>{if(!Array.isArray(e.tags))e.tags=[]});s.requests.forEach(r=>{if(!r.space)r.space=s.currentSpace});return s}
 +try{const __lo=localStorage.getItem('life_os_v45');if(__lo){const __lp=JSON.parse(__lo);if(__lp&&typeof __lp==='object'&&!Array.isArray(__lp))s.lifeos=__lp;}}catch(e){}if(!s.lifeos||typeof s.lifeos!=='object')s.lifeos=null;if(typeof s.onboarded!=='boolean')s.onboarded=false;s.goals.forEach(g=>{if(!Array.isArray(g.tags))g.tags=[]});s.events.forEach(e=>{if(!Array.isArray(e.tags))e.tags=[];if(typeof e.goalId!=='string')e.goalId=''});s.requests.forEach(r=>{if(!r.space)r.space=s.currentSpace});return s}
-@@ -1040 +1040 @@ views.calendar=(root)=>{
+@@ -1040 +1040 @@
 - for(let i=0;i<45;i++){const m=i*30;tt+='<div class="cal-t">'+(i%2===0?'<span style="top:'+(i===0?2:-7)+'px">'+hm(m)+'</span>':'')+'</div>'}
 + for(let i=0;i<45;i++){const m=i*30;tt+='<div class="cal-t">'+(i%2===0?'<span style="top:'+(i===0?2:-7)+'px">'+hm(m)+'</span>':'<span style="top:-7px;font-size:9px;opacity:.65">'+hm(m)+'</span>')+'</div>'}
-@@ -1108,0 +1109 @@ function openEventCard(id,occDate){
+@@ -1108,0 +1109 @@
 + (e.goalId&&S.goals.find(x=>x.id===e.goalId)?'<div style="font-size:13px;color:var(--muted)">📌 Закреплённая цель: '+esc(S.goals.find(x=>x.id===e.goalId).title)+'</div>':'')+
-@@ -1125 +1126,2 @@ function openEvent(id,date,start,allDayDefault){
+@@ -1125 +1126,2 @@
 - const body='<div class="field"><label>Название</label><input name="title" value="'+esc(e?e.title:'')+'" required></div>'+
-+ const body= '<div class="field"><label>Цель — какую цель двигает</label><select name="goalId"><option value="">Без цели</option>'+S.goals.filter(g=>!g.space||g.space===S.currentSpace).sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'ru')).map(g=>'<option value="'+g.id+'"'+((e&&e.goalId===g.id)?' selected':'')+'>'+esc(g.title)+(g.project?' · '+esc(g.project):'')+'</option>').join('')+'</select><div class="set-desc">Выбранная цель закрепляется за событием и показывается в карточке</div></div>'+
-+ '<div class="field"><label>Название</label><input name="title" value="'+esc(e?e.title:'')+'" required></div>'+
-@@ -1136 +1138 @@ function openEvent(id,date,start,allDayDefault){
++ const body='<div class="field"><label>Цель — какую цель двигает</label><select name="goalId"><option value="">Без цели</option>'+S.goals.filter(g=>!g.space||g.space===S.currentSpace).sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'ru')).map(g=>'<option value="'+g.id+'"'+((e&&e.goalId===g.id)?' selected':'')+'>'+esc(g.title)+(g.project?' · '+esc(g.project):'')+'</option>').join('')+'</select><div class="set-desc">Выбранная цель закрепляется за событием и показывается в карточке</div></div>'+
++'<div class="field"><label>Название</label><input name="title" value="'+esc(e?e.title:'')+'" required></div>'+
+@@ -1136 +1138 @@
 -  const data={title:fv(f,'title'),date:fv(f,'date'),start:allDay?'00:00':(fv(f,'start')||'09:00'),end:allDay?'23:59':(fv(f,'end')||'10:00'),color:fv(f,'color'),tags,status:fv(f,'status'),space:fv(f,'space'),description:fv(f,'description'),allDay,repeat:fv(f,'repeat')||'none',repeatUntil:fv(f,'repeatUntil')||''};
 +  const data={title:fv(f,'title'),date:fv(f,'date'),start:allDay?'00:00':(fv(f,'start')||'09:00'),end:allDay?'23:59':(fv(f,'end')||'10:00'),color:fv(f,'color'),tags,status:fv(f,'status'),space:fv(f,'space'),description:fv(f,'description'),allDay,repeat:fv(f,'repeat')||'none',repeatUntil:fv(f,'repeatUntil')||'',goalId:fv(f,'goalId')||''};
