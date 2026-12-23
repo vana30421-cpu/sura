@@ -48,6 +48,15 @@ reps = [
         '<div class="topbar-space" id="topSpace"></div>',
         '<div style="display:flex;align-items:center;gap:6px;margin-left:auto"><button class="icon-btn" id="themeBtn" aria-label="Тема">🌙</button><button class="icon-btn" aria-label="Часы">🕐</button><button class="icon-btn" aria-label="Уведомления">🔔</button><button class="icon-btn" aria-label="Сеть">🌐</button><button class="icon-btn" aria-label="Браузер">🧭</button></div>\n <div class="topbar-space" id="topSpace"></div>',
     ),
+    (
+        "e.color+(e.status==='done'?';opacity:.55':'')+(iso<todayISO()?';opacity:.45;filter:grayscale(.5)':'')",
+        "e.color+(e.status==='done'?';opacity:.55':'')+(e.status==='thinking'?';opacity:.4;filter:grayscale(.3)':'')+(iso<todayISO()?';opacity:.45;filter:grayscale(.5)':'')",
+    ),
+    # 9. sidebar collapse button in brand
+    (
+        '<div class="brand"><div class="logo">S</div><div><div class="brand-name">Sura</div><div class="brand-sub">Ваш личный помощник</div></div></div>',
+        '<div class="brand"><div class="logo">S</div><div><div class="brand-name">Sura</div><div class="brand-sub">Ваш личный помощник</div></div><button class="icon-btn" id="collapseBtn" aria-label="Скрыть панель" style="margin-left:auto">◀</button></div>',
+    ),
 ]
 
 for old, new in reps:
@@ -58,10 +67,17 @@ for old, new in reps:
     s = s.replace(old, new, 1)
 
 # wire theme toggle (append before closing body? instead inject script after menuBtn handler line)
+# inject collapse CSS before </head>
+needle_css = "</head>"
+css = "<style>.sidebar.collapsed{width:64px;overflow:hidden}.sidebar.collapsed .brand-name,.sidebar.collapsed .brand-sub,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-item span:not(.nav-ico),.sidebar.collapsed .searchbox span,.sidebar.collapsed .searchbox kbd,.sidebar.collapsed .sidebar-foot .btn span{display:none}.sidebar.collapsed .nav-item{justify-content:center}</style>"
+if needle_css in s:
+    s = s.replace(needle_css, css + needle_css, 1)
+
 needle = "document.getElementById('menuBtn').addEventListener('click',()=>{document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('show')});"
 addition = needle + "\nconst _themeBtn=document.getElementById('themeBtn');if(_themeBtn)_themeBtn.addEventListener('click',()=>{document.body.classList.toggle('light');_themeBtn.textContent=document.body.classList.contains('light')?'☀️':'🌙'});"
+addition2 = "\nconst _collapseBtn=document.getElementById('collapseBtn');if(_collapseBtn)_collapseBtn.addEventListener('click',()=>{const sb=document.getElementById('sidebar');sb.classList.toggle('collapsed');_collapseBtn.textContent=sb.classList.contains('collapsed')?'▶':'◀'});"
 if needle in s:
-    s = s.replace(needle, addition, 1)
+    s = s.replace(needle, addition + addition2, 1)
 
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
