@@ -52,6 +52,11 @@ reps = [
         "e.color+(e.status==='done'?';opacity:.55':'')+(iso<todayISO()?';opacity:.45;filter:grayscale(.5)':'')",
         "e.color+(e.status==='done'?';opacity:.55':'')+(e.status==='thinking'?';opacity:.4;filter:grayscale(.3)':'')+(iso<todayISO()?';opacity:.45;filter:grayscale(.5)':'')",
     ),
+    # 8. goalmap top toggle + buttons + question mark
+    (
+        "let html='<div class=\"page-head\"><div><h1 class=\"page-title\">Карта целей</h1><div class=\"page-sub\">Визуализируй свои цели</div></div><div style=\"display:flex;gap:8px;flex-wrap:wrap\"><button class=\"btn sm\" onclick=\"mapUndoDo()\"",
+        "let html='<div style=\"display:flex;gap:6px;margin-bottom:8px\"><button class=\"btn sm primary\">Карта целей</button><button class=\"btn sm\" onclick=\"location.hash=\'#/budgets\'\">Бюджет жизни</button></div><div class=\"page-head\"><div><h1 class=\"page-title\">Карта целей <span title=\"Иерархическое дерево целей и проектов. Так строят путь к цели: мечта → цель → проект → задача. У каждого так.\" style=\"cursor:help;font-size:14px\">❓</span></h1><div class=\"page-sub\">Визуализируй свои цели</div></div><div style=\"display:flex;gap:8px;flex-wrap:wrap\"><button class=\"btn sm\" onclick=\"render()\" title=\"Обновить\">↻ Обновить</button><button class=\"btn sm\" onclick=\"mapQuickRoot()\" title=\"Заполнить примером\">✨ Заполнить примером</button><button class=\"btn sm\" onclick=\"collapseAllMap()\" title=\"Сжатая рука\">Сжатая рука</button><select class=\"input sm\" onchange=\"S.mapAlign=this.value;save();render()\" title=\"Выравнивание стрелок\"><option value=\"left\">Стрелки: влево</option><option value=\"center\">Стрелки: центр</option><option value=\"right\">Стрелки: вправо</option></select><button class=\"btn sm\" onclick=\"mapUndoDo()\"",
+    ),
     # 9. sidebar collapse button in brand
     (
         '<div class="brand"><div class="logo">S</div><div><div class="brand-name">Sura</div><div class="brand-sub">Ваш личный помощник</div></div></div>',
