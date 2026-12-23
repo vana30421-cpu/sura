@@ -62,6 +62,21 @@ reps = [
         "'<div class=\"kcard '+(g.done?'done':'')+'\" draggable=\"true\"",
         "'<div class=\"kcard '+(g.done?'done':'')+'\" style=\"border-left:4px solid '+(g.color||'#8b5cf6')+'\" draggable=\"true\"",
     ),
+    # 11. event card: infra type + end date/time
+    (
+        "'<div style=\"font-size:13px;color:var(--muted)\">Пространство: '+esc(spaceName(e.space))+'</div>'+",
+        "(e.etype&&Array.isArray(e.etype)&&e.etype.length?'<div style=\"font-size:13px;color:var(--muted)\">Инфраструктура: '+esc(e.etype.join(', '))+'</div>':'')+\n(e.endDate&&e.endDate!==e.date?'<div style=\"font-size:13px;color:var(--muted)\">Окончание: '+fmtDate(e.endDate)+' · '+esc(e.end||'')+'</div>':'')+\n'<div style=\"font-size:13px;color:var(--muted)\">Пространство: '+esc(spaceName(e.space))+'</div>'+",
+    ),
+    # 12. heatmap: filters + work hours
+    (
+        "let html='<div class=\"page-head\"><div><h1 class=\"page-title\">Тепловая карта</h1><div class=\"page-sub\">'+y+' год</div></div></div>';",
+        "let html='<div class=\"page-head\"><div><h1 class=\"page-title\">Тепловая карта</h1><div class=\"page-sub\">'+y+' год</div></div><div style=\"display:flex;gap:8px;flex-wrap:wrap\"><select class=\"input sm\" onchange=\"S.heatmapWorkHours=this.value;save();render()\" title=\"Рабочие часы\"><option value=\"8\">Раб. часы: 8</option><option value=\"6\">6</option><option value=\"10\">10</option><option value=\"12\">12</option></select><select class=\"input sm\" onchange=\"S.heatmapFilter=this.value;save();render()\" title=\"Фильтр\"><option value=\"all\">Фильтр: все</option><option value=\"goals\">Цели</option><option value=\"habits\">Привычки</option><option value=\"events\">События</option></select></div></div>';",
+    ),
+    # 13. tasks/events: board-list toggle
+    (
+        "let html='<div class=\"page-head\"><div><h1 class=\"page-title\">Задачи и события</h1><div class=\"page-sub\">'+esc(curSpace().name)+'</div></div><button class=\"btn primary\" onclick=\"openEvent(null,\\\''+todayISO()+'\\\',\\\'09:00\\\')\">+ Событие</button></div>';",
+        "let html='<div class=\"page-head\"><div><h1 class=\"page-title\">Задачи и события</h1><div class=\"page-sub\">'+esc(curSpace().name)+'</div></div><div style=\"display:flex;gap:8px\"><button class=\"btn sm '+( (S.eventsView||'list')==='list'?'primary':'')+\"' onclick=\"S.eventsView='list';save();render()\">Список</button><button class=\"btn sm '+( (S.eventsView||'list')==='board'?'primary':'')+\"' onclick=\"S.eventsView='board';save();render()\">Доска</button><button class=\"btn primary\" onclick=\"openEvent(null,\\\''+todayISO()+'\\\',\\\'09:00\\\')\">+ Событие</button></div></div>';",
+    ),
     # 9. sidebar collapse button in brand
     (
         '<div class="brand"><div class="logo">S</div><div><div class="brand-name">Sura</div><div class="brand-sub">Ваш личный помощник</div></div></div>',
