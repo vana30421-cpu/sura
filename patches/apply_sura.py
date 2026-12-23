@@ -5,7 +5,7 @@ try:
     cur = open(P, encoding="utf-8").read()
 except FileNotFoundError:
     cur = ""
-if "_hold = " in cur and "Тепловая карта" in cur:
+if "if _hold in s:" in cur:
     src = cur
 else:
     url = "https://raw.githubusercontent.com/vana30421-cpu/sura/81a9443f13c968567b9f22a094658cbf44d08d99/patches/apply_sura.py"
