@@ -568,26 +568,28 @@ function seedDemo(st){
   G('g10','Доработать приложение и вывести в прод','Focal','high','inprogress',add(20),['tg7','tg2'],'focal'),
   G('g11','Переговорить с Тимуром по поводу покупки нх дели в Алабе','Alaba Group','medium','planned',add(7),['tg6'],'allsta')
  ];
- const E=(id,title,date,start,end,color,space,desc)=>({id,title,date,start,end,color,tags:[],status:'planned',space,description:desc||'',allDay:false,repeat:'none',repeatUntil:''});
+ const E=(id,title,date,start,end,color,space,desc,place,status)=>({id,title,date,start,end,color,tags:[],status:status||'planned',space,description:desc||'',allDay:false,repeat:'none',repeatUntil:'',place:place||''});
  st.events=[
   E('e1','Люди',T,'07:00','08:00','#8b5cf6','focal',''),
   E('e2','Завтрак',T,'08:00','08:30','#f59e0b','focal',''),
   E('e3','Кайдзен час',T,'08:30','09:00','#22c55e','focal','Утренний разбор и настройка дня'),
-  E('e4','Подготовка к слету ГИД',T,'09:00','13:30','#3b82f6','focal','Котельники 1-й мкр, 2 этаж, офис 101'),
+  E('e4','Подготовка к слету ГИД',T,'09:00','13:30','#3b82f6','focal','','Котельники 1-й мкр, 2 этаж, офис 101'),
   E('e5','Обед и отдых',T,'13:30','18:00','#22c55e','focal',''),
   E('e6','Контекст Апель',T,'18:00','19:00','#ef4444','focal',''),
   E('e7','Курс в локдаун',T,'19:00','20:00','#f59e0b','focal',''),
   E('e13','Бизнес Wisdom OS',add(1),'10:00','12:00','#8b5cf6','focal',''),
-  E('e14','Подготовка к слету',add(2),'09:00','13:00','#3b82f6','focal','Котельники 1-й мкр, 2 этаж, офис 101'),
+  E('e14','Подготовка к слету',add(2),'09:00','13:00','#3b82f6','focal','','Котельники 1-й мкр, 2 этаж, офис 101'),
   E('e15','Отдых',add(2),'14:00','18:00','#22c55e','focal',''),
   E('e8','Планёрка недели',add(1),'09:00','10:00','#3b82f6','focal',''),
   E('e9','Встреча с партнёрами',add(1),'14:00','15:30','#8b5cf6','focal',''),
   E('e10','Семейный ужин',add(2),'19:00','20:30','#f59e0b','focal',''),
   E('e11','Стратегическая сессия',add(3),'10:00','12:00','#8b5cf6','focal',''),
   E('e12','Йога',add(3),'18:30','19:30','#22c55e','focal',''),
-  E('e13','Звонок инвестору',add(4),'11:00','12:00','#ef4444','focal',''),
-  E('e14','Дедлайн: отчёт',add(5),'16:00','17:00','#ef4444','focal',''),
-  E('e15','Кино с семьёй',add(5),'20:00','22:00','#b45309','focal','')
+  E('e16','Звонок инвестору',add(4),'11:00','12:00','#ef4444','focal',''),
+  E('e17','Дедлайн: отчёт',add(5),'16:00','17:00','#ef4444','focal',''),
+  E('e18','Кино с семьёй',add(5),'20:00','22:00','#b45309','focal',''),
+  E('e19','Созвон Alaba',add(1),'11:00','12:00','#22d3ee','allsta',''),
+  E('e20','Отменённая встреча',add(3),'15:00','16:00','#ef4444','focal','','','','canceled')
  ];
  const B=(id,name,category,hours,used,color,space)=>({id,name,category,hours,used,color,space});
  st.budgets=[
@@ -599,7 +601,8 @@ function seedDemo(st){
   B('b6','Семья','spheres',400,150,'#3b82f6','focal'),
   B('b7','Бизнес','spheres',700,250,'#8b5cf6','focal'),
   B('b8','Обучение','spheres',300,100,'#b45309','focal'),
-  B('b9','Отдых','spheres',200,80,'#ec4899','focal')
+  B('b9','Отдых','spheres',200,80,'#ec4899','focal'),
+  B('b10','Alaba — операции','projects',200,60,'#22d3ee','allsta')
  ];
  const N=(id,title,desc,x,y,parent,color,icon,kind,collapsed)=>({id,title,desc,x,y,parent,color,icon,kind,star:false,collapsed:!!collapsed});
  st.mapNodes=[
@@ -624,8 +627,14 @@ function seedDemo(st){
  st.feed=[
   {id:'f1',ts:Date.now()-3600000,text:'Привычка выполнена: Зарядка и растяжка',icon:''},
   {id:'f2',ts:Date.now()-7200000,text:'Выполнено: Созвон с командой Alaba',icon:''},
-  {id:'f3',ts:Date.now()-8600000,text:'Добавлен проект: Запуск Focal 2.0',icon:'⏱'}
+  {id:'f3',ts:Date.now()-8600000,text:'Добавлен проект: Запуск Focal 2.0',icon:'⏱'},
+  {id:'f4',ts:Date.now()-10000000,text:'Создана цель: Настроить рабочее пространство',icon:'✓'}
  ].reverse();
+ st.requests=[{id:'r1',title:'Встреча с партнёрами',date:add(1),time:'14:00',from:'Тимур',note:'Обсудить сделку',space:'focal',status:'pending'}];
+ st.wallet={tx:[{id:'tx1',type:'income',amount:50000,category:'Зарплата',date:T,note:''},{id:'tx2',type:'expense',amount:12000,category:'Еда',date:T,note:''}]};
+ st.diary=[{id:'d1',date:T,mood:4,done:'Зарядка, чтение',learned:'Маленькие шаги',blocked:'Отвлекался',gratitude:'Команда'}];
+ st.wheel={history:[{id:'w1',date:T,scores:{'Здоровье':7,'Бизнес':8,'Отношения':6,'Финансы':5,'Обучение':7},avg:6.6}]};
+ st.notes=[{id:'n1',title:'Итог диагностики',date:T,text:'Фокус на 3 приоритетах.'}];
  st.currentSpace='focal';
  return st;
 }
@@ -788,7 +797,7 @@ views.kanban=(root)=>{
   COLS.forEach(c=>{
    const items=list.filter(g=>g.column===c[0]);
    html+='<div class="kcol" data-col="'+c[0]+'" ondragover="event.preventDefault();this.classList.add(\'drag\')" ondragleave="this.classList.remove(\'drag\')" ondrop="dropGoal(event,\''+c[0]+'\')"><div class="kcol-head"><span>'+c[1]+'</span><span class="kcount">'+items.length+'</span></div>';
-   items.forEach(g=>{const gtags=kbTags(g);html+='<div class="kcard '+(g.done?'done':'')+'" draggable="true" tabindex="0" ondragstart="dragGoal(event,\''+g.id+'\')" onkeydown="if(event.key===\'ArrowLeft\'){event.preventDefault();moveGoalBy(\''+g.id+'\',-1)}else if(event.key===\'ArrowRight\'){event.preventDefault();moveGoalBy(\''+g.id+'\',1)}"><input type="checkbox" '+(g.done?'checked':'')+' onchange="toggleGoalDone(\''+g.id+'\',this.checked)"><div class="kcard-body"><div class="kcard-title"><span class="pdot pdot-'+(g.priority||'medium')+'" title="Приоритет: '+PRIO[g.priority||'medium']+'"></span>'+esc(g.title)+'</div><div class="kcard-meta"><span class="pill muted">📌 '+esc(g.project||'Без проекта')+'</span>'+gtags+(g.due?'<span class="pill '+(g.due<todayISO()&&!g.done?'high':'muted')+'">⏳ '+fmtDate(g.due)+'</span>':'')+'</div></div><div class="kcard-tools"><select onchange="moveGoal(\''+g.id+'\',this.value)">'+colOpts(g.column)+'</select><div style="display:flex;gap:4px"><button class="icon-btn ktimer'+(trackId===g.id?' running':'')+'" style="padding:3px 7px" onclick="toggleGoalTimer(\''+g.id+'\')" title="Таймер задачи" aria-label="'+(trackId===g.id?'Остановить таймер':'Запустить таймер')+' задачи">'+(trackId===g.id?'⏹':'▶')+'</button><button class="icon-btn" style="padding:3px 7px" onclick="openGoalTime(\''+g.id+'\')" title="Править минуты" aria-label="Править минуты задачи">⏱</button></div><div style="font-size:11px;color:var(--muted)" title="Учтённое время"> '+(trackId===g.id?'идёт':'')+' '+fmtMinutes(g.timeMin)+'</div><div style="display:flex;gap:4px"><button class="icon-btn karrow" style="padding:3px 7px" title="Переместить влево" aria-label="Переместить влево" onclick="moveGoalBy(\''+g.id+'\',-1)">◀</button><button class="icon-btn karrow" style="padding:3px 7px" title="Переместить вправо" aria-label="Переместить вправо" onclick="moveGoalBy(\''+g.id+'\',1)">▶</button></div><div style="display:flex;gap:4px"><button class="icon-btn" style="padding:3px 7px" onclick="openGoal(\''+g.id+'\')" title="Редактировать" aria-label="Редактировать задачу"></button><button class="icon-btn" style="padding:3px 7px" onclick="deleteGoal(\''+g.id+'\')" title="Удалить" aria-label="Удалить задачу">×</button></div></div></div>'});
+   items.forEach(g=>{const gtags=kbTags(g);html+='<div class="kcard '+(g.done?'done':'')+'" draggable="true" tabindex="0" ondragstart="dragGoal(event,\''+g.id+'\')" onkeydown="if(event.key===\'ArrowLeft\'){event.preventDefault();moveGoalBy(\''+g.id+'\',-1)}else if(event.key===\'ArrowRight\'){event.preventDefault();moveGoalBy(\''+g.id+'\',1)}"><input type="checkbox" '+(g.done?'checked':'')+' onchange="toggleGoalDone(\''+g.id+'\',this.checked)"><div class="kcard-body"><div class="kcard-label" style="font-size:11px;color:var(--muted);margin-bottom:2px">› цели</div><div class="kcard-title"><span class="pdot pdot-'+(g.priority||'medium')+'" title="Приоритет: '+PRIO[g.priority||'medium']+'"></span>'+esc(g.title)+'</div><div class="kcard-meta"><span class="pill muted">📌 '+esc(g.project||'Без проекта')+'</span>'+gtags+(g.due?'<span class="pill '+(g.due<todayISO()&&!g.done?'high':'muted')+'">⏳ '+fmtDate(g.due)+'</span>':'')+'</div></div><div class="kcard-tools"><select onchange="moveGoal(\''+g.id+'\',this.value)">'+colOpts(g.column)+'</select><div style="display:flex;gap:4px"><button class="icon-btn ktimer'+(trackId===g.id?' running':'')+'" style="padding:3px 7px" onclick="toggleGoalTimer(\''+g.id+'\')" title="Таймер задачи" aria-label="'+(trackId===g.id?'Остановить таймер':'Запустить таймер')+' задачи">'+(trackId===g.id?'⏹':'▶')+'</button><button class="icon-btn" style="padding:3px 7px" onclick="openGoalTime(\''+g.id+'\')" title="Править минуты" aria-label="Править минуты задачи">⏱</button></div><div style="font-size:11px;color:var(--muted)" title="Учтённое время"> '+(trackId===g.id?'идёт':'')+' '+fmtMinutes(g.timeMin)+'</div><div style="display:flex;gap:4px"><button class="icon-btn karrow" style="padding:3px 7px" title="Переместить влево" aria-label="Переместить влево" onclick="moveGoalBy(\''+g.id+'\',-1)">◀</button><button class="icon-btn karrow" style="padding:3px 7px" title="Переместить вправо" aria-label="Переместить вправо" onclick="moveGoalBy(\''+g.id+'\',1)">▶</button></div><div style="display:flex;gap:4px"><button class="icon-btn" style="padding:3px 7px" onclick="openGoal(\''+g.id+'\')" title="Редактировать" aria-label="Редактировать задачу"></button><button class="icon-btn" style="padding:3px 7px" onclick="deleteGoal(\''+g.id+'\')" title="Удалить" aria-label="Удалить задачу">×</button></div></div></div>'});
    html+='<button class="btn sm kadd" type="button" onclick="openGoal(null,\''+c[0]+'\')">+ Добавить задачу</button>';
    html+='</div>';
   });

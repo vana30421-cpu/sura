@@ -35,12 +35,6 @@ else:
     print("MISSING: time field", file=sys.stderr)
 
 
-_hold = '<div class="map-hint">Перетаскивайте узлы. Двойной клик — редактировать. Кружок на ветке — свернуть или развернуть. Тяните пустое место, чтобы двигать карту. Ctrl + колесо — масштаб.</div>'
-_hnew = _hold + '<div class="map-hint" style="margin-top:4px">Тепловая карта — приоритетность • Курсор на ветке — сфокусироваться</div>'
-if _hold in s:
-    s = s.replace(_hold, _hnew, 1)
-else:
-    print('MISSING: map hint', file=sys.stderr)
 _g_old = "goals:[]"
 _g_new = "goals:[{id:'g1',title:'Удалить пароли в Keychain и в Google',project:'Keizn',priority:'high',column:'planned',space:'focal',done:false,tags:[],due:'',subtasks:[],timeMin:0,created:Date.now()},{id:'g2',title:'Миграция Обсидиан Local Вобан/note',project:'Байкал',priority:'medium',column:'week',space:'focal',done:false,tags:[],due:'',subtasks:[],timeMin:0,created:Date.now()},{id:'g3',title:'Забрать видео всех силтов Алик',project:'Реформа АС',priority:'medium',column:'planned',space:'focal',done:false,tags:[],due:'',subtasks:[],timeMin:0,created:Date.now()},{id:'g4',title:'Доработать приложение и вывести в прод',project:'Капитал человек',priority:'high',column:'inprogress',space:'focal',done:false,tags:[],due:'',subtasks:[],timeMin:0,created:Date.now()}]"
 if _g_old in s:
