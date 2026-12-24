@@ -41,6 +41,18 @@ jobs:
           cp -r lifeos dist/lifeos
           cp manifest.json sw.js icon-192.png icon-512.png dist/
 
+      - name: Check built JavaScript
+        run: |
+          set -euo pipefail
+          node -e "
+          const fs=require('fs');
+          const h=fs.readFileSync('dist/index.html','utf8');
+          const m=[...h.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1]).sort((a,b)=>b.length-a.length);
+          if(!m.length){console.error('no inline script');process.exit(1);}
+          fs.writeFileSync('/tmp/built.js',m[0]);
+          "
+          node --check /tmp/built.js
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
