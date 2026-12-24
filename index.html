@@ -486,6 +486,7 @@ const WD=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 const WDFULL=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
 function uid(){return Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmtChat(s){return esc(s).replace(/\n/g,'<br>').replace(/\*\*([\s\S]+?)\*\*/g,'<b>$1</b>')}
 function pad(n){return String(n).padStart(2,'0')}
 function todayISO(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function parseISO(s){const p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
@@ -1832,7 +1833,7 @@ views.ai=(root)=>{
  html+='<div class="card" style="margin-bottom:12px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="aiKey" type="password" placeholder="OpenAI API key (необязательно)" value="'+esc(S.aiKey||'')+'" class="inp" style="flex:1"><button class="btn sm" onclick="saveAiKey()">Сохранить</button><button class="btn sm ghost" onclick="clearChat()">Очистить чат</button></div><div style="font-size:12px;color:var(--muted);margin-top:6px">Без ключа ассистент понимает команды: «что на сегодня», «добавь задачу…», «добавь событие…», «отметь привычку…». Ответы строятся по вашим данным.</div></div>';
  html+='<div class="chatbox"><div class="chatmsgs" id="chatmsgs">';
  if(msgs.length===0)html+='<div style="color:var(--muted);font-size:13px;text-align:center;margin-top:40px">Начните диалог. Выберите роль и напишите сообщение.</div>';
- msgs.forEach(m=>{html+='<div class="bubble '+(m.role==='user'?'user':'ai')+'">'+esc(m.content)+'</div>'});
+ msgs.forEach(m=>{html+='<div class="bubble '+(m.role==='user'?'user':'ai')+'">'+(m.role==='assistant'?fmtChat(m.content):esc(m.content))+'</div>'});
  html+='</div><div class="chatbar"><input id="chatInput" placeholder="Сообщение..." onkeydown="if(event.key===\'Enter\')sendChat()"><button class="micbtn" id="micAI" type="button" title="Голосовой ввод" aria-label="Голосовой ввод" onclick="toggleVoice(\'chatInput\',this)"></button><button class="btn primary" onclick="sendChat()">Отправить</button></div></div>';
  html+='<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px;font-size:16px"> Заметки инструментов</h3>';
  if(!S.notes.length)html+='<div style="color:var(--muted);font-size:13px">Пока пусто. Пройдите один из инструментов — итог сохранится здесь.</div>';
