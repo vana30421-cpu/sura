@@ -163,6 +163,31 @@ if _f_old in s:
 else:
     print("MISSING: feed seed", file=sys.stderr)
 
+# Seed demo wallet transactions so the screen is not empty.
+_w_old = "wallet:{tx:[]}"
+_txs = [
+ {"id": "w1", "type": "income", "amount": 150000, "category": "Зарплата", "date": "2026-12-05", "note": "Зарплата за ноябрь"},
+ {"id": "w2", "type": "income", "amount": 35000, "category": "Фриланс", "date": "2026-12-12", "note": "Проект Sura"},
+ {"id": "w3", "type": "income", "amount": 5000, "category": "Подарок", "date": "2026-12-20", "note": "День рождения"},
+ {"id": "w4", "type": "income", "amount": 120000, "category": "Зарплата", "date": "2026-11-05", "note": "Зарплата за октябрь"},
+ {"id": "w5", "type": "expense", "amount": 45000, "category": "Жильё", "date": "2026-12-01", "note": "Аренда квартиры"},
+ {"id": "w6", "type": "expense", "amount": 12000, "category": "Еда", "date": "2026-12-03", "note": "Продукты"},
+ {"id": "w7", "type": "expense", "amount": 3500, "category": "Транспорт", "date": "2026-12-05", "note": "Метро и автобус"},
+ {"id": "w8", "type": "expense", "amount": 8000, "category": "Здоровье", "date": "2026-12-08", "note": "Аптека"},
+ {"id": "w9", "type": "expense", "amount": 15000, "category": "Покупки", "date": "2026-12-10", "note": "Одежда"},
+ {"id": "w10", "type": "expense", "amount": 6000, "category": "Развлечения", "date": "2026-12-14", "note": "Кино и кафе"},
+ {"id": "w11", "type": "expense", "amount": 9000, "category": "Еда", "date": "2026-12-18", "note": "Ресторан"},
+ {"id": "w12", "type": "expense", "amount": 2500, "category": "Транспорт", "date": "2026-12-22", "note": "Такси"},
+ {"id": "w13", "type": "expense", "amount": 7000, "category": "Прочее", "date": "2026-12-24", "note": "Подарки"},
+ {"id": "w14", "type": "expense", "amount": 40000, "category": "Жильё", "date": "2026-11-01", "note": "Аренда квартиры"},
+ {"id": "w15", "type": "expense", "amount": 18000, "category": "Еда", "date": "2026-11-15", "note": "Продукты"}
+]
+_w_new = "wallet:" + json.dumps({"tx": _txs}, ensure_ascii=False)
+if _w_old in s:
+    s = s.replace(_w_old, _w_new, 1)
+else:
+    print("MISSING: wallet seed", file=sys.stderr)
+
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
 
