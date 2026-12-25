@@ -115,6 +115,30 @@ if _h_old in s:
 else:
     print("MISSING: habits seed", file=sys.stderr)
 
+# Seed demo goal map so the screen is not empty.
+_mn_old = "mapNodes:[]"
+_nodes = [
+ {"id":"m0","title":"Жизнь мечты","desc":"Свободная безопасная жизнь: смысл, любовь, потенциал.","x":80,"y":60,"parent":None,"color":"#f59e0b","icon":"","kind":"dream","star":True,"collapsed":False},
+ {"id":"m1","title":"Семья","desc":"Близкие, тепло, поддержка.","x":340,"y":60,"parent":"m0","color":"#ec4899","icon":"","kind":"goal","star":False,"collapsed":False},
+ {"id":"m11","title":"Дети","desc":"Время и внимание.","x":600,"y":40,"parent":"m1","color":"#ec4899","icon":"","kind":"goal","star":False,"collapsed":False},
+ {"id":"m12","title":"Отношения","desc":"Разговоры, свидания.","x":600,"y":160,"parent":"m1","color":"#ec4899","icon":"","kind":"goal","star":False,"collapsed":False},
+ {"id":"m2","title":"Здоровье","desc":"Энергия и выносливость.","x":340,"y":220,"parent":"m0","color":"#10b981","icon":"","kind":"goal","star":False,"collapsed":False},
+ {"id":"m21","title":"Спорт","desc":"3 раза в неделю.","x":600,"y":200,"parent":"m2","color":"#10b981","icon":"","kind":"goal","star":False,"collapsed":False},
+ {"id":"m22","title":"Сон","desc":"7-8 часов.","x":600,"y":320,"parent":"m2","color":"#10b981","icon":"","kind":"goal","star":False,"collapsed":False},
+ {"id":"m3","title":"Карьера","desc":"Проекты и рост.","x":340,"y":380,"parent":"m0","color":"#3b82f6","icon":"","kind":"goal","star":False,"collapsed":False},
+ {"id":"m31","title":"Sura","desc":"Развитие приложения.","x":600,"y":360,"parent":"m3","color":"#3b82f6","icon":"","kind":"project","star":True,"collapsed":False},
+ {"id":"m32","title":"Бизнес","desc":"Новые направления.","x":600,"y":480,"parent":"m3","color":"#3b82f6","icon":"","kind":"project","star":False,"collapsed":False},
+ {"id":"m4","title":"Финансы","desc":"Подушка и инвестиции.","x":340,"y":540,"parent":"m0","color":"#facc15","icon":"","kind":"goal","star":False,"collapsed":False},
+ {"id":"m5","title":"Развитие","desc":"Обучение и навыки.","x":340,"y":660,"parent":"m0","color":"#8b5cf6","icon":"","kind":"goal","star":False,"collapsed":False},
+ {"id":"m51","title":"Книги","desc":"Чтение по 30 мин.","x":600,"y":640,"parent":"m5","color":"#8b5cf6","icon":"","kind":"goal","star":False,"collapsed":False},
+ {"id":"m52","title":"Навыки","desc":"Новые компетенции.","x":600,"y":760,"parent":"m5","color":"#8b5cf6","icon":"","kind":"goal","star":False,"collapsed":False},
+]
+_mn_new = "mapNodes:" + json.dumps(_nodes, ensure_ascii=False)
+if _mn_old in s:
+    s = s.replace(_mn_old, _mn_new, 1)
+else:
+    print("MISSING: mapNodes seed", file=sys.stderr)
+
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
 
