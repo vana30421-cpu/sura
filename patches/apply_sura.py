@@ -139,6 +139,21 @@ if _mn_old in s:
 else:
     print("MISSING: mapNodes seed", file=sys.stderr)
 
+# Seed demo budgets so the screen is not empty.
+_b_old = "budgets:[]"
+_budgets = [
+ {"id":"b1","name":"Sura","category":"projects","hours":40,"used":26.5,"color":"#8b5cf6","space":"focal"},
+ {"id":"b2","name":"Байкал","category":"projects","hours":20,"used":12,"color":"#22d3ee","space":"focal"},
+ {"id":"b3","name":"Кайдзен","category":"tasks","hours":15,"used":9,"color":"#22c55e","space":"focal"},
+ {"id":"b4","name":"Здоровье","category":"spheres","hours":10,"used":6,"color":"#10b981","space":"focal"},
+ {"id":"b5","name":"Обучение","category":"products","hours":12,"used":5,"color":"#f59e0b","space":"focal"},
+]
+_b_new = "budgets:" + json.dumps(_budgets, ensure_ascii=False)
+if _b_old in s:
+    s = s.replace(_b_old, _b_new, 1)
+else:
+    print("MISSING: budgets seed", file=sys.stderr)
+
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
 
