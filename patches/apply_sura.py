@@ -85,6 +85,36 @@ if _bad_q in s:
     s = s.replace(_bad_q, _good_q)
     print("FIXED: habit quoting x%d" % _n)
 
+# Seed demo habits with history so the heatmap and habits screen are filled.
+import datetime as _dt
+_h_old = "habits:[]"
+_defs = [("h1","\U0001F9D8","Медитация","07:00","07:15",[0,1,2,3,4,5,6]),
+         ("h2","\U0001F4D6","Чтение","21:00","21:30",[0,1,2,3,4,5,6]),
+         ("h3","\U0001F3C3","Зарядка","06:30","07:00",[0,1,2,3,4]),
+         ("h4","\U0001F4A7","Вода 2л","09:00","21:00",[0,1,2,3,4,5,6]),
+         ("h5","\U0001F4DD","Дневник","22:00","22:15",[0,1,2,3,4,5,6])]
+_today = _dt.date.today()
+_habits = []
+for _hid,_emo,_name,_t1,_t2,_days in _defs:
+    _hist = {}
+    for _i in range(90):
+        _d = _today - _dt.timedelta(days=_i)
+        _iso = _d.isoformat()
+        if _d.weekday() in _days:
+            _r = (hash(_hid+_iso) % 10)
+            if _r < 6:
+                _hist[_iso] = "done"
+            elif _r < 8:
+                _hist[_iso] = "partial"
+            elif _r == 8:
+                _hist[_iso] = "fail"
+    _habits.append({"id":_hid,"emoji":_emo,"name":_name,"time":_t1,"endTime":_t2,"days":_days,"space":"focal","history":_hist,"failNotes":{},"archived":False,"created":1700000000000})
+_h_new = "habits:" + json.dumps(_habits, ensure_ascii=False)
+if _h_old in s:
+    s = s.replace(_h_old, _h_new, 1)
+else:
+    print("MISSING: habits seed", file=sys.stderr)
+
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
 
