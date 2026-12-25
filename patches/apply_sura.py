@@ -154,6 +154,15 @@ if _b_old in s:
 else:
     print("MISSING: budgets seed", file=sys.stderr)
 
+# Seed demo feed so the screen is not empty.
+_f_old = "feed:[]"
+_feed = [{"id": "f0", "ts": 1798168437491, "text": "Привычка выполнена: Медитация", "icon": "✅"}, {"id": "f1", "ts": 1798164837491, "text": "Добавлена цель: Доработать приложение и вывести в прод", "icon": "🎯"}, {"id": "f2", "ts": 1798161237491, "text": "Создано событие: Подготовка к слету ГИД", "icon": "📅"}, {"id": "f3", "ts": 1798157637491, "text": "Изменён тег: Keizn", "icon": "🏷"}, {"id": "f4", "ts": 1798154037491, "text": "Переключено пространство: Focal", "icon": "🗂"}]
+_f_new = "feed:" + json.dumps(_feed, ensure_ascii=False)
+if _f_old in s:
+    s = s.replace(_f_old, _f_new, 1)
+else:
+    print("MISSING: feed seed", file=sys.stderr)
+
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
 
