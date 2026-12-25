@@ -2,10 +2,11 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <meta name="theme-color" content="#0b0a18">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sura">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -435,7 +436,7 @@ body.sb-collapsed .sb-show{display:flex}
     <a class="nav-item" data-route="analytics" href="#/analytics"><span class="nav-ico" aria-hidden="true"></span>Аналитика</a>
     <a class="nav-item" data-route="archive" href="#/archive"><span class="nav-ico" aria-hidden="true"></span>Архив</a>
    </div>
-   <div class="nav-section"><div class="nav-label">Приложения</div>
+   <div class="nav-section"><div class="nav-label">ПРОСТРАНСТВА</div>
     <div class="space-item" data-space="focal"><span class="sdot" style="background:#8b5cf6"></span>Focal</div>
     <div class="space-item" data-space="allsta"><span class="sdot" style="background:#22d3ee"></span>Alosta Group</div>
     <div class="space-item" data-space="prima"><span class="sdot" style="background:#f472b6"></span>Prima</div>
@@ -448,8 +449,12 @@ body.sb-collapsed .sb-show{display:flex}
    <div class="nav-section"><div class="nav-label">LifeOS</div>
     <a class="nav-item" data-route="lifeos" href="#/lifeos"><span class="nav-ico" aria-hidden="true"></span>LifeOS и Jarvis</a>
    </div>
+   <div class="nav-section"><div class="nav-label">Система</div>
+    <a class="nav-item" data-route="techmap" href="#/techmap"><span class="nav-ico" aria-hidden="true"></span>Техническая карта</a>
+   </div>
    <div class="nav-section"><div class="nav-label">Расписание</div>
     <a class="nav-item" data-route="calendar" href="#/calendar"><span class="nav-ico" aria-hidden="true"></span>Календарь</a>
+    <a class="nav-item" data-route="cals" href="#/cals"><span class="nav-ico" aria-hidden="true"></span>Календари</a>
     <a class="nav-item" data-route="events" href="#/events"><span class="nav-ico" aria-hidden="true"></span>Задачи и события</a>
     <a class="nav-item" data-route="requests" href="#/requests"><span class="nav-ico" aria-hidden="true"></span>Запросы на события<span class="nbadge" id="reqBadge" hidden></span></a>
     <a class="nav-item" data-route="habits" href="#/habits"><span class="nav-ico" aria-hidden="true"></span>Привычки <span class="pill muted">Beta</span></a>
@@ -644,6 +649,12 @@ function seedDemo(st){
  st.diary=[{id:'d1',date:T,mood:4,done:'Зарядка, чтение',learned:'Маленькие шаги',blocked:'Отвлекался',gratitude:'Команда'}];
  st.wheel={history:[{id:'w1',date:T,scores:{'Здоровье':7,'Бизнес':8,'Отношения':6,'Финансы':5,'Обучение':7},avg:6.6}]};
  st.notes=[{id:'n1',title:'Итог диагностики',date:T,text:'Фокус на 3 приоритетах.'}];
+ st.cals=[
+  {id:'cal1',name:'Мой календарь',color:'#3b82f6',owner:true,share:'Владелец',show:['Все события'],members:[],sync:'Двесторонняя с Google Календарь'},
+  {id:'cal2',name:'Рабочий',color:'#f59e0b',owner:true,share:'Владелец',show:['События с меткой Работа'],members:[{n:'Ассистент',r:'Чтение'}],sync:'Только импорт из Google'},
+  {id:'cal3',name:'Календарь-фильтр',color:'#8b5cf6',owner:true,share:'Фильтр',show:['Только встречи с контактами'],members:[],sync:'Не синхронизируется',filter:true}
+ ];
+ st.sharedCals=[{id:'sh1',name:'Календарь семьи',color:'#22c55e',from:'Айгерим',role:'Читатель'},{id:'sh2',name:'Праздники КЗ',color:'#ef4444',from:'Google',role:'Читатель'}];
  st.currentSpace='focal';
  return st;
 }
@@ -694,6 +705,51 @@ html+='<div class="card qday" style="margin-bottom:14px"><div style="display:fle
  if(S.habits.length===0&&S.goals.length===0&&S.events.length===0&&S.budgets.length===0){html+='<div class="card" style="margin-top:16px;text-align:center"><h3 style="margin:0 0 6px">Добро пожаловать в Sura</h3><p style="color:var(--muted);font-size:13px;margin:0 0 12px">Начните с привычки, цели или события.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn primary" onclick="openHabit()">+ Привычка</button><button class="btn" onclick="openGoal()">+ Задача</button><button class="btn" onclick="openEvent()">+ Событие</button></div></div>'}
  root.innerHTML=html;
 };
+// TECHMAP
+views.techmap=(root)=>{
+ const blocks=[
+  ['🔁','Синхронизация',[['Google Календарь','Двусторонняя','ok'],['Google Задачи','Импорт','ok'],['iCloud','Планируется','wait']]],
+  ['🤖','Ассистент',[['Sura AI','Диалог, планирование','ok'],['Gemini','Ключ GEMINI_API_KEY','ok'],['Голосовой ввод','Web Speech API','ok']]],
+  ['🗄','Данные',[['Локальное хранилище','localStorage, автосохранение','ok'],['Экспорт/импорт','JSON-бэкап','ok'],['Сервис-воркер','Оффлайн-кэш','ok']]],
+  ['🔐','Доступы',[['Профиль','Имя, роль, эмодзи','ok'],['Пространства','Focal, Alosta Group, Prima','ok'],['Права календарей','Владелец / Читатель','ok']]]
+ ];
+ let html='<div class="page-head"><div><h1 class="page-title">Техническая карта</h1><div class="page-sub">Как устроена Sura: интеграции, данные, доступы</div></div></div>';
+ html+='<div class="grid grid-2">';
+ blocks.forEach(b=>{
+  html+='<div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:18px">'+b[0]+'</span><b style="font-size:14px">'+b[1]+'</b></div>';
+  b[2].forEach(r=>{html+='<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px"><span style="flex:1">'+esc(r[0])+'</span><span style="color:var(--muted);font-size:11.5px">'+esc(r[1])+'</span><span class="pill '+(r[2]==='ok'?'low':'muted')+'">'+(r[2]==='ok'?'активно':'план')+'</span></div>'});
+  html+='</div>';
+ });
+ html+='</div>';
+ root.innerHTML=html;
+};
+// CALENDARS
+views.cals=(root)=>{
+ if(!S.cals){S.cals=[
+  {id:'cal1',name:'Мой календарь',color:'#3b82f6',owner:true,share:'Владелец',show:['Все события'],members:[],sync:'Двусторонняя с Google Календарь'},
+  {id:'cal2',name:'Рабочий',color:'#f59e0b',owner:true,share:'Владелец',show:['События с меткой Работа'],members:[{n:'Ассистент',r:'Чтение'}],sync:'Только импорт из Google'},
+  {id:'cal3',name:'Календарь-фильтр',color:'#8b5cf6',owner:true,share:'Фильтр',show:['Только встречи с контактами'],members:[],sync:'Не синхронизируется',filter:true}
+ ];S.sharedCals=[{id:'sh1',name:'Календарь семьи',color:'#22c55e',from:'Айгерим',role:'Читатель'},{id:'sh2',name:'Праздники КЗ',color:'#ef4444',from:'Google',role:'Читатель'}];save();}
+ const mine=S.cals||[];
+ const shared=S.sharedCals||[];
+ let html='<div class="page-head"><div><h1 class="page-title">Календари</h1><div class="page-sub">Мои календари, права и синхронизация</div></div><button class="btn primary" onclick="createCal()">+ Создать</button></div>';
+ html+='<div style="display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px">'+['📅','🎯','💼','🏠','✈️','💪','🎓','🎨','💰','⭐'].map(c=>'<button class="btn sm" style="width:40px;height:40px;padding:0;font-size:18px;border-radius:12px" onclick="toast(\'Цвет календаря: '+c+'\')">'+c+'</button>').join('')+'</div>';
+ html+='<h3 style="font-size:15px;margin:4px 0 10px">Мои календари</h3>';
+ if(!mine.length)html+='<div class="card" style="color:var(--muted);font-size:13px">Календарей пока нет. Нажмите «+ Создать».</div>';
+ mine.forEach(c=>{
+  html+='<div class="card" style="margin-bottom:10px"><div style="display:flex;align-items:center;gap:10px"><span style="width:10px;height:10px;border-radius:50%;background:'+c.color+';flex-shrink:0"></span><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">'+esc(c.name)+(c.filter?' <span class="pill muted">Фильтр</span>':'')+'</div><div style="font-size:11.5px;color:var(--muted)">'+esc(c.sync)+'</div></div><span class="pill '+(c.owner?'low':'muted')+'">'+esc(c.share)+'</span><button class="btn sm" style="width:30px;height:30px;padding:0" onclick="editCal(\''+c.id+'\')">✏️</button></div>';
+  html+='<div style="margin-top:10px"><div style="font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer" onclick="calSec(this)">▾ Что показывается</div><div style="font-size:12.5px;color:var(--muted);padding:8px 0 0 2px">'+c.show.map(x=>'<div>• '+esc(x)+'</div>').join('')+'</div>';
+  html+='<div style="font-size:12.5px;font-weight:600;color:var(--muted);margin-top:8px;cursor:pointer" onclick="calSec(this)">▾ Участники и их права</div><div style="font-size:12.5px;color:var(--muted);padding:8px 0 0 2px">'+(c.members.length?c.members.map(m=>'<div>• '+esc(m.n)+' — '+esc(m.r)+'</div>').join(''):'<div>Только вы</div>')+'</div>';
+  html+='<div style="font-size:12.5px;font-weight:600;color:var(--muted);margin-top:8px;cursor:pointer" onclick="calSec(this)">▾ Правила синхронизации с Google</div><div style="font-size:12.5px;color:var(--muted);padding:8px 0 0 2px">'+esc(c.sync)+'</div></div></div>';
+ });
+ html+='<h3 style="font-size:15px;margin:20px 0 10px">Доступные мне</h3>';
+ if(!shared.length)html+='<div class="card" style="color:var(--muted);font-size:13px">Пока нет календарей от других.</div>';
+ shared.forEach(c=>{html+='<div class="card" style="margin-bottom:8px"><div style="display:flex;align-items:center;gap:10px"><span style="width:10px;height:10px;border-radius:50%;background:'+c.color+';flex-shrink:0"></span><div style="flex:1"><div style="font-weight:600;font-size:14px">'+esc(c.name)+' <span style="font-size:11.5px;color:var(--muted);font-weight:400">· Календарь</span></div><div style="font-size:11.5px;color:var(--muted)">от '+esc(c.from)+'</div></div><span class="pill muted">'+esc(c.role)+'</span></div></div>'});
+ root.innerHTML=html;
+};
+function calSec(el){const body=el.nextElementSibling;const open=body.style.display!=='none';body.style.display=open?'none':'';el.textContent=(open?'▸':'▾')+el.textContent.slice(1)}
+function createCal(){const n=prompt('Название календаря:');if(!n)return;S.cals=S.cals||[];S.cals.push({id:'cal'+Date.now(),name:n,color:'#3b82f6',owner:true,share:'Владелец',show:['Все события'],members:[],sync:'Не синхронизируется'});save();logFeed('Создан календарь: '+n,'📅');save();render()}
+function editCal(id){const c=(S.cals||[]).find(x=>x.id===id);if(!c)return;const n=prompt('Название календаря:',c.name);if(n===null)return;c.name=n;save();render()}
 // FEED
 views.feed=(root)=>{
  let html='<div class="page-head"><div><h1 class="page-title">Лента</h1><div class="page-sub">Последняя активность</div></div><button class="btn sm danger" onclick="clearFeed()">Очистить</button></div>';
@@ -705,30 +761,33 @@ function clearFeed(){S.feed=[];save();render()}
 // HABITS
 function ratingOf(h){const t=todayISO();let total=0,done=0;for(let i=0;i<30;i++){const d=addDays(t,-i);if(!h.days.includes(wdIndex(d)))continue;total++;if(h.history[d]==='done')done++;else if(h.history[d]==='partial')done+=0.5}return total?Math.round(done/total*100):0}
 function habitCard(h){
- const t=(S.habitDate||todayISO());const sched=h.days.includes(wdIndex(t));const d=h.history[t];
- let status=sched?'Сегодня не отмечено':'Сегодня по расписанию не стоит';
- if(d==='done')status='Сегодня выполнено ';if(d==='partial')status='Сегодня выполнено частично ◐';if(d==='fail')status='Не вышло: '+((h.failNotes&&h.failNotes[t])||'—');
+ const t=(S.habitDate||todayISO());
+ const target=h.target||1;
+ if(!h.counts)h.counts={};
+ if(typeof h.counts[t]==='undefined')h.counts[t]=h.history[t]==='done'?target:0;
+ const c=Math.min(h.counts[t]||0,target);
+ const done=c>=target;
  const rt=ratingOf(h);const iv=habitInterval(h);
- const _collapsed=!!(S.habitCollapsed&&S.habitCollapsed[h.id]);let html='<div class="card habit" data-hid="'+h.id+'"><div class="habit-top"><span style="width:10px;height:10px;border-radius:50%;background:'+(h.color||'#8b5cf6')+';display:inline-block;margin-right:6px;flex-shrink:0"></span><div class="habit-emoji">'+esc(h.emoji||'')+'</div><div style="flex:1;min-width:0"><div class="habit-name">'+esc(h.name)+'</div><div class="habit-meta">⏰ '+esc(h.time||'—')+(h.endTime?'–'+esc(h.endTime):'')+' · '+esc(iv)+'</div>'+(h.goalId&&S.goals.find(x=>x.id===h.goalId)?'<div style="font-size:12px;color:var(--muted)">📌 '+esc(S.goals.find(x=>x.id===h.goalId).title)+'</div>':'')+'</div><div class="streak" title="Серия"> '+streakOf(h)+'</div></div>';
- if(!_collapsed)if(!_collapsed)html+='<div style="display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted)"><span>Рейтинг 30 дн.</span><span style="flex:1;height:6px;background:rgba(255,255,255,.07);border-radius:6px;overflow:hidden"><span style="display:block;height:100%;width:'+rt+'%;background:linear-gradient(90deg,#8b5cf6,#22d3ee)"></span></span><b style="color:var(--text)">'+rt+'%</b></div>';
- const ws=startOfWeek(t);
- if(!_collapsed){html+='<div class="hdays">';
- for(let i=0;i<7;i++){const dd=addDays(ws,i);const st=h.history[dd];const cls=['hday',st==='done'?'done':st==='partial'?'part':st==='fail'?'fail':'',dd===t?'today':'',!h.days.includes(wdIndex(dd))?'empty':''].join(' ');html+='<div class="'+cls+'" title="'+WD[i]+' '+dd+' '+(st||'')+'">'+parseISO(dd).getDate()+'</div>'}
- html+='</div>'}
- if(!_collapsed)if(!_collapsed)html+='<div class="habit-status">'+esc(status)+'</div>';
- if(!_collapsed)if(!_collapsed)html+='<div class="field" style="margin:0"><input placeholder="Закрыть как делаю…" value="'+esc((h.failNotes&&h.failNotes[t])||'')+'" onchange="setHabitNote(\''+h.id+'\',this.value)" style="padding:8px 10px;font-size:12.5px"></div>';
- html+='<div class="habit-actions">';
-   html+='<button class="btn sm primary" onclick="markHabit(\''+h.id+'\',\'done\')">○ Отметить</button>';
- html+='<button class="btn sm" onclick="openHabit(\''+h.id+'\')" title="Редактировать" aria-label="Редактировать привычку"></button>';
- html+='<button class="btn sm" onclick="archiveHabit(\''+h.id+'\')">'+(h.archived?'Восстановить':'В архив')+'</button>';
- html+='<button class="btn sm danger" onclick="deleteHabit(\''+h.id+'\')" title="Удалить" aria-label="Удалить привычку"></button>';
- html+='<button class="btn sm" onclick="toggleHabitCollapse(\''+h.id+'\')">'+(_collapsed?'Развернуть':'Свернуть')+'</button>';
- html+='<button class="btn sm" onclick="openHabitCalendar(\''+h.id+'\')" title="Календарь">📅</button>';
- html+='<button class="btn sm" onclick="toggleHabitCollapse(\''+h.id+'\')">'+(_collapsed?'Развернуть':'Свернуть')+'</button>';
- html+='<button class="btn sm" onclick="openHabitCalendar(\''+h.id+'\')" title="Календарь">📅</button>';
- html+='</div></div>';
+ let html='<div class="card habit" data-hid="'+h.id+'"><div class="habit-top"><span style="width:9px;height:9px;border-radius:50%;background:'+(h.color||'#8b5cf6')+';display:inline-block;flex-shrink:0"></span><div style="flex:1;min-width:0;margin-left:8px"><div class="habit-name">'+esc(h.name)+' <span style="font-size:11.5px;color:var(--muted);font-weight:400">(Дня '+streakOf(h)+' из 7'+(target>1?', '+target+'/день':'')+')</span></div><div class="habit-meta">'+esc(iv)+' · рейтинг '+rt+'%</div></div><div style="display:flex;gap:2px"><button class="btn sm" style="width:28px;height:28px;padding:0" onclick="toggleHabitCollapse(\''+h.id+'\')">▾</button><button class="btn sm" style="width:28px;height:28px;padding:0" onclick="openHabit(\''+h.id+'\')">✏️</button><button class="btn sm danger" style="width:28px;height:28px;padding:0" onclick="deleteHabit(\''+h.id+'\')">🗑</button></div></div>';
+ const _collapsed=!!(S.habitCollapsed&&S.habitCollapsed[h.id]);
+ if(!_collapsed){
+  html+='<div style="display:flex;align-items:center;gap:8px;margin:12px 0 10px">';
+  html+='<div style="width:44px;height:44px;border-radius:50%;border:2px solid '+(done?'#22c55e':'rgba(255,255,255,.15)')+';display:flex;align-items:center;justify-content:center;font-size:11px;color:'+(done?'#22c55e':'var(--muted)')+';flex-shrink:0">'+(target?Math.round(c/target*100):0)+'%</div>';
+  html+='<div style="font-size:16px;font-weight:600">'+c+' / '+target+'</div>';
+  html+='<div style="display:flex;gap:6px;margin-left:auto"><button class="btn sm" style="width:34px;height:34px;padding:0;border-radius:10px" onclick="habitDec(\''+h.id+'\')">−</button><button class="btn sm" style="width:34px;height:34px;padding:0;border-radius:10px" onclick="habitInc(\''+h.id+'\')">+</button><button class="btn sm primary" onclick="markHabit(\''+h.id+'\',\'done\')">✓ Выполнить</button></div>';
+  html+='</div>';
+  html+='<div style="display:flex;gap:8px;margin-bottom:10px">';
+  ['Чт','Пт','Сб','Вс'].forEach(function(dn,i){const dd=addDays(t,i-2);const on=h.days.indexOf(wdIndex(dd))>=0;const cur=dd===t;
+   html+='<div style="text-align:center;cursor:pointer" onclick="toggleHabitDay(\''+h.id+'\','+wdIndex(dd)+')"><div style="font-size:10.5px;color:var(--muted)">'+dn+'</div><div style="width:30px;height:30px;border-radius:8px;border:1px solid '+(on?'#3b82f6':'rgba(255,255,255,.12)')+';background:'+(on?'rgba(59,130,246,.15)':'transparent')+(cur?';box-shadow:0 0 0 2px rgba(59,130,246,.35)':'')+';margin-top:3px"></div></div>';});
+  html+='</div>';
+  html+='<div class="field" style="margin:0"><input placeholder="Заметка на этот день — только тут не публикуется." value="'+esc((h.failNotes&&h.failNotes[t])||'')+'" onchange="setHabitNote(\''+h.id+'\',this.value)" style="padding:9px 11px;font-size:12.5px"></div>';
+ }
+ html+='</div>';
  return html;
 }
+function habitInc(id){const h=S.habits.find(x=>x.id===id);if(!h)return;const t=S.habitDate||todayISO();if(!h.counts)h.counts={};const tg=h.target||1;h.counts[t]=Math.min((h.counts[t]||0)+1,tg);if(h.counts[t]>=tg)h.history[t]='done';save();render()}
+function habitDec(id){const h=S.habits.find(x=>x.id===id);if(!h)return;const t=S.habitDate||todayISO();if(!h.counts)h.counts={};h.counts[t]=Math.max((h.counts[t]||0)-1,0);if(h.history[t]==='done'&&h.counts[t]<(h.target||1))h.history[t]='';save();render()}
+function toggleHabitDay(id,di){const h=S.habits.find(x=>x.id===id);if(!h)return;const k=h.days.indexOf(di);if(k>=0)h.days.splice(k,1);else h.days.push(di);save();render()}
 function miniHeat(){
  const t=todayISO();const start=addDays(startOfWeek(t),-28);let html='<div class="miniheat">';
  for(let i=0;i<35;i++){const d=addDays(start,i);const sc=d>t?null:dayScore(d);let cls='heatcell';if(d>t)cls+=' future';else if(sc===null)cls+=' empty';else if(sc>=0.7)cls+=' green';else if(sc>=0.35)cls+=' yellow';else cls+=' red';
@@ -739,17 +798,24 @@ views.habits=(root)=>{
  const vd=S.habitDate||todayISO();
  const all=S.habits.filter(h=>h.space===S.currentSpace);
  const active=all.filter(h=>!h.archived);
- const sched=active.filter(h=>h.days.includes(wdIndex(vd)));
- const upcoming=active.filter(h=>!h.days.includes(wdIndex(vd)));
  const archived=all.filter(h=>h.archived);
- let html='<div style="display:flex;justify-content:center;margin-bottom:10px"><input type="date" value="'+vd+'" onchange="S.habitDate=this.value;save();render()" style="padding:6px 10px"></div><div class="page-head"><div><h1 class="page-title">Привычки</h1><div class="page-sub">Beta · серия, рейтинг и заметки о срывах</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" onclick="openHabit()">+ Привычка</button></div></div>';
-
- if(active.length===0)html+=emptyBox('','Привычек пока нет','Добавьте первую привычку — она появится здесь, на главной и в тепловой карте.','+ Привычка','openHabit()');
- if(sched.length){html+='<h3 style="font-size:15px;margin:4px 0 10px">Физика, спорт, здоровье и гигиена <span class="pill muted">'+sched.filter(h=>h.history[vd]==='done').length+'/'+sched.length+'</span></h3><div class="habits-grid">'+sched.map(habitCard).join('')+'</div>'}
- if(upcoming.length){html+='<h3 style="font-size:15px;margin:20px 0 10px">Духовные, психологические и ментальные практики <span class="pill muted">'+upcoming.length+'</span></h3><div class="habits-grid">'+upcoming.map(habitCard).join('')+'</div>'}
- if(archived.length){html+='<h3 style="font-size:15px;margin:20px 0 10px">Архив <span class="pill muted">'+archived.length+'</span></h3><div class="habits-grid">'+archived.map(habitCard).join('')+'</div>'}
+ const doneCnt=active.filter(h=>h.target&&h.counts&&h.counts[vd]>=h.target).length;
+ const pct=active.length?Math.round(doneCnt/active.length*100):0;
+ const ws=addDays(vd,-wdIndex(vd));
+ const icoBtns=[['✨','Все привычки'],['☀️','Утренние'],['🔔','Напоминания'],['🕐','По времени'],['🌐','Все сферы']];
+ let html='<div class="page-head" style="align-items:center"><div style="display:flex;align-items:center;gap:12px;flex:1"><h1 class="page-title" style="margin:0">Привычки</h1><div style="display:flex;gap:4px">'+icoBtns.map(function(b,i){return '<button class="btn sm" style="width:30px;height:30px;padding:0;border-radius:8px;font-size:14px'+(i===0?';background:rgba(139,92,246,.25);border-color:#8b5cf6':'')+'" title="'+b[1]+'" onclick="toast(\''+b[1]+'\')">'+b[0]+'</button>'}).join('')+'</div></div><button class="btn primary" onclick="openHabit()">+ Добавить привычку</button></div>';
+ html+='<div class="card" style="padding:12px"><div style="display:flex;align-items:center;gap:6px"><button class="btn sm" style="width:28px;height:28px;padding:0;border-radius:50%" onclick="shiftHabitWeek(-1)">‹</button><div style="flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:4px">';
+ for(let i=0;i<7;i++){const dd=addDays(ws,i);const dw=WD[i].slice(0,2);const sel=dd===vd;
+  html+='<div onclick="S.habitDate=\''+dd+'\';save();render()" style="text-align:center;cursor:pointer;padding:6px 0;border-radius:10px;'+(sel?'background:#3b82f6;':'')+'"><div style="font-size:10.5px;color:'+(sel?'rgba(255,255,255,.8)':'var(--muted)')+'">'+dw+'</div><div style="font-size:15px;font-weight:600;color:'+(sel?'#fff':'var(--text)')+'">'+parseISO(dd).getDate()+'</div><div style="font-size:8px;color:'+(sel?'rgba(255,255,255,.7)':'var(--muted)')+'">'+(active.filter(function(h){return !h.archived&&h.days.indexOf(wdIndex(dd))>=0&&(h.history[dd]==='done'||(h.target&&h.counts&&h.counts[dd]>=h.target))}).length||'&nbsp;')+'</div></div>';}
+ html+='</div><button class="btn sm" style="width:28px;height:28px;padding:0;border-radius:50%" onclick="shiftHabitWeek(1)">›</button></div></div>';
+ html+='<div style="display:flex;align-items:center;gap:10px;margin:12px 2px"><span style="font-size:13px;color:var(--muted)">Выполнено '+doneCnt+' из '+active.length+'</span><span style="flex:1;height:5px;background:rgba(255,255,255,.08);border-radius:5px;overflow:hidden"><span style="display:block;height:100%;width:'+pct+'%;background:#3b82f6"></span></span><span style="font-size:12px;color:var(--muted)">'+pct+'%</span></div>';
+ html+='<div style="font-size:13.5px;font-weight:600;margin:4px 2px 8px">Цель на день <span style="color:var(--muted);font-weight:400">— норма за день</span></div>';
+ if(active.length===0)html+=emptyBox('','Привычек пока нет','Добавьте первую привычку — она появится здесь, на главной и в тепловой карте.','+ Добавить привычку','openHabit()');
+ html+='<div class="habits-grid">'+active.map(habitCard).join('')+'</div>';
+ if(archived.length){html+='<div style="display:flex;align-items:center;gap:8px;margin:20px 2px 8px;color:var(--muted);font-size:13.5px;cursor:pointer" onclick="var a=this.parentElement.querySelector?null:0;S.habitArchOpen=!S.habitArchOpen;save();render()">📁 Архив <span style="font-size:11px">(' +archived.length+')</span></div><div class="habits-grid" style="'+(S.habitArchOpen?'':'display:none')+'">'+archived.map(habitCard).join('')+'</div>'}
  root.innerHTML=html;
 };
+function shiftHabitWeek(n){const vd=S.habitDate||todayISO();S.habitDate=addDays(vd,7*n);save();render()}
 function setHabitNote(id,val){const h=S.habits.find(x=>x.id===id);if(!h)return;const t=S.habitDate||todayISO();h.failNotes=h.failNotes||{};h.failNotes[t]=val;save();toast('Заметка сохранена')}
 function startOfWeek(s){return addDays(s,-wdIndex(s))}
 function markHabit(id,type){
