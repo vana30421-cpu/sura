@@ -148,6 +148,12 @@ button,input,select,textarea{font:inherit;color:inherit}a{color:inherit;text-dec
 .heatcell.red{background:rgba(248,113,113,.85);color:#450a0a;border-color:transparent}
 .heatcell.future{opacity:.3}
 .heatcell.empty{opacity:.5}
+.heatweeks{display:grid;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;grid-auto-flow:column;gap:3px;overflow-x:auto;padding:4px 2px}
+.heatweeks .heatcell{aspect-ratio:auto;width:12px;height:12px;font-size:8px;border-radius:3px}
+.heatcell.l1{background:rgba(52,211,153,.3);color:#052e16;border-color:transparent}
+.heatcell.l2{background:rgba(52,211,153,.55);color:#052e16;border-color:transparent}
+.heatcell.l3{background:rgba(52,211,153,.8);color:#052e16;border-color:transparent}
+.heatcell.l4{background:rgba(52,211,153,1);color:#052e16;border-color:transparent}
 /* chat */
 .chatbox{display:flex;flex-direction:column;height:520px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .chatmsgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -1260,30 +1266,67 @@ function declineRequest(id){const r=S.requests.find(x=>x.id===id);if(!r)return;r
 function deleteRequest(id){if(!confirm('Удалить запрос?'))return;S.requests=S.requests.filter(x=>x.id!==id);save();render()}
 // HEATMAP
 views.heatmap=(root)=>{
- const y=new Date().getFullYear();let green=0,active=0;
- let html='<div class="page-head"><div><h1 class="page-title">Тепловая карта</h1><div class="page-sub">'+y+' год</div></div></div>';
- html+='<div class="card" style="margin-bottom:14px;display:flex;gap:16px;flex-wrap:wrap;align-items:center"><div><div style="font-size:12px;color:var(--muted)">Зелёных дней</div><div style="font-size:22px;font-weight:700" id="gcount">0</div></div><div><div style="font-size:12px;color:var(--muted)">Активных дней</div><div style="font-size:22px;font-weight:700" id="acount">0</div></div><div style="display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted)"><span class="heatcell green" style="width:14px;height:14px"></span>≥70% <span class="heatcell yellow" style="width:14px;height:14px"></span>≥35% <span class="heatcell red" style="width:14px;height:14px"></span>>0% <span class="heatcell empty" style="width:14px;height:14px"></span>нет</div></div>';
- html+='<div class="heatwrap">';
- for(let m=0;m<12;m++){
-  const first=new Date(y,m,1);const offset=(first.getDay()+6)%7;const dim=new Date(y,m+1,0).getDate();
-  html+='<div class="hmonth"><div class="hmonth-head"><span>'+MONTHS_NOM[m]+'</span></div><div class="heatgrid">';
-  WD.forEach(w=>html+='<div style="font-size:9px;color:var(--muted);text-align:center">'+w[0]+'</div>');
-  let d=1-offset;
-  const cells=offset+dim;const rows=Math.ceil(cells/7);
-  for(let i=0;i<rows*7;i++){
-   const dd=new Date(y,m,d);const iso=toISO(dd);const inM=dd.getMonth()===m;const future=iso>todayISO();
-   if(!inM){html+='<div></div>';d++;continue}
-   const sc=dayScore(iso);let cls='heatcell';if(future)cls+=' future';else if(sc===null)cls+=' empty';else if(sc>=0.7)cls+=' green';else if(sc>=0.35)cls+=' yellow';else cls+=' red';
-   if(!future&&sc!==null){active++;if(sc>=0.7)green++}
-   html+='<div class="'+cls+'" title="'+iso+' '+(sc===null?'':Math.round(sc*100)+'%')+'">'+dd.getDate()+'</div>';
-   d++;
+ const y=new Date().getFullYear();
+ const start=new Date(y,0,1);
+ const offset=(start.getDay()+6)%7;
+ const gridStart=parseISO(addDays(toISO(start),-offset));
+ const end=new Date(y,11,31);
+ const totalDays=Math.round((end-gridStart)/86400000)+1;
+ const weeks=Math.ceil(totalDays/7);
+ let green=0,active=0;
+ let html='<div class="page-head"><div><h1 class="page-title">Тепловая карта</h1><div class="page-sub">'+y+' год · привычки по дням</div></div></div>';
+ html+='<div class="card" style="margin-bottom:14px;display:flex;gap:16px;flex-wrap:wrap;align-items:center"><div><div style="font-size:12px;color:var(--muted)">Зелёных дней</div><div style="font-size:22px;font-weight:700" id="gcount">0</div></div><div><div style="font-size:12px;color:var(--muted)">Активных дней</div><div style="font-size:22px;font-weight:700" id="acount">0</div></div><div style="display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted)"><span class="heatcell l4" style="width:12px;height:12px"></span>4+ <span class="heatcell l2" style="width:12px;height:12px"></span>2-3 <span class="heatcell l1" style="width:12px;height:12px"></span>1 <span class="heatcell red" style="width:12px;height:12px"></span>0 <span class="heatcell empty" style="width:12px;height:12px"></span>нет</div></div>';
+ html+='<div class="card"><div style="display:flex;gap:8px;margin-bottom:8px;font-size:11px;color:var(--muted)"><span>Пн</span><span style="margin-left:auto">Вс</span></div><div class="heatweeks">';
+ for(let w=0;w<weeks;w++){
+  for(let r=0;r<7;r++){
+   const iso=toISO(new Date(gridStart.getFullYear(),gridStart.getMonth(),gridStart.getDate()+w*7+r));
+   const inY=parseISO(iso).getFullYear()===y;
+   const future=iso>todayISO();
+   if(!inY){html+='<div class="heatcell empty" style="opacity:0"></div>';continue}
+   const {done,total}=heatDayCounts(iso);
+   let cls='heatcell';
+   if(future)cls+=' future';
+   else if(total===0)cls+=' empty';
+   else if(done===0)cls+=' red';
+   else if(done>=4)cls+=' l4';
+   else if(done>=2)cls+=' l3';
+   else cls+=' l1';
+   if(!future&&total>0){active++;if(done>=2)green++}
+   const names=heatDayNames(iso);
+   const tip=iso+' · '+done+'/'+total+(names.length?' · '+names.join(', '):'');
+   html+='<div class="'+cls+'" title="'+esc(tip)+'" onclick="showHeatDay(\''+iso+'\')" style="cursor:pointer">'+(parseISO(iso).getDate())+'</div>';
   }
-  html+='</div></div>';
  }
- html+='</div>';
+ html+='</div></div>';
  root.innerHTML=html;
  document.getElementById('gcount').textContent=green;
  document.getElementById('acount').textContent=active;
+};
+function heatDayCounts(iso){
+ const hs=S.habits.filter(h=>!h.archived&&h.space===S.currentSpace&&h.days.includes(wdIndex(iso)));
+ let done=0,total=0;
+ hs.forEach(h=>{total++;const v=h.history&&h.history[iso];if(v==='done')done++;else if(v==='partial')done+=0.5});
+ return {done,total};
+}
+function heatDayNames(iso){
+ const hs=S.habits.filter(h=>!h.archived&&h.space===S.currentSpace&&h.days.includes(wdIndex(iso)));
+ return hs.filter(h=>h.history&&h.history[iso]==='done').map(h=>h.title);
+}
+function showHeatDay(iso){
+ const hs=S.habits.filter(h=>!h.archived&&h.space===S.currentSpace&&h.days.includes(wdIndex(iso)));
+ let body='';
+ if(hs.length===0){body='<div style="color:var(--muted)">Привычек на этот день нет</div>'}
+ else {
+  body='<div style="display:flex;flex-direction:column;gap:8px">';
+  hs.forEach(h=>{
+   const v=h.history&&h.history[iso];
+   const icon=v==='done'?'✓':v==='partial'?'◐':v==='fail'?'✗':'—';
+   const color=v==='done'?'var(--green)':v==='partial'?'var(--yellow)':v==='fail'?'var(--red)':'var(--muted)';
+   body+='<div style="display:flex;align-items:center;gap:8px"><span style="color:'+color+';font-weight:700">'+icon+'</span><span>'+esc(h.title)+'</span></div>';
+  });
+  body+='</div>';
+ }
+ openModal({title:'Привычки · '+fmtDate(iso),body,submitText:'Закрыть',onSubmit:()=>true});
 };
 function dayScore(iso){
  if(iso>todayISO())return null;
