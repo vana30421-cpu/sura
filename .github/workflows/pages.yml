@@ -39,9 +39,10 @@ jobs:
           python3 patches/apply_sura.py dist/index.html
           test -s dist/index.html
           cp -r lifeos dist/lifeos
-          cp manifest.json sw.js icon-192.png icon-512.png apple-touch-icon.png avatar-sura.png avatar-sura-512.png avatar-sura-400.jpg dist/
+          cp manifest.json sw.js icon-192.png icon-512.png apple-touch-icon.png avatar-sura.png avatar-sura-512.png avatar-sura-400.jpg icon-sun-192.png icon-sun-512.png apple-touch-sun.png avatar-sun.png dist/
           python3 - <<'PY'
           p='dist/index.html'; s=open(p,encoding='utf-8').read()
+          s=s.replace('apple-touch-icon.png','apple-touch-sun.png').replace('icon-192.png','icon-sun-192.png').replace('icon-512.png','icon-sun-512.png')
           if 'apple-touch-icon.png' not in s:
               s=s.replace('</head>', '<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="Sura">\n</head>',1)
               open(p,'w',encoding='utf-8').write(s)
