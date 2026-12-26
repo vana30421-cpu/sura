@@ -1,4 +1,4 @@
-const CACHE =  'sura-v44';
+const CACHE =  'sura-v45';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
