@@ -927,6 +927,7 @@ function kanbanSeedDemo(){
  const P={kwiz:'KWIZ',host:'HOST — Система управления хозяйством',brefa:'BreFa — Brand Factory',confa:'ConFa — Content Factory',agro:'Реформы Авеля Агро',gold:'Игра Золото мудрости',sys:'Создание и развитие систем',alo:'Управление Alosta',okta:'Okta',kontur:'Контур Мудрости',dss:'DSS-Acme',obs:'Миграция Obsidian',books:'Библиотека книг',plaud:'Интеграция Plaud',video:'Short Form Videos'};
  const cols=['planned','control','month','doing'];
  const T=(t,p,c,pr,cm)=>({id:uid(),title:t,project:P[p]||p,column:cols[c%4],done:false,priority:pr||'medium',tags:[],due:'',timeMin:0,comments:cm?['x']:[]});
+ const _doneGoals = S.goals.filter(g=>g.done);
  S.goals=[
   T('Удалить пароли в Keychain и в Google','sys',0,'high'),
   T('Миграция Obsidian Local BigKahuna','obs',0,'medium'),
@@ -974,7 +975,7 @@ function kanbanSeedDemo(){
   T('Настроить CI для BreFa','brefa',2,'low'),
   T('Публикация релиза v1.2 KWIZ','kwiz',3,'high'),
   T('Инвентаризация подписок Okta','okta',2,'low')
- ];
+ ].concat(_doneGoals);
  S.goals.forEach(g=>{g.space=S.currentSpace});
  save();
 }
