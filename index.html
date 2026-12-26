@@ -2112,6 +2112,8 @@ function aiToolSummary(kind,answers){
 }
 function saveNote(kind,title,text){S.notes.unshift({id:uid(),tool:kind,title,text,date:todayISO(),created:Date.now()});if(S.notes.length>100)S.notes.length=100;save()}
 function deleteNote(id){if(!confirm('Удалить заметку?'))return;S.notes=S.notes.filter(n=>n.id!==id);save();render()}
+function highlightMatch(text,q){const s=String(text||'');const qq=String(q||'').trim();if(!qq)return esc(s);const re=new RegExp('('+qq.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');return esc(s).replace(re,'<mark>$1</mark>');}
+function filterNotes(){const q=String(S.notesQuery||'').trim().toLowerCase();const list=q?S.notes.filter(n=>String(n.title||'').toLowerCase().includes(q)||String(n.text||'').toLowerCase().includes(q)):S.notes;const box=document.getElementById('notesList');if(!box)return;if(!S.notes.length){box.innerHTML='<div style="color:var(--muted);font-size:13px">Пока пусто. Пройдите один из инструментов — итог сохранится здесь.</div>';return;}if(!list.length){box.innerHTML='<div style="color:var(--muted);font-size:13px">Ничего не найдено.</div>';return;}box.innerHTML=list.slice(0,20).map(n=>'<div class="toolnote"><div class="tool-head"><b style="font-size:13.5px">'+highlightMatch(n.title,S.notesQuery)+'</b><button class="icon-btn" style="padding:3px 7px" onclick="deleteNote(\''+n.id+'\')" title="Удалить заметку" aria-label="Удалить заметку">×</button></div><pre>'+highlightMatch(n.text,S.notesQuery)+'</pre></div>').join('');}
 function runAiTool(text){
  const t=S.chat.tool;if(!t||!t.active||!AI_TOOLS[t.kind])return null;
  const raw=String(text||'').trim();
@@ -2138,8 +2140,10 @@ views.ai=(root)=>{
  msgs.forEach(m=>{html+='<div class="bubble '+(m.role==='user'?'user':'ai')+'">'+(m.role==='assistant'?fmtChat(m.content):esc(m.content))+'</div>'});
  html+='</div><div class="chatbar"><input id="chatInput" placeholder="Сообщение..." onkeydown="if(event.key===\'Enter\')sendChat()"><button class="micbtn" id="micAI" type="button" title="Голосовой ввод" aria-label="Голосовой ввод" onclick="toggleVoice(\'chatInput\',this)"></button><button class="btn primary" onclick="sendChat()">Отправить</button></div></div>';
  html+='<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px;font-size:16px"> Заметки инструментов</h3>';
- if(!S.notes.length)html+='<div style="color:var(--muted);font-size:13px">Пока пусто. Пройдите один из инструментов — итог сохранится здесь.</div>';
- S.notes.slice(0,20).forEach(n=>{html+='<div class="toolnote"><div class="tool-head"><b style="font-size:13.5px">'+esc(n.title)+'</b><button class="icon-btn" style="padding:3px 7px" onclick="deleteNote(\''+n.id+'\')" title="Удалить заметку" aria-label="Удалить заметку">×</button></div><pre>'+esc(n.text)+'</pre></div>'});
+ html+='<div style="margin-bottom:8px"><input id="notesSearch" type="search" placeholder="Поиск по заметкам" value="'+esc(S.notesQuery||'')+'" oninput="S.notesQuery=this.value;save();filterNotes()" style="width:100%"></div>';
+ html+='<div id="notesList"></div>';
+ function _renderNotesList(){const q=String(S.notesQuery||'').trim().toLowerCase();const list=q?S.notes.filter(n=>String(n.title||'').toLowerCase().includes(q)||String(n.text||'').toLowerCase().includes(q)):S.notes;const box=document.getElementById('notesList');if(!box)return;if(!S.notes.length){box.innerHTML='<div style="color:var(--muted);font-size:13px">Пока пусто. Пройдите один из инструментов — итог сохранится здесь.</div>';return;}if(!list.length){box.innerHTML='<div style="color:var(--muted);font-size:13px">Ничего не найдено.</div>';return;}box.innerHTML=list.slice(0,20).map(n=>'<div class="toolnote"><div class="tool-head"><b style="font-size:13.5px">'+highlightMatch(n.title,S.notesQuery)+'</b><button class="icon-btn" style="padding:3px 7px" onclick="deleteNote(\''+n.id+'\')" title="Удалить заметку" aria-label="Удалить заметку">×</button></div><pre>'+highlightMatch(n.text,S.notesQuery)+'</pre></div>').join('');}
+ _renderNotesList();
  html+='</div>';
  root.innerHTML=html;
  const cm=document.getElementById('chatmsgs');if(cm)cm.scrollTop=cm.scrollHeight;
