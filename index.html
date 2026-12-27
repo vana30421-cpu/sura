@@ -6067,12 +6067,615 @@ Object.assign(window,{
  v64HelmaDocOpen:helmaDocOpen,v64HelmaDocSave:helmaDocSave,v64HelmaDocDel:helmaDocDel,v64HelmaSupp:helmaSupp,
  v64VestKind:vestKind,v64VestReact:vestReact,v64VestDel:vestDel,v64VestOpen:vestOpen,v64VestSave:vestSave,v64VestScan:vestScan,v64VestTopicOpen:vestTopicOpen,v64VestTopicSave:vestTopicSave,
  v64ComfortOpen:comfortOpen,v64ComfortSave:comfortSave,v64ComfortScore:comfortScore,v64ComfortDel:comfortDel,v64ComfortDayOpen:comfortDayOpen,v64ComfortDaySave:comfortDaySave,
- v64DssDecide:dssDecide,v64DssSaveSit:dssSaveSit,v64DssShow:dssShow,v64DssDel:dssDel,v64DssBrainAdd:dssBrainAdd,v64DssBrainSave:dssBrainSave,v64DssBrainDel:dssBrainDel,
+ v64DssDecide:dssDecide,v64DssAnalyze:dssAnalyze,v64DssSaveSit:dssSaveSit,v64DssShow:dssShow,v64DssDel:dssDel,v64DssBrainAdd:dssBrainAdd,v64DssBrainSave:dssBrainSave,v64DssBrainDel:dssBrainDel,
  v64AiQuick:aiQuick,v64AiChip:aiChip,v64AiSend:aiSend,v64MeetJustify:meetJustify,v64MeetJustifySave:meetJustifySave
 });
 try{style();ensure();mountAiFab();}catch(err){}
 try{window.addEventListener('hashchange',function(){try{mountAiFab();}catch(err){}});}catch(err){}
 try{render();}catch(err){}
+})();
+
+</script>
+<script id="refScript65">
+/* ===== SURA v65: умный ассистент + экосистемные связи (изменение здесь → подстраивается везде) ===== */
+(function(){
+'use strict';
+function e(v){try{return esc(String(v==null?'':v));}catch(err){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}}
+function nf(n){n=Math.round(+n||0);return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+function rub(n){return nf(n)+' ₽';}
+function ts(){try{return todayISO();}catch(err){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}}
+function addDays(iso,delta){var p=String(iso).split('-').map(Number);var d=new Date(p[0],(p[1]||1)-1,p[2]||1);d.setDate(d.getDate()+delta);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dsince(iso){if(!iso)return 999;try{var a=new Date(iso+'T00:00:00'),b=new Date(ts()+'T00:00:00');return Math.max(0,Math.round((b-a)/86400000));}catch(err){return 999;}}
+function uid2(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function saveR(){try{save();}catch(err){}try{if(typeof render==='function')render();}catch(err){}}
+function fed(msg,ic){try{if(typeof logFeed==='function')logFeed(msg,ic||'✦');}catch(err){}}
+function gv(id){var el=document.getElementById(id);return el?String(el.value||'').trim():'';}
+
+function ensure(){
+ try{if(typeof suxInit==='function')suxInit();}catch(err){}
+ if(!Array.isArray(S.goals))S.goals=[];
+ if(!Array.isArray(S.events))S.events=[];
+ if(!Array.isArray(S.habits))S.habits=[];
+ if(!Array.isArray(S.contacts))S.contacts=[];
+ if(!Array.isArray(S.assets))S.assets=[];
+ if(!Array.isArray(S.requests))S.requests=[];
+ if(!S.health||typeof S.health!=='object')S.health={};
+ if(!Array.isArray(S.health.metrics))S.health.metrics=[];
+ if(!S.comfort||typeof S.comfort!=='object')S.comfort={};
+ if(!Array.isArray(S.comfort.items))S.comfort.items=[];
+ if(!S.vestnik||typeof S.vestnik!=='object')S.vestnik={};
+ if(!Array.isArray(S.vestnik.items))S.vestnik.items=[];
+ if(!S.dss||typeof S.dss!=='object')S.dss={};
+ if(!Array.isArray(S.dss.history))S.dss.history=[];
+ if(!Array.isArray(S.dss.brain))S.dss.brain=[];
+ if(!S.chat||typeof S.chat!=='object')S.chat={};
+ if(!Array.isArray(S.chat.messages))S.chat.messages=[];
+ if(!S.eco||typeof S.eco!=='object')S.eco={log:[],sync:0};
+ if(!Array.isArray(S.eco.log))S.eco.log=[];
+}
+function touch(area,msg){
+ ensure();
+ S.eco.log.unshift({ts:Date.now(),area:area||'',msg:msg||''});
+ if(S.eco.log.length>40)S.eco.log=S.eco.log.slice(0,40);
+ S.eco.sync=Date.now();
+}
+
+/* ---------- живой снимок экосистемы: считается из S каждый раз ---------- */
+function rscore(r){return r==='fire'?3:r==='like'?2:r==='dislike'?-1:r==='poop'?-3:0;}
+function mBad(m){
+ var v=parseFloat(String(m.value).replace(',','.'));var n=String(m.norm||'');if(isNaN(v)||!n)return false;
+ var nums=n.match(/-?\d+([.,]\d+)?/g);if(!nums||!nums.length)return false;
+ var a=parseFloat(nums[0].replace(',','.')),b=nums[1]?parseFloat(nums[1].replace(',','.')):null;
+ if(n.indexOf('<')>=0)return !(v<=a);if(n.indexOf('>')>=0)return !(v>=a);
+ if(b!==null)return !(v>=Math.min(a,b)&&v<=Math.max(a,b));
+ return false;
+}
+function rubOf(a){
+ try{if(typeof suxAssetRub==='function'){var v=suxAssetRub(a);if(isFinite(v))return v;}}catch(err){}
+ var r={RUB:1,USD:92,EUR:100,KZT:0.19,CNY:12.5,GBP:117}[a&&a.cur]||1;return (+a?.qty||0)*(+a?.price||0)*r;
+}
+function snap(){
+ ensure();
+ var t=ts();
+ var evs=S.events.filter(function(x){return x.date===t;}).sort(function(a,b){return String(a.start||'').localeCompare(String(b.start||''));});
+ var up=S.events.filter(function(x){return x.date&&x.date>=t;}).sort(function(a,b){return (a.date+(a.start||'')).localeCompare(b.date+(b.start||''));});
+ var unjust=up.filter(function(x){return x.date>t||t===t;}).filter(function(x){return !x.justify;}).length;
+ var goals=S.goals.filter(function(g){return !g.done;});
+ var projects=[];S.goals.forEach(function(g){if(g.project&&projects.indexOf(g.project)<0)projects.push(g.project);});
+ var habits=S.habits.filter(function(h){return !h.archived;});
+ var scoped=habits.filter(function(h){return !h.space||h.space===S.currentSpace;});
+ var hDone=habits.filter(function(h){return h.history&&h.history[t]==='done';}).length;
+ var hSched=habits.filter(function(h){return h.history&&h.history[t];}).length;
+ var bad=S.health.metrics.filter(mBad);
+ var att=S.contacts.filter(function(c){return dsince(c.last)>21;});
+ var avgv=S.contacts.length?Math.round(S.contacts.reduce(function(s,c){return s+(+c.value||0);},0)/S.contacts.length*10)/10:0;
+ var total=S.assets.reduce(function(s,a){return s+rubOf(a);},0);
+ var cats={};S.assets.forEach(function(a){var c=a.cat||'Прочее';cats[c]=(cats[c]||0)+rubOf(a);});
+ var topCat=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a];})[0]||'';
+ var cs=S.comfort.items.slice().sort(function(a,b){return (+a.score||0)-(+b.score||0);});
+ var cavg=S.comfort.items.length?Math.round(S.comfort.items.reduce(function(s,k){return s+(+k.score||0);},0)/S.comfort.items.length*10)/10:0;
+ var dayC=(S.comfort.checkins||[]).filter(function(x){return x.date===t;})[0];
+ var vitems=S.vestnik.items||[];
+ var vtop=vitems.slice().sort(function(a,b){return (rscore(b.react)||0)-(rscore(a.react)||0);})[0]||null;
+ var vfresh=vitems[0]||null;
+ var checkTotal=10,checkDone=Object.keys(S.health.checkup||{}).filter(function(k){return S.health.checkup[k];}).length;
+ return {today:t,evs:evs,upcoming:up,unjust:unjust,goals:goals,goalsDone:S.goals.filter(function(g){return g.done;}).length,projects:projects,
+  habits:habits,habitsScope:scoped,habitsDone:hDone,habitsMarked:hSched,bad:bad,metrics:S.health.metrics,att:att,contacts:S.contacts,avgv:avgv,
+  total:total,cats:cats,topCat:topCat,assets:S.assets,
+  comfortAvg:cavg,comfortWorst:cs.slice(0,3),comfortBest:cs[cs.length-1]||null,comfortDay:dayC,
+  vestCount:vitems.length,vTop:vtop,vFresh:vfresh,vestScans:(S.vestnik.scans||[]).length,
+  checkDone:checkDone,checkTotal:checkTotal,devOn:(S.health.devices||[]).filter(function(d){return d.on;}).length,
+  dssLast:S.dss.last||'',dssHist:S.dss.history.length};
+}
+
+/* ---------- «что изменилось здесь — влияет там» ---------- */
+function highlights(){
+ var s=snap();var out=[];
+ if(s.evs.length)out.push({t:'Сегодня событий: '+s.evs.length,route:'events',k:'ev'});
+ if(s.unjust)out.push({t:'Встреч без обоснования: '+s.unjust,route:'dss',k:'warn'});
+ out.push({t:'Целей активных: '+s.goals.length+(s.goalsDone?' · выполнено '+s.goalsDone:''),route:'kanban',k:'goal'});
+ out.push({t:'Привычки сегодня: '+s.habitsDone+'/'+s.habits.length,route:'habits',k:'hab'});
+ if(s.bad.length)out.push({t:'Здоровье: '+s.bad.length+' вне нормы',route:'helma',k:'warn'});
+ else out.push({t:'Здоровье: маркеры в норме ('+s.metrics.length+')',route:'helma',k:'ok'});
+ if(s.att.length)out.push({t:'Связи: '+s.att.length+' без связи >21 дн.',route:'prima',k:'warn'});
+ else out.push({t:'Связи: '+s.contacts.length+' · все на связи',route:'prima',k:'ok'});
+ out.push({t:'Капитал: '+rub(s.total),route:'fincon',k:'fin'});
+ out.push({t:'Комфорт: '+s.comfortAvg+'/10'+(s.comfortWorst[0]?' · слабое: '+s.comfortWorst[0].name:''),route:'comfort',k:'com'});
+ if(s.vFresh)out.push({t:'Вестник: '+(s.vFresh.title||'свежий выпуск'),route:'vestnik',k:'vest'});
+ out.push({t:'SDS: '+(s.dssHist?'решений в истории '+s.dssHist:'разобрать ситуацию'),route:'dss',k:'dss'});
+ return out;
+}
+
+/* ---------- тексты ответов ---------- */
+function dayPlan(){
+ var s=snap();
+ var evs=s.evs.map(function(x){return '• '+(x.start?x.start+'–'+(x.end||'')+' ':'')+(x.title||'Событие')+(x.project?' ['+x.project+']':'')+(x.justify?' — '+x.justify:' ⚠ без обоснования');}).join('\n')||'• событий нет';
+ var pend=s.habits.filter(function(h){return !(h.history&&h.history[s.today]==='done');}).slice(0,6).map(function(h){return (h.emoji||'•')+' '+(h.name||'привычка');}).join(', ')||'все выполнены';
+ var g=s.goals.slice(0,4).map(function(x){return '• '+(x.title||'')+(x.project?' ['+x.project+']':'');}).join('\n')||'• целей нет';
+ var out=[];
+ out.push('☀️ План на '+s.today+' (Sura собрала из всех разделов):');
+ out.push('');
+ out.push('📅 События ('+s.evs.length+'):\n'+evs);
+ out.push('');
+ out.push('🎯 Активные цели ('+s.goals.length+'):\n'+g);
+ out.push('');
+ out.push('🔥 Привычки: выполнено '+s.habitsDone+' из '+s.habits.length+'. Осталось: '+pend);
+ out.push('');
+ out.push('❤️ Здоровье: '+(s.bad.length?('вне нормы — '+s.bad.map(function(m){return (m.marker||'')+' '+m.value+(m.unit?' '+m.unit:'')+' (норма '+(m.norm||'—')+')';}).join('; ')+'. Смотри → #/helma'):'все маркеры в норме ('+s.metrics.length+') → #/helma'));
+ out.push('🤝 Связи: '+(s.att.length?('написать стоит: '+s.att.slice(0,3).map(function(c){return c.name+' ('+dsince(c.last)+' дн.)';}).join(', ')+' → #/prima'):'все ключевые контакты на связи → #/prima'));
+ out.push('💼 Капитал: '+rub(s.total)+' → #/fincon · Комфорт: '+s.comfortAvg+'/10 → #/comfort');
+ if(s.vFresh)out.push('📰 Вестник: '+(s.vFresh.title||'')+' ('+(s.vFresh.source||'')+') → #/vestnik');
+ out.push('');
+ out.push('Главное на сегодня: 1) '+(s.evs[0]?(s.evs[0].title||'первая встреча'):(s.goals[0]?s.goals[0].title:'одно дело к ключевой цели'))+'; 2) '+(s.att.length?('связаться с '+s.att[0].name):'одна привычка из списка')+'.');
+ return out.join('\n');
+}
+function reflectionText(){
+ var s=snap();
+ return ['🪞 Рефлексия (ежедневная / недельная)',
+ '• Цели: '+s.goals.length+' активных, выполнено '+s.goalsDone+'; проекты: '+(s.projects.slice(0,5).join(', ')||'—'),
+ '• Привычки сегодня: '+s.habitsDone+' из '+s.habits.length,
+ '• Здоровье: '+s.metrics.length+' маркеров, вне нормы '+s.bad.length,
+ '• Связи: '+s.contacts.length+' контактов, требуют внимания '+s.att.length,
+ '• Капитал: '+rub(s.total)+' · Комфорт: '+s.comfortAvg+'/10',
+ '• Последнее решение SDS: '+(s.dssLast?String(s.dssLast).split('\n')[0]:'ещё не разбирали'),
+ '',
+ 'Вопросы:',
+ '1. Что сегодня дало энергию, а что забрало?',
+ '2. Что я сделал(а) для ключевых целей и связей?',
+ '3. Какой урок превратить в принцип второго мозга? (→ #/dss)',
+ '4. Что я изменю завтра?'].join('\n');
+}
+function goalsText(){
+ var s=snap();
+ var byCol={};s.goals.forEach(function(g){var c=g.column||g.project||'—';byCol[c]=(byCol[c]||0)+1;});
+ var cols=Object.keys(byCol).map(function(k){return k+': '+byCol[k];}).join(' · ')||'—';
+ var list=s.goals.slice(0,8).map(function(g){return '• '+(g.title||'')+(g.project?' ['+g.project+']':'')+(g.due?' до '+g.due:'')+(g.priority==='high'?' !важно':'');}).join('\n')||'• активных целей нет';
+ return ['🎯 Цели и задачи: активных '+s.goals.length+', выполнено '+s.goalsDone+'.','По колонкам: '+cols,'',list,'','Добавить: «добавь цель <название>». Канбан → #/kanban · Карта → #/goalmap'].join('\n');
+}
+function habitsText(){
+ var s=snap();var t=s.today;
+ if(!s.habits.length)return 'Привычек пока нет. Скажите: «добавь привычку Медитация в 07:00». → #/habits';
+ var list=s.habits.map(function(h){var st=(h.history&&h.history[t])||'—';var mark=st==='done'?'✅':(st==='partial'?'🟡':(st==='fail'?'❌':'⬜'));return mark+' '+(h.emoji||'')+' '+(h.name||'')+(h.time?' · '+h.time:'');}).join('\n');
+ return ['🔥 Привычки сегодня: выполнено '+s.habitsDone+' из '+s.habits.length,'',list,'','Отметить: «отметь привычку Медитация». → #/habits'].join('\n');
+}
+function healthText(){
+ var s=snap();var H=S.health||{};var p=H.profile||{};
+ var lines=['❤️ Здоровье (Helma):','• Профиль: '+(p.gender||'—')+(p.age?', '+p.age+' лет':'')+(p.city?', '+p.city:'')+(p.sleep?', сон '+p.sleep:'')+(p.sport?', спорт '+p.sport:''),
+ '• Маркеры: '+s.metrics.length+', вне нормы: '+s.bad.length];
+ s.bad.slice(0,6).forEach(function(m){lines.push('  ⚠ '+(m.marker||'')+' = '+m.value+(m.unit?' '+m.unit:'')+' (норма '+(m.norm||'—')+')');});
+ if(!s.bad.length&&s.metrics.length)lines.push('  ✅ все показатели в пределах нормы');
+ lines.push('• Чек-ап: выполнено '+s.checkDone+' из '+s.checkTotal+' · Гаджеты: '+s.devOn+' подключено');
+ lines.push('• Риски качества жизни: '+((H.risksQ||[]).slice(0,3).join(', ')||'—'));
+ lines.push('• Риски смертности: '+((H.risksM||[]).slice(0,3).join(', ')||'—'));
+ if(s.bad.length)lines.push('','Sura: отклонения уже учтены в брифинге, DSS и рекомендациях. Повторите анализ и обсудите с врачом. → #/helma');
+ else lines.push('','Отклонений нет — поддерживайте режим и повторите чек-ап через 3–6 месяцев. → #/helma');
+ lines.push('Разбор решения с учётом здоровья: «стоит ли …». → #/dss');
+ return lines.join('\n');
+}
+function financeText(){
+ var s=snap();
+ if(!s.assets.length)return '💼 Fincon: активов пока нет. Скажите: «добавь актив Золото 10 шт по 7000» или откройте → #/fincon';
+ var cats=Object.keys(s.cats).sort(function(a,b){return s.cats[b]-s.cats[a];}).slice(0,5).map(function(c){var pc=s.total>0?s.cats[c]/s.total*100:0;return '• '+c+': '+rub(s.cats[c])+' ('+pc.toFixed(1)+'%)';}).join('\n');
+ var top=s.assets.slice().sort(function(a,b){return rubOf(b)-rubOf(a);}).slice(0,5).map(function(a){return '• '+(a.name||'')+' — '+rub(rubOf(a))+(a.cat?' ['+a.cat+']':'');}).join('\n');
+ return ['💼 Fincon — капитал: '+rub(s.total),'','По категориям:',''+cats,'','Крупнейшие активы:',''+top,'','Эта сумма учитывается в DSS при оценке сделок и риска. Разбор: «стоит ли покупать долю…» → #/fincon · #/dss'].join('\n');
+}
+function contactsText(){
+ var s=snap();
+ if(!s.contacts.length)return '🤝 Prima: контактов пока нет. Скажите: «добавь контакт Тимур Ахметов, инвестор» или откройте → #/prima';
+ var att=s.att.slice().sort(function(a,b){return dsince(b.last)-dsince(a.last);}).slice(0,6).map(function(c){return '• '+c.name+(c.company?' ('+c.company+')':'')+' — '+dsince(c.last)+' дн. без связи';}).join('\n');
+ var top=s.contacts.slice().sort(function(a,b){return (+b.value||0)-(+a.value||0);}).slice(0,5).map(function(c){return '• '+c.name+' — ценность '+(c.value||0)+'/10'+(c.last?', контакт '+c.last:'');}).join('\n');
+ return ['🤝 Prima (PRIMON): '+s.contacts.length+' контактов, средняя ценность '+s.avgv+'/10',
+ (s.att.length?'\nТребуют внимания ('+s.att.length+'):\n'+att:'\n✅ Все контакты на связи.'),
+ '\nКлючевые:\n'+top,
+ '\nКонтакты связаны с встречами и DSS: при разборе решений Sura учитывает ваши связи. → #/prima'].join('\n');
+}
+function vestnikText(){
+ var s=snap();var V=S.vestnik||{};
+ var top=(V.items||[]).slice().sort(function(a,b){return rscore(b.react)-rscore(a.react);}).slice(0,5).map(function(it){return '• '+(it.title||'')+' — '+(it.source||'')+(it.react?' ['+it.react+']':'');}).join('\n')||'• материалов пока нет';
+ return ['📰 Вестник: '+(V.sourcesCount||867)+' источников × '+(V.scansPerDay||3)+' сканирования/день · материалов '+s.vestCount+' · сканирований '+s.vestScans,
+ '',(s.vFresh?('Свежее: '+(s.vFresh.title||'')+' — '+(s.vFresh.source||'')+'\n'):''),
+ 'Топ по оценкам:\n'+top,
+ '','Интересы: '+((V.topics||[]).join(' · ')||'—'),
+ 'Оценивайте 🔥👍👎💩 — рейтинг источников/авторов/тем и контр-мнение обновятся. Сканировать: «просканируй вестник». → #/vestnik'].join('\n');
+}
+function comfortText(){
+ var s=snap();
+ if(!s.comfortAvg)return '🌿 Комфа (M): сфер комфорта пока нет. Скажите: «добавь сферу комфорта тишина 7» → #/comfort';
+ var worst=s.comfortWorst.slice().reverse().map(function(k){return '• '+(k.name||'')+' — '+(k.score||0)+'/10';}).join('\n');
+ return ['🌿 Комфа (M): индекс комфорта '+s.comfortAvg+'/10'+(s.comfortDay?' · сегодня '+s.comfortDay.score+'/10':''),
+ '',(s.comfortBest?'Лучшая сфера: '+(s.comfortBest.name||'')+' ('+(s.comfortBest.score||0)+'/10)':''),
+ 'Зоны роста:\n'+worst,
+ '','Комфорт учитывается в брифинге и DSS (решение не должно разрушать энергию). → #/comfort'].join('\n');
+}
+function dssText(q){
+ ensure();
+ var a='';
+ try{if(typeof window.v64DssAnalyze==='function')a=window.v64DssAnalyze(q);}catch(err){}
+ if(!a){
+  var s=snap();
+  a=['РЕШЕНИЕ ПО МЕТОДОЛОГИИ DSS AKMA','','1. ЛИЧНЫЙ КОНТЕКСТ: здоровье — вне нормы '+s.bad.length+', комфорт '+s.comfortAvg+'/10.',
+   '2. ОПЕРАЦИОННЫЙ КОНТЕКСТ: активных целей '+s.goals.length+', проектов '+(s.projects.slice(0,4).join(', ')||'—')+', привычки '+s.habitsDone+'/'+s.habits.length+'.',
+   '3. ВНЕШНИЙ КОНТЕКСТ: капитал '+rub(s.total)+', связей '+s.contacts.length+' (без связи '+s.att.length+').',
+   '4. СИТУАЦИЯ: '+q,'','ВЫВОД SURA:',
+   '• Сопоставьте вариант с целями, здоровьем, связями и капиталом.',
+   '• Не принимайте решение на эмоциях — зафиксируйте критерии и проверьте по принципам второго мозга.'].join('\n');
+ }
+ S.dss.situation=q;S.dss.last=a;S.dss.history.unshift({ts:Date.now(),q:q,a:a});if(S.dss.history.length>30)S.dss.history=S.dss.history.slice(0,30);
+ touch('DSS','Разбор решения: '+q.slice(0,60));
+ fed('SDS: разбор решения — '+q.slice(0,45),'🧭');
+ try{save();}catch(err){}
+ return a+'\n\nСохранено в историю решений → #/dss';
+}
+function focusAdvice(){
+ var s=snap();var out=['🧭 Что важно прямо сейчас (по всей экосистеме):',''];var n=0;
+ s.evs.slice(0,2).forEach(function(x){n++;out.push(n+'. '+(x.start?x.start+' ':'')+(x.title||'Событие')+(x.justify?'':' — нет обоснования, укажите проект/цель → #/dss'));});
+ s.bad.slice(0,2).forEach(function(m){n++;out.push(n+'. Здоровье: '+(m.marker||'')+' '+m.value+(m.unit?' '+m.unit:'')+' вне нормы ('+(m.norm||'—')+') → #/helma');});
+ if(s.att.length){n++;out.push(n+'. Связи: напишите '+(s.att[0].name||'контакту')+' — '+dsince(s.att[0].last)+' дн. тишины → #/prima');}
+ if(!s.habitsDone&&s.habits.length){n++;out.push(n+'. Привычки: начните с '+(s.habits[0].name||'первой привычки')+' → #/habits');}
+ if(s.comfortWorst[0]){n++;out.push(n+'. Комфорт: подтяните «'+(s.comfortWorst[0].name||'')+'» ('+(s.comfortWorst[0].score||0)+'/10) → #/comfort');}
+ if(s.goals[0]){n++;out.push(n+'. Цель: следующий шаг по «'+(s.goals[0].title||'')+'»'+(s.goals[0].project?' ['+s.goals[0].project+']':'')+' → #/kanban');}
+ if(!n)out.push('Всё под контролем — задайте вопрос или добавьте: «добавь встречу завтра в 10:00 …».');
+ return out.join('\n');
+}
+
+/* ---------- команды-действия ---------- */
+function parseWhen(text){
+ var src=String(text||'');var work=src;var d=new Date();var base=new Date(d.getFullYear(),d.getMonth(),d.getDate());var hasDate=false;
+ var iso=work.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+ if(iso){base=new Date(+iso[1],+iso[2]-1,+iso[3]);hasDate=true;work=work.replace(iso[0],' ');}
+ else{
+  var dm=work.match(/\b(\d{1,2})[.\/](\d{1,2})(?:[.\/](\d{2,4}))?\b/);
+  if(dm){var y=dm[3]?(dm[3].length===2?2000+ +dm[3]:+dm[3]):base.getFullYear();base=new Date(y,+dm[2]-1,+dm[1]);hasDate=true;work=work.replace(dm[0],' ');}
+  else if(/послезавтра/i.test(work)){base.setDate(base.getDate()+2);hasDate=true;work=work.replace(/послезавтра/i,' ');}
+  else if(/завтра/i.test(work)){base.setDate(base.getDate()+1);hasDate=true;work=work.replace(/завтра/i,' ');}
+  else if(/сегодня/i.test(work)){hasDate=true;work=work.replace(/сегодня/i,' ');}
+ }
+ var time='';var tm=work.match(/(?:^|\s)(?:в\s+|к\s+)?(\d{1,2})[:.](\d{2})(?:\s|$|,)/)||work.match(/(?:^|\s)в\s+(\d{1,2})\s*(?:час(?:ов|а)?|ч)/i)||work.match(/(?:^|\s)(?:в\s+)(\d{1,2})(?:\s|$|,)/i);
+ if(tm){time=String(tm[1]).padStart(2,'0')+':'+(tm[2]||'00');work=work.replace(tm[0],' ');}
+ var ed=base.getFullYear()+'-'+String(base.getMonth()+1).padStart(2,'0')+'-'+String(base.getDate()).padStart(2,'0');
+ return {date:ed,time:time,hasDate:hasDate,rest:work.replace(/\s+/g,' ').trim()};
+}
+function cleanTitle(s){return String(s||'').replace(/^[\s,:\-—–]+|[\s,:\-—–]+$/g,'').replace(/^[«"'“”]+|[»"'“”]+$/g,'').replace(/\s+/g,' ').trim();}
+function addEvent(title,date,time){
+ var ev={id:uid2('e'),title:title,date:date,start:time||'',end:'',color:'#6c7bff',tags:[],status:'planned',space:S.currentSpace||'focal',description:'',allDay:false,repeat:'none',project:'',goalId:'',justify:'',place:''};
+ S.events.push(ev);
+ touch('events','Добавлена встреча: '+title+' ('+date+(time?' '+time:'')+')');
+ fed('Календарь: новая встреча «'+title+'» на '+date+(time?' '+time:''),'📅');
+ return ev;
+}
+function tryAction(q){
+ var low=q.toLowerCase();var m;
+ /* встреча/событие/задача */
+ if((m=q.match(/^(?:добав[а-яёa-z0-9]*|заплан[а-яёa-z0-9]*|созда[а-яёa-z0-9]*|постав[а-яёa-z0-9]*|назнач[а-яёa-z0-9]*)\s+(?:нов[а-яёa-z0-9]*\s+)?(встреч[а-яёa-z0-9]*|событи[а-яёa-z0-9]*|созвон[а-яёa-z0-9]*|задач[а-яёa-z0-9]*|дела?)(.*)$/i))){
+  var kind=m[1].toLowerCase();var tail=m[2]||'';var w=parseWhen(tail);var title=cleanTitle(w.rest.replace(/^(с|по|на|о|про|обсуд[а-яёa-z0-9]*)\b\s*/i,''));
+  if(!title){
+   var what=kind.indexOf('задач')>=0?'задачу':'встречу';
+   return 'Уточните, какую '+what+' добавить. Пример: «добавь '+(what==='задачу'?'задачу Позвонить маме на сегодня':'встречу завтра в 10:00 с Тимуром по проекту Sura')+'».';
+  }
+  if(kind.indexOf('задач')>=0){
+   var col='planned';if(/на сегодня|сегодня/.test(low))col='today';else if(/недел/.test(low))col='week';else if(/месяц/.test(low))col='month';
+   var g={id:uid2('g'),title:title,project:'',priority:/важн|срочн/.test(low)?'high':'medium',column:col,space:S.currentSpace||'focal',done:false,tags:[],due:w.hasDate?w.date:'',subtasks:[],timeMin:0,created:Date.now()};
+   S.goals.push(g);
+   touch('goals','Добавлена задача: '+title);
+   fed('Задача: '+title,'🎯');
+   saveR();
+   return 'Готово: добавил задачу «'+title+'»'+(w.hasDate?' на '+w.date:'')+(w.time?' в '+w.time:'')+'.\nОна уже видна в Канбане и Карте целей, учтена в брифинге и DSS. → #/kanban';
+  }
+  var ev=addEvent(title,w.date,w.time);
+  saveR();
+  return 'Готово: добавил «'+title+'» на '+w.date+(w.time?' в '+w.time:'')+'.\nУже видно в Календаре и Событиях, в утреннем брифинге и в SDS (обоснование встречи можно указать там). → #/calendar · #/events · #/dss';
+ }
+ /* цель */
+ if((m=q.match(/^(?:добав[а-яёa-z0-9]*|созда[а-яёa-z0-9]*|постав[а-яёa-z0-9]*)\s+(?:нов[а-яёa-z0-9]*\s+)?цел[а-яёa-z0-9]*\b(.*)$/i))){
+  var t2=cleanTitle(m[1]||'');if(!t2)return 'Уточните название цели. Пример: «добавь цель Запустить Sura в Q1».';
+  var pr='';var pm=t2.match(/(?:проект|проекту)\s+([A-Za-zА-Яа-яЁё0-9 \-]+)$/i);if(pm){pr=cleanTitle(pm[1]);t2=cleanTitle(t2.slice(0,pm.index));}
+  S.goals.push({id:uid2('g'),title:t2,project:pr,priority:'high',column:'planned',space:S.currentSpace||'focal',done:false,tags:[],due:'',subtasks:[],timeMin:0,created:Date.now()});
+  touch('goals','Добавлена цель: '+t2);fed('Цель: '+t2,'🎯');saveR();
+  return 'Готово: добавил цель «'+t2+'»'+(pr?' в проект '+pr:'')+'.\nОтражено в Канбане, Карте целей, брифинге и DSS. → #/kanban · #/goalmap';
+ }
+ /* привычка */
+ if((m=q.match(/^(?:добав[а-яёa-z0-9]*|созда[а-яёa-z0-9]*|заведи[а-яёa-z0-9]*)\s+(?:нов[а-яёa-z0-9]*\s+)?привычк[а-яёa-z0-9]*\b(.*)$/i))){
+  var tail2=m[1]||'';var w2=parseWhen(tail2);var name=cleanTitle(w2.rest.replace(/^(на|по)\s*/i,''));
+  if(!name)return 'Уточните привычку. Пример: «добавь привычку Медитация в 07:00».';
+  var dows=[0,1,2,3,4,5,6];
+  var hs={id:uid2('h'),emoji:'✅',name:name,time:w2.time||'',endTime:'',days:dows,space:S.currentSpace||'focal',history:{},archived:false};
+  S.habits.push(hs);
+  touch('habits','Добавлена привычка: '+name);fed('Привычка: '+name,'🔥');saveR();
+  return 'Готово: добавил привычку «'+name+'»'+(w2.time?' в '+w2.time:'')+'.\nВидна в Привычках, календаре, аналитике и брифинге. → #/habits';
+ }
+ /* отметить привычку */
+ if((m=q.match(/^(?:отмет[а-яёa-z0-9]*|выполн[а-яёa-z0-9]*|сделал[а-яёa-z0-9]*|сделала)\s+(?:привычк[а-яёa-z0-9]*|галочк[а-яёa-z0-9]*)?\s*(.*)$/i))){
+  var hn=cleanTitle(m[1]||'');
+  var h=(S.habits||[]).filter(function(x){return !x.archived&&hn&&String(x.name||'').toLowerCase().indexOf(hn.toLowerCase())>=0;})[0];
+  if(!h&&!hn&&(S.habits||[]).length===1)h=S.habits[0];
+  if(!h)return 'Не нашёл привычку'+(hn?' «'+hn+'»':'')+'. Доступные: '+(S.habits||[]).filter(function(x){return !x.archived;}).map(function(x){return x.name;}).join(', ')+'.';
+  h.history=h.history||{};h.history[ts()]='done';
+  touch('habits','Привычка выполнена: '+(h.name||''));
+  fed('Привычка выполнена: '+(h.name||''),'✅');saveR();
+  return 'Отметил «'+(h.name||'')+'» на '+ts()+'. Прогресс обновлён в привычках, аналитике и брифинге. → #/habits';
+ }
+ /* контакт */
+ if((m=q.match(/^(?:добав[а-яёa-z0-9]*|запиши[а-яёa-z0-9]*|записать|созда[а-яёa-z0-9]*)\s+(?:нов[а-яёa-z0-9]*\s+)?контакт(.*)$/i))){
+  var ctail=cleanTitle(m[1]||'');
+  if(!ctail)return 'Уточните контакт. Пример: «добавь контакт Тимур Ахметов, инвестор, ценность 9».';
+  var parts=ctail.split(/,|—|–|\s—\s/).map(cleanTitle).filter(Boolean);
+  var cname=parts[0]||ctail;var notes=parts.slice(1).join(' · ');
+  var val=5;var vm=ctail.match(/(?:ценность|важность)\s*(\d{1,2})/i);if(vm)val=Math.max(0,Math.min(10,+vm[1]));
+  var c={id:uid2('c'),name:cname,company:'',role:notes,phone:'',email:'',value:val,last:ts(),skills:'',gifts:'',notes:notes,log:[{date:ts(),topic:notes||'первое знакомство',gave:'',got:'',contribution:''}]};
+  S.contacts.push(c);
+  touch('prima','Добавлен контакт: '+cname);fed('Prima: новый контакт — '+cname,'🤝');saveR();
+  return 'Готово: добавил контакт «'+cname+'» (ценность '+val+'/10), отметил сегодняшний контакт.\nДоступен в Prima, учитывается в DSS и брифинге. → #/prima';
+ }
+ /* актив */
+ if((m=q.match(/^(?:добав[а-яёa-z0-9]*|куп[а-яёa-z0-9]*|запиши[а-яёa-z0-9]*|записать|созда[а-яёa-z0-9]*)\s+(?:нов[а-яёa-z0-9]*\s+)?актив(.*)$/i))){
+  var atail=cleanTitle(m[1]||'');
+  if(!atail)return 'Уточните актив. Пример: «добавь актив Золото 10 шт по 7000» или «добавь актив Картина 1 по 150000»';
+  var nm=atail.replace(/\b\d+([.,]\d+)?\s*(шт|штук[а-яёa-z0-9]*|г|гр|кг|oz)?/gi,' ').replace(/по\s*/gi,' ').replace(/\b\d+([.,]\d+)?\b/g,' ').replace(/(руб[а-яёa-z0-9]*|₽|rub|usd|\$|eur|€)/gi,' ').replace(/\s+/g,' ').trim()||atail;
+  var qty=1;var qm=atail.match(/(\d+([.,]\d+)?)\s*(шт|штук[а-яёa-z0-9]*|г|гр|кг|oz)/i);if(qm)qty=parseFloat(qm[1].replace(',','.'));else{var qm2=atail.match(/^.*?\s(\d+([.,]\d+)?)\s/);if(qm2)qty=parseFloat(qm2[1].replace(',','.'));}
+  var price=0;var pm2=atail.match(/(?:по|цена|стоимость|за)\s*([\d\s]+([.,]\d+)?)/i);if(pm2)price=parseFloat(pm2[1].replace(/\s/g,'').replace(',','.'));if(!price){var all=atail.match(/([\d\s]+([.,]\d+)?)/g);if(all&&all.length){var last=all[all.length-1].replace(/\s/g,'').replace(',','.');if(last===String(qty)){if(all.length>1)last=all[all.length-2].replace(/\s/g,'').replace(',','.');}price=parseFloat(last)||0;}}
+  if(price&&qty&&all&&all.length===1)price=parseFloat(String(all[0]).replace(/\s/g,'').replace(',','.'))||0;
+  var cur=/usd|\$/i.test(atail)?'USD':(/eur|€/i.test(atail)?'EUR':'RUB');
+  var lowc=atail.toLowerCase();var cat='Прочее';
+  [['недвиж|квартир|дом|участок','Недвижимость'],['акци|etf|фонд','Акции'],['облигац|бонд','Облигации'],['крипт|bitcoin|btc|eth|ton','Криптовалюта'],['валют|доллар|евро|юан','Валюта'],['золот','Золото'],['монет','Монеты'],['живопис|картин','Живопись'],['скульптур','Скульптуры']].forEach(function(r){if(new RegExp(r[0],'i').test(lowc))cat=r[1];});
+  var asset={id:uid2('a'),name:nm,cat:cat,qty:qty||1,price:price||0,cur:cur};
+  S.assets.push(asset);
+  var rubv=(qty||1)*(price||0)*({RUB:1,USD:92,EUR:100}[cur]||1);
+  touch('fincon','Добавлен актив: '+nm+' ('+rub(rubv)+')');fed('Fincon: актив «'+nm+'» на '+rub(rubv),'💼');saveR();
+  return 'Готово: добавил актив «'+nm+'» ['+cat+'] '+(qty||1)+' × '+nf(price||0)+' '+cur+' = '+rub(rubv)+'.\nКапитал пересчитан в Fincon, учтён в DSS и брифинге. → #/fincon';
+ }
+ /* сфера комфорта */
+ if((m=q.match(/^(?:добав[а-яёa-z0-9]*|созда[а-яёa-z0-9]*)\s+(?:нов[а-яёa-z0-9]*\s+)?(?:сфер[а-яёa-z0-9]*|зон[а-яёa-z0-9]*)\s+комфорт[а-яёa-z0-9]*\b(.*)$/i))||(m=q.match(/^(?:добав[а-яёa-z0-9]*|созда[а-яёa-z0-9]*)\s+комфорт(.*)$/i))){
+  var kt=cleanTitle(m[1]||'');if(!kt)return 'Уточните сферу. Пример: «добавь сферу комфорта тишина 7».';
+  var sm=kt.match(/(\d{1,2})\s*$/);var ks=sm?Math.max(0,Math.min(10,+sm[1])):7;var kn=sm?cleanTitle(kt.slice(0,sm.index)):kt;
+  S.comfort.items.push({id:uid2('k'),name:kn||'Сфера',score:ks});
+  touch('comfort','Добавлена сфера комфорта: '+(kn||'Сфера')+' '+ks+'/10');saveR();
+  return 'Готово: добавил сферу комфорта «'+(kn||'Сфера')+'» — '+ks+'/10.\nИндекс комфорта обновлён и учтён в брифинге и DSS. → #/comfort';
+ }
+ /* сканировать вестник */
+ if(/просканир[а-яёa-z0-9]*.*вестник|сканир[а-яёa-z0-9]*.*(вестник|новост|источник)|обнови.*вестник/i.test(low)){
+  try{if(typeof window.v64VestScan==='function'){window.v64VestScan();return vestnikText();}}catch(err){}
+ }
+ /* metрика/здоровье add: «добавь показатель Витамин D 42 нг/мл 30-60» */
+ if((m=q.match(/^(?:добав[а-яёa-z0-9]*|запиши[а-яёa-z0-9]*|записать|созда[а-яёa-z0-9]*)\s+(?:нов[а-яёa-z0-9]*\s+)?(?:показател[а-яёa-z0-9]*|маркер[а-яёa-z0-9]*|анализ[а-яёa-z0-9]*)(.*)$/i))){
+  var mt=cleanTitle(m[1]||'');if(!mt)return 'Уточните показатель. Пример: «добавь показатель Витамин D 42 нг/мл норма 30-60».';
+  var norm='';var nm3=mt.match(/(?:норма|норму)\s*([\d\-.–]+(?:\s*[-–]\s*[\d.]+)?)/i);if(nm3){norm=nm3[1].trim();mt=cleanTitle(mt.slice(0,nm3.index));}
+  var mm=mt.match(/^(-?[\d.,]+)\s*$/);var value='';var unit='';
+  var vm2=mt.match(/\s(-?[\d.,]+)\s*([A-Za-zА-Яа-я%/µ]*)/);
+  var markerName=mt,valStr='',unitStr='';
+  var toks=mt.split(/\s+/);var vIdx=-1;
+  for(var i=0;i<toks.length;i++){if(/^-?[\d.,]+$/.test(toks[i])){vIdx=i;break;}}
+  if(vIdx>0){valStr=toks[vIdx];unitStr=(toks[vIdx+1]&&!/^[-–]/.test(toks[vIdx+1])&&!/^\d/.test(toks[vIdx+1]))?toks[vIdx+1]:'';markerName=toks.slice(0,vIdx).join(' ');}
+  if(!markerName)return 'Не понял показатель. Пример: «добавь показатель Витамин D 42 нг/мл норма 30-60».';
+  S.health.metrics.push({id:uid2('hm'),date:ts(),marker:markerName,value:valStr||'0',unit:unitStr||'',norm:norm||''});
+  touch('helma','Добавлен показатель: '+markerName+' '+(valStr||''));
+  fed('Helma: новый показатель — '+markerName+' '+(valStr||''),'❤️');saveR();
+  return 'Готово: добавил показатель «'+markerName+'» '+(valStr||'')+' '+(unitStr||'')+(norm?' (норма '+norm+')':'')+'.\nМаркер сразу проверен на норму, попал в рекомендации Helma, брифинг, SDS и AI. → #/helma';
+ }
+ return null;
+}
+
+
+/* ---------- поиск по всей экосистеме ---------- */
+function searchAll(q){
+ ensure();
+ var toks=String(q||'').toLowerCase().replace(/[^a-zа-яё0-9\s]/gi,' ').split(/\s+/).filter(function(w){return w.length>=3&&['что','как','где','мне','мои','моих','есть','или','для','про','это','the','and','you','чтото'].indexOf(w)<0;});
+ if(!toks.length)return null;
+ var hits=[];
+ function match(text){text=String(text||'').toLowerCase();var n=0;toks.forEach(function(t){if(text.indexOf(t)>=0)n++;});return n;}
+ function scan(route,label,arr,fields,fmt){
+  (arr||[]).forEach(function(it,i){
+   var txt=fields.map(function(f){return it[f];}).join(' ');var sc=match(txt);
+   if(sc)hits.push({sc:sc,route:route,label:label,line:fmt(it)});
+  });
+ }
+ scan('prima','Prima',S.contacts,['name','company','role','skills','notes','gifts'],function(c){return (c.name||'')+(c.company?' ('+c.company+')':'')+(c.value?' — ценность '+c.value+'/10':'');});
+ scan('fincon','Fincon',S.assets,['name','cat'],function(a){return (a.name||'')+' — '+rub(rubOf(a))+' ['+(a.cat||'')+']';});
+ scan('kanban','Цели',S.goals,['title','project','column'],function(g){return (g.title||'')+(g.project?' ['+g.project+']':'')+(g.done?' ✅':'');});
+ scan('events','События',S.events,['title','description','project','justify','place'],function(ev){return (ev.title||'')+' — '+(ev.date||'')+(ev.start?' '+ev.start:'');});
+ scan('habits','Привычки',S.habits,['name'],function(h){return (h.name||'')+(h.time?' · '+h.time:'');});
+ scan('helma','Helma',S.health.metrics,['marker','norm'],function(m){return (m.marker||'')+' = '+(m.value||'')+(m.unit?' '+m.unit:'')+' (норма '+(m.norm||'—')+')';});
+ scan('vestnik','Вестник',S.vestnik.items,['title','summary','source','author','topic'],function(it){return (it.title||'')+' — '+(it.source||'');});
+ scan('comfort','Комфа',S.comfort.items,['name'],function(k){return (k.name||'')+' — '+(k.score||0)+'/10';});
+ scan('dss','SDS',S.dss.history,['q'],function(x){return String(x.q||'').slice(0,90);});
+ hits.sort(function(a,b){return b.sc-a.sc;});
+ if(!hits.length)return null;
+ var out=['🔎 Нашла по вашему запросу в связанных данных:',''];
+ hits.slice(0,10).forEach(function(hh){out.push('• ['+hh.label+'] '+hh.line+' → #/'+hh.route);});
+ out.push('','Открыть раздел можно по ссылке. Я учитываю все разделы вместе: цель ↔ встреча ↔ привычка ↔ здоровье ↔ капитал ↔ связи.');
+ return out.join('\n');
+}
+
+function v65AiReply(text){
+ ensure();
+ var q=String(text||'').trim();if(!q)return 'Напишите вопрос или команду. Например: «что на сегодня», «добавь встречу завтра в 10:00 с Тимуром», «стоит ли покупать долю в компании?».';
+ var low=q.toLowerCase();
+ var act='';try{act=tryAction(q);}catch(err){}
+ if(act)return act;
+ if(/^(привет|здравств[а-яёa-z0-9]*|хай|hello|hi)/i.test(low)){
+  var s0=snap();
+  return 'Привет! Я Sura AI — вижу всю экосистему: '+s0.goals.length+' активных целей, '+s0.evs.length+' событий сегодня, '+s0.contacts.length+' связей, капитал '+rub(s0.total)+', маркеров вне нормы: '+s0.bad.length+'.\nСпросите: «что на сегодня», «что важно сейчас», «сколько активов», «кому написать», «стоит ли …».';
+ }
+ if(/брифинг|утро|план на день|что.*сегодня|на сегодня|дела на сегодня|расписан/.test(low))return dayPlan();
+ if(/рефлекс|итог|недел|разбор дня/.test(low))return reflectionText();
+ if(/стоит|решени|дилем|купить.*(дол|компан|акци|бизнес)|инвест|поехать|ехать|соглас|нанят|увол|сделк|влож/.test(low)&&!/сколько|капитал|актив/.test(low))return dssText(q);
+ if(/здоров|анализ|маркер|болезн|чек-?ап|витамин|давлен|сон/.test(low))return healthText();
+ if(/капитал|актив|деньг|финанс|портфел|бюджет|состояни/.test(low))return financeText();
+ if(/связ|контакт|кому написать|забыт|люди|общени|prima|прима/.test(low))return contactsText();
+ if(/вестник|новост|дайджест|мнени/.test(low))return vestnikText();
+ if(/комфорт|комфа/.test(low))return comfortText();
+ if(/привыч/.test(low))return habitsText();
+ if(/цел[иь]|проект|канбан|задач|дедлайн/.test(low))return goalsText();
+ if(/важн|фокус|вниман|с чего начать|совет|приоритет/.test(low))return focusAdvice();
+ if(/статистик|сколько/.test(low)){
+  var s=snap();
+  return ['📊 Статистика экосистемы:','• Цели/задачи: '+s.goals.length+' активных, '+s.goalsDone+' выполнено','• Привычки сегодня: '+s.habitsDone+'/'+s.habits.length,'• События сегодня: '+s.evs.length+' · предстоящих: '+s.upcoming.length,'• Здоровье: маркеров '+s.metrics.length+', вне нормы '+s.bad.length,'• Связи: '+s.contacts.length+' (требуют внимания '+s.att.length+')','• Капитал: '+rub(s.total),'• Комфорт: '+s.comfortAvg+'/10','• Вестник: материалов '+s.vestCount,'Подробнее по любому пункту спросите отдельно. Ссылки: #/dashboard · #/analytics'].join('\n');
+ }
+ var sr=searchAll(q);if(sr)return sr;
+ return ['Не нашла прямого совпадения в данных — вот что я умею:',
+ '• «что на сегодня» / «брифинг» — план дня из календаря, привычек, целей и здоровья',
+ '• «что важно сейчас» — приоритеты по всей экосистеме',
+ '• «сколько активов» / «здоровье» / «кому написать» / «цели» / «вестник» / «комфорт»',
+ '• «стоит ли …» — разбор решения по DSS AKMA с учётом капитала, здоровья и связей',
+ '• Команды: «добавь встречу завтра в 10:00 с Тимуром», «добавь задачу … на сегодня», «добавь цель …», «добавь привычку Медитация в 07:00», «отметь привычку Медитация», «добавь контакт …», «добавь актив Золото 10 по 7000», «добавь показатель Витамин D 42 нг/мл норма 30-60», «просканируй вестник»'].join('\n');
+}
+function v65AiSend(){
+ ensure();
+ var inp=document.getElementById('chatInput');if(!inp)return;
+ var v=String(inp.value||'').trim();if(!v)return;inp.value='';
+ S.chat.messages.push({role:'user',content:v,ts:Date.now()});
+ var reply='';try{reply=v65AiReply(v);}catch(err){reply='Ошибка обработки: '+err.message;}
+ S.chat.messages.push({role:'assistant',content:String(reply||'—'),ts:Date.now()});
+ if(S.chat.messages.length>200)S.chat.messages=S.chat.messages.slice(-200);
+ try{save();}catch(err){}
+ try{render();}catch(err){}
+ try{var f=document.getElementById('chatInput');if(f)f.focus();}catch(err){}
+}
+var V65_CHIPS=['Что на сегодня','Что важно сейчас','Сколько активов','Здоровье','Кому написать','Стоит ли ехать на встречу?','Рефлексия за неделю','Добавь встречу завтра в 10:00 с Тимуром'];
+function v65AskIdx(i){v65Ask(V65_CHIPS[i]||'');}
+function v65Ask(text){
+ ensure();
+ var inp=document.getElementById('chatInput');
+ if(!inp){try{location.hash='#/ai';}catch(err){}inp=document.getElementById('chatInput');}
+ if(inp){inp.value=String(text||'');v65AiSend();}
+ else{try{location.hash='#/ai';}catch(err){}}
+}
+function v65Clear(){ensure();S.chat.messages=[];try{save();}catch(err){}try{render();}catch(err){}}
+
+/* ---------- стили ---------- */
+function style(){
+ if(document.getElementById('refStyle65'))return;
+ var css=`
+.r65-ctx{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.r65-pill{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);color:#cfcbe6;text-decoration:none}
+.r65-pill:hover{background:rgba(108,123,255,.16);color:#fff}
+.r65-pill.warn{border-color:rgba(251,191,36,.35);color:#fcd34d}
+.r65-pill.ok{border-color:rgba(34,197,94,.3);color:#86efac}
+.r65-chat{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow-y:auto;padding:10px;border:1px solid rgba(255,255,255,.07);border-radius:13px;background:linear-gradient(180deg,#12111f,#0e0d1a);margin-bottom:10px}
+.r65-msg{max-width:92%;padding:9px 11px;border-radius:12px;font-size:12.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.r65-msg.user{align-self:flex-end;background:rgba(108,123,255,.22);border:1px solid rgba(108,123,255,.4);color:#f0edff}
+.r65-msg.bot{align-self:flex-start;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:#e6e2f7}
+.r65-msg a.r65-link,.r65-msg a{color:#a9b4ff;text-decoration:underline;font-weight:700}
+.r65-msg .r65-muted{color:#8b87a3}
+.r65-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.r65-input{flex:1;min-width:160px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#ece9fb;font-size:13px;padding:10px 12px;outline:none;font-family:inherit}
+.r65-input:focus{border-color:rgba(108,123,255,.55)}
+.r65-send{border:0;border-radius:10px;padding:10px 16px;background:linear-gradient(135deg,#5b6cf0,#8b5cf6);color:#fff;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit}
+.r65-chipbtn{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);color:#c9c5dd;border-radius:999px;font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;font-family:inherit}
+.r65-chipbtn:hover{background:rgba(108,123,255,.16);color:#fff}
+.r65-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.r65-eco{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;margin-bottom:10px;border-radius:11px;background:linear-gradient(90deg,rgba(108,123,255,.11),rgba(139,92,246,.06));border:1px solid rgba(108,123,255,.18)}
+.r65-eco .t{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#a9b4ff;margin-right:2px;text-decoration:none}
+.r65-eco .sync{font-size:9.5px;color:#8b87a3;margin-left:auto}
+.r65-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.r65-card{background:linear-gradient(180deg,#12111f,#0e0d1a);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px}
+.r65-card .h{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#8b87a3;margin-bottom:4px}
+.r65-card .v{font-size:15px;font-weight:800;color:#f3f0ff}
+.r65-card .s{font-size:10px;color:#8b87a3;margin-top:2px}
+.r65-card a{color:#a9b4ff;text-decoration:none;font-weight:700}
+.r65-how{font-size:11px;line-height:1.55;color:#c9c5dd}
+.r65-how b{color:#f0edfc}
+`;
+ var st=document.createElement('style');st.id='refStyle65';st.textContent=css;document.head.appendChild(st);
+}
+function linkify(t){
+ var x=e(t);
+ x=x.replace(/→\s*#\/([a-z0-9_]+)/g,function(m,r){return '<a href="#/'+r+'">→ '+r+'</a>';});
+ x=x.replace(/#\/([a-z0-9_]+)/g,function(m,r){return '<a href="#/'+r+'">→ '+r+'</a>';});
+ return x;
+}
+
+/* ---------- views.ai ---------- */
+views.ai=function(root){
+ style();ensure();
+ var msgs=S.chat.messages||[];
+ var s=snap();
+ var chips=['Что на сегодня','Что важно сейчас','Сколько активов','Здоровье','Кому написать','Стоит ли ехать на встречу?','Рефлексия за неделю','Добавь встречу завтра в 10:00 с Тимуром'];
+ var h='';
+ h+='<div class="page-head" style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h1 class="page-title">Sura AI</h1><div class="page-sub">Живой помощник по всей экосистеме: цели, события, привычки, здоровье, капитал, связи, комфорт, вестник и DSS. Понимает команды и изменения сразу расходятся по всем разделам.</div></div><button type="button" class="r65-chipbtn" onclick="if(confirm(\'Очистить чат?\'))v65Clear()">Очистить чат</button></div>';
+ h+='<div class="r65-grid">';
+ h+='<div class="r65-card"><div class="h">Цели</div><div class="v">'+s.goals.length+'</div><div class="s">активных · <a href="#/kanban">канбан</a></div></div>';
+ h+='<div class="r65-card"><div class="h">Сегодня</div><div class="v">'+s.evs.length+' событий</div><div class="s">привычки '+s.habitsDone+'/'+s.habits.length+' · <a href="#/events">календарь</a></div></div>';
+ h+='<div class="r65-card"><div class="h">Здоровье</div><div class="v">'+s.bad.length+' вне нормы</div><div class="s">маркеров '+s.metrics.length+' · <a href="#/helma">helma</a></div></div>';
+ h+='<div class="r65-card"><div class="h">Капитал</div><div class="v">'+e(rub(s.total))+'</div><div class="s">активов '+s.assets.length+' · <a href="#/fincon">fincon</a></div></div>';
+ h+='<div class="r65-card"><div class="h">Связи</div><div class="v">'+s.contacts.length+'</div><div class="s">без связи '+s.att.length+' · <a href="#/prima">prima</a></div></div>';
+ h+='<div class="r65-card"><div class="h">Комфорт</div><div class="v">'+s.comfortAvg+'/10</div><div class="s"><a href="#/comfort">комфа</a> · <a href="#/vestnik">вестник</a> · <a href="#/dss">sds</a></div></div>';
+ h+='</div>';
+ h+='<div class="r65-chat" id="v65Chat">';
+ if(!msgs.length){
+  h+='<div class="r65-msg bot">'+linkify('Здравствуйте! Я Sura AI. Вижу все разделы как единую экосистему и умею не только отвечать, но и менять данные.\n\nПопробуйте: «что на сегодня», «что важно сейчас», «сколько активов», «кому написать», «стоит ли покупать долю в компании?» или команду «добавь встречу завтра в 10:00 с Тимуром».\n\nЛюбое изменение здесь сразу обновляет календарь, цели, здоровье, финансы, SDS и брифинг.')+'</div>';
+ }
+ msgs.slice(-60).forEach(function(m){
+  var role=m.role==='user'?'user':'bot';
+  h+='<div class="r65-msg '+role+'">'+linkify(m.content||'')+'</div>';
+ });
+ h+='</div>';
+ h+='<div class="r65-chips">'+chips.map(function(c,i){return '<button type="button" class="r65-chipbtn" onclick="v65AskIdx('+i+')">'+e(c)+'</button>';}).join('')+'</div>';
+h+='<div class="r65-row"><input id="chatInput" class="r65-input" placeholder="Спросите или дайте команду: «добавь встречу завтра в 10:00 …»" onkeydown="if(event.key===\'Enter\'){event.preventDefault();sendChat();}"><button type="button" class="r65-send" onclick="sendChat()">Отправить</button></div>';
+ h+='<div class="r65-how" style="margin-top:12px"><b>Как связана экосистема:</b><br>• <b>Здоровье (Helma)</b> → отклонения маркеров сразу попадают в брифинг, рекомендации и разбор решений <b>SDS</b>.<br>• <b>Финансы (Fincon)</b> → капитал учитывается в <b>SDS</b> и брифинге.<br>• <b>Связи (Prima)</b> → забытые контакты показываются в брифинге и в «что важно сейчас».<br>• <b>Цели/Канбан</b> ↔ <b>События/Календарь</b> ↔ <b>Привычки</b> ↔ <b>Аналитика</b> — одна база S, поэтому изменения видны везде без синхронизации вручную.<br>• <b>Комфорт (Комфа)</b> и <b>Вестник</b> подмешиваются в брифинг, советы и решения.</div>';
+ root.innerHTML=h;
+ try{var c=document.getElementById('v65Chat');if(c)c.scrollTop=c.scrollHeight;}catch(err){}
+ try{setTimeout(function(){var c=document.getElementById('v65Chat');if(c)c.scrollTop=c.scrollHeight;},30);}catch(err){}
+};
+
+/* ---------- экосистемная панель поверх остальных разделов ---------- */
+var BAR_ROUTES={home:1,helma:1,fincon:1,prima:1,comfort:1,vestnik:1,dss:1,events:1,calendar:1,habits:1,kanban:1,analytics:1,dashboard:1,feed:1,goalmap:1,reminders:1,week:1,review:1,summary:1,lifeos:1,heatmap:1,profile:1};
+function afterRender(){
+ try{
+  var view=document.getElementById('view');if(!view)return;
+  var r=(location.hash.replace(/^#\/?/,'')||'home').split('?')[0];
+  if(!BAR_ROUTES[r])return;
+  if(view.querySelector('.r65-eco'))return;
+  var bar=document.createElement('div');bar.className='r65-eco';
+  var hs=highlights().slice(0,6);
+  var html='<a class="t" href="#/ai" title="Спросить Sura AI">✦ Sura · экосистема</a>';
+  hs.forEach(function(x){html+='<a class="r65-pill '+(x.k==='warn'?'warn':(x.k==='ok'?'ok':''))+'" href="#/'+x.route+'">'+e(x.t)+'</a>';});
+  html+='<a class="r65-pill" href="#/ai">Спросить →</a>';
+  bar.innerHTML=html;
+  view.insertBefore(bar,view.firstChild);
+ }catch(err){}
+}
+
+/* ---------- плавающая кнопка Sura AI (заменяет v64-модалку на полноценный чат) ---------- */
+function fab(){
+ try{
+  var old=document.getElementById('r64AiFab');if(old&&old.parentNode)old.parentNode.removeChild(old);
+  if(document.getElementById('r65AiFab'))return;
+  var b=document.createElement('button');b.id='r65AiFab';b.type='button';b.className='r64-ai-fab';b.title='Sura AI — спросить на любой странице';b.setAttribute('aria-label','Sura AI');
+  b.innerHTML='<span style="font-size:14px">✦</span><span>Sura AI</span>';
+  b.addEventListener('click',function(ev){try{ev.preventDefault();ev.stopPropagation();}catch(err){}
+   try{if(location.hash==='#/ai'){var f=document.getElementById('chatInput');if(f)f.focus();}else{location.hash='#/ai';}}catch(err){}
+  });
+  document.body.appendChild(b);
+  if(location.hash==='#/ai'){try{var f=document.getElementById('chatInput');if(f)f.focus();}catch(err){}}
+ }catch(err){}
+}
+
+/* ---------- подключение ---------- */
+try{
+ window.v61AiReply=function(t){return v65AiReply(t);};
+ window.stubReply=function(){var ms=S.chat&&S.chat.messages;var last='';for(var i=(ms||[]).length-1;i>=0;i--){if(ms[i].role==='user'){last=ms[i].content;break;}}return v65AiReply(last);};
+ window.runAiCommand=function(t){return v65AiReply(t);};
+ window.v64AiSend=v65AiSend;
+ window.v64AiQuick=function(){try{location.hash='#/ai';}catch(err){}};
+ window.sendChat=v65AiSend;
+ window.clearChat=v65Clear;
+ window.v65AiReply=v65AiReply;
+ window.v65AiSend=v65AiSend;
+ window.v65Ask=v65Ask;window.v65AskIdx=v65AskIdx;window.v65TryAction=tryAction;
+ window.v65Clear=v65Clear;
+ window.v65Snap=snap;
+ window.v65Highlights=highlights;
+}catch(err){}
+try{
+ style();ensure();
+ var OR=window.render;
+ if(typeof OR==='function'&&!window.__r65Wrapped){
+  window.__r65Wrapped=true;
+  window.render=function(){OR();try{afterRender();}catch(err){}try{fab();}catch(err){}};
+ }
+ try{style();ensure();afterRender();fab();}catch(err){}
+ try{window.addEventListener('hashchange',function(){try{fab();}catch(err){}});}catch(err){}
+}catch(err){}
 })();
 
 </script>
