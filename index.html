@@ -6679,5 +6679,292 @@ try{
 })();
 
 </script>
+<script id="refScript66">
+/* ===== SURA v66: большой опросник настройки приложения под владельца ===== */
+(function(){
+'use strict';
+function e(v){try{return esc(String(v==null?'':v));}catch(err){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}}
+function uid2(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function ts(){try{return todayISO();}catch(err){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}}
+function gv(id){var el=document.getElementById(id);return el?String(el.value==null?'':el.value).trim():'';}
+function gc(id){var el=document.getElementById(id);return !!(el&&el.checked);}
+function lines(t){return String(t||'').split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);}
+function list(t){return String(t||'').split(/[,\n;]/).map(function(x){return x.trim();}).filter(Boolean);}
+function nnum(id,d){var v=parseFloat(String(gv(id)).replace(/\s/g,'').replace(',','.'));return isNaN(v)?d:v;}
+function pad(n){return String(n).padStart(2,'0');}
+
+var DQ=['Гипертония','Диабет 2 типа','Хроническая бессонница','Депрессия','Тревожное расстройство','Боли в спине','Мигрень','Жировая болезнь печени','Синдром хронической усталости','Снижение когнитивных функций'];
+var DM=['Ишемическая болезнь сердца','Инсульт','Рак лёгких','Колоректальный рак','Рак молочной или предстательной железы','ХОБЛ','Почечная недостаточность','Цирроз печени','Инфаркт миокарда','Сепсис'];
+var DEV=['Oura Ring','Whoop','Apple Watch','Garmin'];
+var ACATS=['Недвижимость','Акции','Облигации','Криптовалюта','Валюта','Золото','Живопись и скульптуры','Прочее'];
+var AVALS=['Недвижимость','Акции','Облигации','Криптовалюта','Валюта','Золото','Живопись','Прочее'];
+var BRAIN=['Внимание — главный ресурс: куда направлено внимание, туда идут энергия, время и деньги.','Информация должна доказывать право на ваше внимание, а не наоборот.','Сначала сделайте идеальный продукт для себя — потом масштабируйте.','Сначала контекст, потом совет: личный, операционный, внешний и ситуативный.','Не человек должен гоняться за потоком информации — информация конкурирует за внимание.','Оценивайте решения по ресурсам, компетенциям и связям, а не по эмоциям.','Рефлексия превращает опыт в принципы, а принципы — в решения.','Сначала определите 10 болезней, влияющих на качество жизни, и 10 — на смертность.'];
+
+function style(){
+ if(document.getElementById('refStyle66'))return;
+ var s=document.createElement('style');s.id='refStyle66';
+ s.textContent='.r66-sec{background:linear-gradient(180deg,#12111f,#0e0d1a);border:1px solid rgba(255,255,255,.07);border-radius:13px;padding:14px;margin-bottom:12px}'+
+ '.r66-sec h3{margin:0 0 10px;font-size:13px;font-weight:800;color:#f0edfc;display:flex;align-items:center;gap:7px}'+
+ '.r66-sec h3 span.n{display:inline-flex;width:20px;height:20px;border-radius:7px;background:rgba(108,123,255,.25);color:#a9b4ff;font-size:11px;align-items:center;justify-content:center}'+
+ '.r66-sec .hint{font-size:10.5px;color:#8b87a3;margin:-4px 0 10px;line-height:1.45}'+
+ '.r66-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}'+
+ '.r66-grid2{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}'+
+ '.r66-f{display:flex;flex-direction:column;gap:4px}'+
+ '.r66-f label{font-size:10.5px;color:#8b87a3;letter-spacing:.02em}'+
+ '.r66-f input,.r66-f select,.r66-f textarea{width:100%;box-sizing:border-box;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);border-radius:9px;color:#ece9fb;font-size:12.5px;padding:8px 10px;outline:none;font-family:inherit}'+
+ '.r66-f input:focus,.r66-f select:focus,.r66-f textarea:focus{border-color:rgba(108,123,255,.55)}'+
+ '.r66-f select option{background:#121120;color:#fff}'+
+ '.r66-f textarea{min-height:70px;resize:vertical;line-height:1.45}'+
+ '.r66-btn{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:10px;padding:11px 18px;background:linear-gradient(135deg,#5b6cf0,#8b5cf6);color:#fff;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}'+
+ '.r66-btn.sec{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#cfcbe6}'+
+ '.r66-note{font-size:11px;color:#8b87a3;line-height:1.5;margin:6px 0 12px}'+
+ '.r66-chk{display:flex;align-items:center;gap:8px;font-size:12px;color:#d9d5ef;margin:4px 0}'+
+ '.r66-chk input{width:16px;height:16px;accent-color:#6c7bff}'+
+ '.r66-next-line{font-size:12.5px;color:#b7b2d4;font-weight:700}';
+ document.head.appendChild(s);
+}
+
+function loadV(){
+ var S=window.S||{};
+ if(S.setup&&S.setup.v)return S.setup.v;
+ var pr=S.profile||{};var hh=(S.health||{}).profile||{};
+ var demo=(pr.name==='Маргулан Сейсембай');
+ return {
+  name:demo?'':(pr.name||''),
+  gender:hh.gender||'М',age:hh.age||'',city:hh.city||'',tz:(S.settings&&S.settings.tz)||'Asia/Almaty',
+  role:(demo||!pr.role||pr.role==='margulan@gmail.com')?'':pr.role,company:'',phone:'',email:(demo||!pr.role)?'':pr.role,
+  projects:'',goals:'',wake:'07:00',sleep:'23:00',habits:'',
+  height:hh.height||'',weight:hh.weight||'',sleepH:hh.sleepHours||'7',sport:hh.sport||'',lifestyle:hh.lifestyle||'',
+  complaints:hh.complaints||'',chronic:hh.chronic||'',allergies:hh.allergies||'',meds:(S.health&&Array.isArray(S.health.supplements)?S.health.supplements.map(function(x){return x.name;}).join('\n'):''),
+  dev:((S.health&&S.health.devices)||[]).filter(function(d){return d.on;}).map(function(d){return d.name;}),
+  risksQ:((S.health&&S.health.risksQ)||DQ).join('\n'),risksM:((S.health&&S.health.risksM)||DM).join('\n'),
+  assets:{},income:'',expense:'',
+  comfort:'',contacts:'',
+  topics:((S.vestnik&&S.vestnik.topics)||['ИИ','Экономика','Здоровье','Бизнес','Технологии']).join(', '),
+  principles:((S.dss&&S.dss.brain)||BRAIN).join('\n')
+ };
+}
+
+views.setup=function(root){
+ style();
+ var v=loadV();var S=window.S||{};var done=!!(S.profile&&S.profile.setupDone);
+ var A=v.assets||{};
+ function fld(id,label,val,ph,type){return '<div class="r66-f"><label>'+e(label)+'</label><input id="'+id+'" type="'+(type||'text')+'" value="'+e(val==null?'':val)+'" placeholder="'+e(ph||'')+'"></div>';}
+ function area(id,label,val,ph,rows){return '<div class="r66-f"><label>'+e(label)+'</label><textarea id="'+id+'" rows="'+(rows||3)+'" placeholder="'+e(ph||'')+'">'+e(val||'')+'</textarea></div>';}
+ var h='<div class="page-head"><div><h1 class="page-title">Опросник настройки</h1><div class="page-sub">Пройдите один большой опрос — и Sura настроит под вас все разделы: цели, привычки, здоровье, капитал, комфорт, связи, интересы и принципы решений'+(done?' · <span style="color:#86efac">опросник уже пройден — можно обновить ответы</span>':'')+'</div></div></div>';
+ h+='<div class="r66-note">Заполняйте то, что считаете нужным. После нажатия «Применить» данные из ответов заменят демо-данные: профиль, цели, привычки, показатели здоровья, активы, сферы комфорта, контакты, темы Вестника и принципы второго мозга. Ничего необязательного писать не нужно.</div>';
+ /* 1 personal */
+ h+='<div class="r66-sec"><h3><span class="n">1</span>О себе</h3><div class="r66-grid">'+
+  fld('s66Name','Имя и фамилия *',v.name,'Например, Иван Петров')+
+  '<div class="r66-f"><label>Пол</label><select id="s66Gender"><option value="М"'+(v.gender!=='Ж'?' selected':'')+'>Мужской</option><option value="Ж"'+(v.gender==='Ж'?' selected':'')+'>Женский</option></select></div>'+
+  fld('s66Age','Возраст',v.age,'35','number')+
+  fld('s66City','Город',v.city,'Алматы')+
+  '<div class="r66-f"><label>Часовой пояс</label><select id="s66Tz">'+[['Asia/Almaty','Алматы (UTC+6)'],['Asia/Astana','Астана (UTC+6)'],['Europe/Moscow','Москва (UTC+3)'],['Asia/Tbilisi','Тбилиси (UTC+4)'],['Asia/Dubai','Дубай (UTC+4)'],['UTC','UTC']].map(function(x){return '<option value="'+x[0]+'"'+(v.tz===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></div>'+
+  fld('s66Role','Роль / профессия',v.role,'Основатель, предприниматель')+
+  fld('s66Company','Компания / проект',v.company,'Название компании')+
+  fld('s66Phone','Телефон',v.phone,'+7 …')+
+  fld('s66Email','Email',v.email,'you@example.com','email')+
+ '</div></div>';
+ /* 2 goals */
+ h+='<div class="r66-sec"><h3><span class="n">2</span>Цели и проекты</h3><div class="hint">Проекты и ключевые цели. Они появятся в Канбане, Карте целей, брифинге и DSS.</div><div class="r66-grid">'+
+  area('s66Projects','Мои проекты (по одному в строке)',v.projects,'Sura\nБизнес\nСемья',3)+
+  area('s66Goals','Мои цели на 3–12 месяцев (по одной в строке; можно «Проект: цель»)',v.goals,'Sura: Запустить приложение\nБизнес: Выйти на 10 клиентов\nЗдоровье: Сдать чек-ап',5)+
+ '</div></div>';
+ /* 3 day/habits */
+ h+='<div class="r66-sec"><h3><span class="n">3</span>День и привычки</h3><div class="r66-grid">'+
+  fld('s66Wake','Во сколько встаю','07:00','07:00','time')+
+  fld('s66Sleep','Во сколько ложусь','23:00','23:00','time')+
+ '</div><div class="r66-grid" style="margin-top:10px">'+
+  area('s66Habits','Мои привычки (по одной в строке; можно указать время, напр. «Медитация 07:00»)',v.habits,'Медитация 07:00\nЧтение 20 минут\nСпорт 3 раза в неделю',4)+
+ '</div></div>';
+ /* 4 health */
+ var dev=v.dev||[];
+ h+='<div class="r66-sec"><h3><span class="n">4</span>Здоровье (Helma)</h3><div class="hint">Профиль здоровья, болезни в фокусе, добавки и гаджеты. Показатели маркеров потом добавляются в Helma — отклонения автоматически уходят в брифинг и DSS.</div><div class="r66-grid">'+
+  fld('s66Height','Рост, см',v.height,'178','number')+fld('s66Weight','Вес, кг',v.weight,'75','number')+
+  fld('s66SleepH','Сон, часов в сутки',v.sleepH,'7')+fld('s66Sport','Спорт и нагрузки',v.sport,'2–3 раза в неделю')+
+ '</div><div class="r66-grid" style="margin-top:10px">'+
+  fld('s66Lifestyle','Образ жизни',v.lifestyle,'Работа в офисе, перелёты')+fld('s66Allergies','Аллергии',v.allergies,'—')+
+ '</div><div class="r66-grid" style="margin-top:10px">'+
+  area('s66Complaints','Жалобы / симптомы',v.complaints,'Усталость, плохой сон…',2)+
+  area('s66Chronic','Хронические болезни / диагнозы',v.chronic,'—',2)+
+  area('s66Meds','Добавки и лекарства (по одному в строке)',v.meds,'Витамин D 2000 МЕ\nМагний 400 мг',3)+
+ '</div><div style="margin-top:10px"><div class="r66-f"><label>Гаджеты и трекеры</label><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:4px">'+
+  DEV.map(function(d,i){return '<label class="r66-chk"><input type="checkbox" id="s66Dev'+i+'"'+(dev.indexOf(d)>=0?' checked':'')+'> '+e(d)+'</label>';}).join('')+
+ '</div></div></div><div class="r66-grid" style="margin-top:10px">'+
+  area('s66RisksQ','Топ-10 болезней: качество жизни (по одной в строке)',v.risksQ,'Гипертония\n…',4)+
+  area('s66RisksM','Топ-10 болезней: смертность (по одной в строке)',v.risksM,'Инсульт\n…',4)+
+ '</div></div>';
+ /* 5 money */
+ h+='<div class="r66-sec"><h3><span class="n">5</span>Капитал и деньги (Fincon)</h3><div class="hint">Введите примерную стоимость активов в рублях — Sura соберёт капитал, структуру и будет учитывать в решениях. Сумму можно уточнить позже в Fincon.</div><div class="r66-grid2">'+
+  ACATS.map(function(c,i){return fld('s66Cat'+i,c,A[c]||'','0','number');}).join('')+
+ '</div><div class="r66-grid" style="margin-top:10px">'+
+  fld('s66Income','Доход в месяц, ₽',v.income,'0','number')+
+  fld('s66Expense','Расходы в месяц, ₽',v.expense,'0','number')+
+ '</div></div>';
+ /* 6 comfort */
+ h+='<div class="r66-sec"><h3><span class="n">6</span>Комфорт (Комфа)</h3><div class="hint">Сферы личного комфорта и оценка 0–10. Напр.: «Сон: 8». Слабые сферы Sura подскажет в брифинге и «Что важно сейчас».</div>'+
+  area('s66Comfort','Сферы комфорта (по одной в строке: «Название: оценка»)',v.comfort,'Сон: 8\nТишина: 7\nСпорт: 6\nПитание: 7\nОтдых: 6',5)+
+ '</div>';
+ /* 7 links/interests */
+ h+='<div class="r66-sec"><h3><span class="n">7</span>Связи, интересы и принципы</h3><div class="hint">Ключевые люди (Prima), интересные темы (Вестник) и принципы, по которым Sura разбирает ваши решения (SDS · второй мозг).</div>'+
+  area('s66Contacts','Важные люди (по одному в строке: «Имя, кто/компания, ценность 1–10»)',v.contacts,'Алия Смагулова, инвестор, 8\nЕрлан Ким, партнёр по бизнесу, 9',3)+
+  '<div class="r66-grid" style="margin-top:10px">'+
+  area('s66Topics','Интересы и темы для Вестника (через запятую)',v.topics,'ИИ, Экономика, Здоровье, Бизнес, Технологии',2)+
+  area('s66Principles','Мои принципы / ценности (по одному в строке)',v.principles,'Сначала контекст, потом совет\n…',5)+
+ '</div></div>';
+ /* apply */
+ h+='<div class="r66-sec"><h3><span class="n">8</span>Применение</h3>'+
+  '<label class="r66-chk"><input type="checkbox" id="s66Clear" checked> Заменить демо-данные (профиль Маргулана, его контакты, активы, цели, показатели и материалы Вестника) моими ответами</label>'+
+  '<div class="r66-note">После применения: профиль и аватар, цели → Канбан/Карта целей, привычки → Привычки, здоровье → Helma, активы → Fincon, сферы → Комфа, люди → Prima, темы → Вестник, принципы → SDS. Всё это сразу учитывается в брифинге и Sura AI.</div>'+
+  '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="r66-btn" onclick="v66SetupApply()">Применить и настроить приложение</button><a class="r66-btn sec" href="#/settings">Назад в настройки</a></div></div>';
+ root.innerHTML=h;
+};
+
+function parseGoals(txt){
+ var out=[];
+ lines(txt).forEach(function(line,i){
+  var proj='',title=line;
+  var mm=line.match(/^([^:—–-]{2,40})\s*[:—–]\s*(.+)$/);
+  if(mm){proj=String(mm[1]).trim();title=String(mm[2]).trim();}
+  if(!title)return;
+  out.push({id:uid2('g'),title:title,project:proj,priority:i===0?'high':'medium',column:'planned',space:(window.S.currentSpace||'focal'),done:false,tags:[],due:'',subtasks:[],timeMin:0,created:Date.now()});
+ });
+ return out;
+}
+function parseHabits(txt){
+ return lines(txt).map(function(line,i){
+  var time='';var mm=line.match(/(\d{1,2})[:.](\d{2})/);
+  if(mm){time=pad(mm[1])+':'+mm[2];line=line.replace(mm[0],'').replace(/\s+в\s+/i,' ').trim();}
+  if(!line)line='Привычка '+(i+1);
+  return {id:uid2('h'),emoji:'✅',name:line,time:time,endTime:'',days:[0,1,2,3,4,5,6],space:(window.S.currentSpace||'focal'),history:{},archived:false};
+ });
+}
+function parseComfort(txt){
+ return lines(txt).map(function(line){
+  var name=line,score=7;var mm=line.match(/^(.+?)\s*[:—–-]\s*(\d{1,2})\s*$/);
+  if(mm){name=String(mm[1]).trim();score=Math.max(0,Math.min(10,+mm[2]));}
+  return {id:uid2('k'),name:name||'Сфера',score:score};
+ });
+}
+function parseContacts(txt){
+ var out=[];
+ lines(txt).forEach(function(line){
+  var parts=line.split(/\s*[,;—–]\s*/).map(function(x){return x.trim();}).filter(Boolean);
+  var name=parts[0]||'';if(!name)return;
+  var rest=parts.slice(1);var value=7;
+  if(rest.length&&/^\d{1,2}$/.test(rest[rest.length-1])){var vv=+rest[rest.length-1];if(vv<=10){value=vv;rest=rest.slice(0,-1);}}
+  out.push({id:uid2('c'),name:name,company:'',role:rest.join(', '),phone:'',email:'',value:value,last:ts(),skills:'',gifts:'',notes:rest.join(', '),log:[]});
+ });
+ return out;
+}
+
+function apply(){
+ var S=window.S||{};
+ if(!S||typeof S!=='object'){return;}
+ S.profile=S.profile||{};S.settings=S.settings||{};
+ var name=gv('s66Name');
+ if(!name){try{toast('Укажите имя — это основа профиля');}catch(err){}var el=document.getElementById('s66Name');if(el)el.focus();return;}
+ var clear=gc('s66Clear');
+ var gender=gv('s66Gender')||'М';
+ var age=gv('s66Age');
+ var city=gv('s66City');
+ var tz=gv('s66Tz')||'Asia/Almaty';
+ var role=gv('s66Role');
+ var company=gv('s66Company');
+ var phone=gv('s66Phone');
+ var email=gv('s66Email');
+ /* profile */
+ S.profile.name=name;
+ S.profile.role=role||company||'';
+ S.profile.emoji=name.trim().charAt(0).toUpperCase()||'Я';
+ S.profile.city=city;S.profile.age=age;S.profile.gender=gender;S.profile.company=company;S.profile.phone=phone;S.profile.email=email;
+ S.profile.setupDone=true;S.profile.setupAt=Date.now();
+ S.settings.tz=tz;
+ /* health */
+ S.health=S.health||{};
+ var H=S.health;
+ H.profile={gender:gender,age:age,city:city,lifestyle:gv('s66Lifestyle'),sport:gv('s66Sport'),sleep:(gv('s66SleepH')||'7')+' часов',complaints:gv('s66Complaints'),height:gv('s66Height'),weight:gv('s66Weight'),chronic:gv('s66Chronic'),allergies:gv('s66Allergies'),wake:gv('s66Wake'),bedtime:gv('s66Sleep')};
+ var rq=lines(gv('s66RisksQ'));var rm=lines(gv('s66RisksM'));
+ H.risksQ=rq.length?rq:DQ.slice();H.risksM=rm.length?rm:DM.slice();
+ var meds=lines(gv('s66Meds'));
+ H.supplements=meds.map(function(x){return {name:x,on:false};});
+ H.devices=DEV.map(function(d,i){return {name:d,on:gc('s66Dev'+i)};});
+ if(clear||!Array.isArray(H.metrics))H.metrics=[];
+ if(clear){H.docs=[];H.checkup={};}
+ /* goals */
+ var gs=parseGoals(gv('s66Goals'));
+ if(clear||gs.length)S.goals=gs;
+ /* habits */
+ var hs=parseHabits(gv('s66Habits'));
+ if(clear||hs.length)S.habits=hs;
+ /* assets */
+ var assets=[];
+ ACATS.forEach(function(c,i){var sum=nnum('s66Cat'+i,0);if(sum>0)assets.push({id:uid2('a'),name:c,cat:AVALS[i],qty:1,price:sum,cur:'RUB'});});
+ if(clear||assets.length)S.assets=assets;
+ /* comfort */
+ var cf=parseComfort(gv('s66Comfort'));
+ if(clear||cf.length){S.comfort=S.comfort||{};S.comfort.items=cf;S.comfort.checkins=[];}
+ /* contacts */
+ var cs=parseContacts(gv('s66Contacts'));
+ if(clear||cs.length)S.contacts=cs;
+ /* vestnik */
+ S.vestnik=S.vestnik||{};
+ var tp=list(gv('s66Topics'));if(tp.length)S.vestnik.topics=tp;
+ if(clear){S.vestnik.items=[];S.vestnik.scans=[];S.vestnik.ratings={};}
+ /* dss */
+ S.dss=S.dss||{};
+ var pr=lines(gv('s66Principles'));S.dss.brain=pr.length?pr:BRAIN.slice();
+ if(clear){S.dss.history=[];S.dss.last='';S.dss.situation='';}
+ /* chat & eco */
+ if(clear&&S.chat)S.chat.messages=[];
+ S.eco=S.eco||{log:[]};S.eco.log=S.eco.log||[];
+ S.eco.log.unshift({ts:Date.now(),area:'setup',msg:'Опросник пройден — приложение настроено под '+name});
+ if(S.eco.log.length>40)S.eco.log=S.eco.log.slice(0,40);
+ S.eco.sync=Date.now();
+ S.setup={done:true,at:Date.now(),v:{name:name,gender:gender,age:age,city:city,tz:tz,role:role,company:company,phone:phone,email:email,
+  projects:gv('s66Projects'),goals:gv('s66Goals'),wake:gv('s66Wake'),sleep:gv('s66Sleep'),habits:gv('s66Habits'),
+  height:gv('s66Height'),weight:gv('s66Weight'),sleepH:gv('s66SleepH'),sport:gv('s66Sport'),lifestyle:gv('s66Lifestyle'),
+  complaints:gv('s66Complaints'),chronic:gv('s66Chronic'),allergies:gv('s66Allergies'),meds:gv('s66Meds'),
+  dev:DEV.filter(function(d,i){return gc('s66Dev'+i);}),risksQ:gv('s66RisksQ'),risksM:gv('s66RisksM'),
+  assets:(function(){var o={};ACATS.forEach(function(c,i){o[c]=gv('s66Cat'+i);});return o;})(),
+  income:gv('s66Income'),expense:gv('s66Expense'),comfort:gv('s66Comfort'),contacts:gv('s66Contacts'),
+  topics:gv('s66Topics'),principles:gv('s66Principles')}};
+ if(S.profile.monthlyIncome!==undefined)S.profile.monthlyIncome=gv('s66Income');
+ S.profile.monthlyIncome=gv('s66Income');S.profile.monthlyExpense=gv('s66Expense');
+ try{save();}catch(err){}
+ try{if(typeof logFeed==='function')logFeed('Настройка под вас: опросник пройден — '+name,'⚙️');}catch(err){}
+ try{toast('Готово: приложение настроено под '+name);}catch(err){}
+ try{location.hash='#/home';}catch(err){}
+ try{render();}catch(err){}
+}
+
+/* баннер в Настройках */
+try{
+ var orig=views.settings;
+ if(typeof orig==='function'&&!views.__r66wrapped){
+  views.settings=function(root){
+   orig(root);
+   try{
+    if(root.querySelector&&root.querySelector('.r66-banner'))return;
+    var S=window.S||{};var done=!!(S.profile&&S.profile.setupDone);
+    var b=document.createElement('div');b.className='card r66-banner';
+    b.style.cssText='margin-bottom:14px;border:1px solid rgba(108,123,255,.4);background:linear-gradient(90deg,rgba(108,123,255,.14),rgba(139,92,246,.05))';
+    b.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">'+
+     '<div><div style="font-weight:800;font-size:15px;margin-bottom:3px">📝 Опросник настройки приложения</div>'+
+     '<div style="font-size:12px;color:#b7b2d4;line-height:1.45">'+(done?'Опросник пройден — ответы сохранены. Можно пройти заново и обновить настройки под себя.':'Пройдите большой опросник: имя, цели, привычки, здоровье, капитал, комфорт, связи, интересы и принципы. Sura настроит под вас все разделы сразу.')+'</div></div>'+
+     '<a class="btn primary" href="#/setup">'+(done?'Пройти заново':'Пройти опросник')+'</a></div>';
+    root.insertBefore(b,root.firstChild);
+   }catch(err){}
+  };
+  views.__r66wrapped=true;
+ }
+}catch(err){}
+
+window.v66SetupApply=apply;
+window.v66SetupLoad=loadV;
+try{style();}catch(err){}
+})();
+
+</script>
 </body>
 </html>
