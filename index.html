@@ -7398,5 +7398,85 @@ try{inject(document.getElementById('view'));}catch(err){}
 })();
 
 </script>
+<script id="refScript68">
+/* ===== SURA v68: видимый вход в опросник настройки (пункт в меню «Настройки», баннер «настроено под Маргулана → под вас») ===== */
+(function(){
+'use strict';
+function e(v){try{return esc(String(v==null?'':v));}catch(err){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}}
+function S(){return window.S||{};}
+function needsSetup(){
+ var s=S();var p=s.profile||{};
+ if(s.setup&&s.setup.done)return false;
+ if(p.setupDone===true)return false;
+ return true;
+}
+function style(){
+ try{
+  if(document.getElementById('refStyle68'))return;
+  var st=document.createElement('style');st.id='refStyle68';
+  st.textContent='#r68SetupBanner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;margin-bottom:12px;border-radius:13px;border:1px solid rgba(108,123,255,.45);background:linear-gradient(90deg,rgba(108,123,255,.18),rgba(139,92,246,.08))}'+
+   '#r68SetupBanner .t{font-weight:800;font-size:13.5px;color:#f3f0ff;margin-bottom:3px}'+
+   '#r68SetupBanner .d{font-size:11.5px;color:#c9c5dd;line-height:1.45}'+
+   '#r68SetupBanner a.go{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:9px 15px;background:linear-gradient(135deg,#5b6cf0,#8b5cf6);color:#fff;font-weight:800;font-size:12.5px;text-decoration:none;white-space:nowrap}';
+  document.head.appendChild(st);
+ }catch(err){}
+}
+function fixNav(){
+ try{
+  var sb=document.getElementById('sidebar');if(!sb)return;
+  var items=sb.querySelectorAll?sb.querySelectorAll('.nav-item'):[];
+  var found=false,settingsItem=null;
+  for(var i=0;i<items.length;i++){
+   var a=items[i];var r=a.getAttribute&&a.getAttribute('data-route');
+   if(r==='setup')found=true;
+   if(r==='settings')settingsItem=a;
+   if(r==='settings'){
+    var sp=a.querySelectorAll?a.querySelectorAll('span'):[];
+    for(var j=0;j<sp.length;j++){if(sp[j].className!=='nav-ico'&&sp[j].textContent!=='Настройки'){sp[j].textContent='Настройки';}}
+   }
+  }
+  if(!found&&settingsItem&&settingsItem.parentNode){
+   var n=document.createElement('a');n.className='nav-item';n.setAttribute('data-route','setup');n.setAttribute('href','#/setup');
+   n.innerHTML='<span class="nav-ico" aria-hidden="true" style="font-size:13px;display:inline-flex;align-items:center;justify-content:center">📝</span><span>Опросник настройки</span>';
+   n.addEventListener('click',function(){try{var s2=document.getElementById('sidebar');if(s2)s2.classList.remove('open');var ov=document.getElementById('overlay');if(ov)ov.classList.remove('show');}catch(err){}});
+   settingsItem.parentNode.insertBefore(n,settingsItem);
+  }
+ }catch(err){}
+}
+function injectBanner(){
+ try{
+  style();
+  var view=document.getElementById('view');if(!view)return;
+  var route=(location.hash.replace(/^#\/?/,'')||'home').split('?')[0];
+  if(route==='setup')return;
+  if(!needsSetup())return;
+  if(view.querySelector&&view.querySelector('#r68SetupBanner'))return;
+  var cur=(S().profile||{}).name||'Маргулана';
+  var b=document.createElement('div');b.id='r68SetupBanner';
+  b.innerHTML='<div><div class="t">⚙️ Приложение сейчас настроено под '+e(cur)+' — давайте под вас</div>'+
+   '<div class="d">Пройдите большой опросник (8 разделов): имя, цели, привычки, здоровье, капитал, комфорт, связи, интересы и принципы. После него Sura заменит демо-данные и настроит все разделы под вас.</div></div>'+
+   '<a class="go" href="#/setup">📝 Пройти опросник →</a>';
+  view.insertBefore(b,view.firstChild);
+ }catch(err){}
+}
+function after(){
+ fixNav();
+ injectBanner();
+}
+try{
+ style();
+ var OR=window.render;
+ if(typeof OR==='function'&&!window.__r68Wrapped){
+  window.__r68Wrapped=true;
+  window.render=function(){OR();try{after();}catch(err){}};
+ }
+ try{after();}catch(err){}
+ try{window.addEventListener('hashchange',function(){try{setTimeout(after,0);}catch(err){}});}catch(err){}
+}catch(err){}
+window.v68NeedsSetup=needsSetup;
+window.v68After=after;
+})();
+
+</script>
 </body>
 </html>
