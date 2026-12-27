@@ -5038,7 +5038,7 @@ if(!document.getElementById('refStyle62')){
 }
 
 /* ---------- CALENDAR ---------- */
-function calShift(d){
+function calShift(d,mul){d=d*(mul||1);
  var m=S.calMode||'week';var dt=pd(S.calDate||tod());
  if(m==='day'){dt.setDate(dt.getDate()+d);}
  else if(m==='3days'){dt.setDate(dt.getDate()+3*d);}
@@ -5125,7 +5125,7 @@ views.calendar=function(root){
  var selLabel='';
  modes.forEach(function(x){if(x[0]===mode)selLabel=x[1];});
  var h='<div class="r61-scope">';
- h+='<div class="r62-toolbar"><div class="r62-nav"><button type="button" class="r62-chev" onclick="v62CalShift(-1)" aria-label="Назад">‹</button><button type="button" class="r62-chev" onclick="v62CalShift(1)" aria-label="Вперёд">›</button></div><div class="r62-rng">'+e(label)+'</div><button type="button" class="r62-today" onclick="try{calToday()}catch(err){S.calDate=todayISO();render()}">Сегодня</button></div>';
+ h+='<div class="r62-toolbar"><div class="r62-nav"><button type="button" class="r62-chev" onclick="v62CalShift(-1,4)" aria-label="Предыдущий период">«</button><button type="button" class="r62-chev" onclick="v62CalShift(-1)" aria-label="Назад">‹</button><button type="button" class="r62-chev" onclick="v62CalShift(1)" aria-label="Вперёд">›</button><button type="button" class="r62-chev" onclick="v62CalShift(1,4)" aria-label="Следующий период">»</button></div><div class="r62-rng">'+e(label)+'</div><button type="button" class="r62-today" onclick="try{calToday()}catch(err){S.calDate=todayISO();render()}">Сегодня</button></div>';
  h+='<div class="r62-row2"><select class="r62-modesel" aria-label="Режим календаря" onchange="try{setCalMode(this.value)}catch(err){S.calMode=this.value;save();render()}">'+modes.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===mode?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select><button type="button" class="r62-chev" title="Фильтры" onclick="try{toast(\'Показаны события пространства\');}catch(e){}">≡</button></div>';
  if(mode==='month')h+=renderCalMonth(date);
  else if(mode==='year')h+=renderCalYear(date);
@@ -5211,6 +5211,66 @@ function kbCreate(col){
 document.addEventListener('dragstart',function(ev){try{var t=ev.target&&ev.target.closest?ev.target.closest('.r62-kcard'):null;if(t)ev.dataTransfer.setData('text/plain',t.getAttribute('data-gid'));}catch(err){}},true);
 
 Object.assign(window,{v62CalShift:calShift,v62KbSet:kbSet,v62KbSearch:kbSearch,v62KbDrop:kbDrop,v62KbAdd:kbAdd,v62KbCreate:kbCreate});
+try{render();}catch(err){}
+})();
+
+</script>
+<script id="refScript63">
+/* ===== SURA v63: Goal map (1:1 floating controls) + calendar double-nav ===== */
+(function(){
+'use strict';
+function svgIcon(name,size){
+ var P={
+  map:'<circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8.4 6h7.2M7.4 8.2l3.8 7.6M16.6 8.2l-3.8 7.6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
+  expand:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+ };
+ return '<svg viewBox="0 0 24 24" width="'+(size||16)+'" height="'+(size||16)+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[name]||P.map)+'</svg>';
+}
+if(!document.getElementById('refStyle63')){
+ var st=document.createElement('style');st.id='refStyle63';
+ st.textContent=''+
+ '.r63-gm-head{position:absolute!important;left:-9999px!important;top:0!important;opacity:0;pointer-events:none;height:0;overflow:hidden}'+
+ '.r63-gm-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:#f1eefb;margin:0 0 8px}'+
+ '.r63-gm-title .ico{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:rgba(108,123,255,.15);color:#a5b0ff}'+
+ '.r63-gm-title .info{font-size:11px;color:#8b87a3;font-weight:600}'+
+ '.r63-gm-float{position:fixed;z-index:40;display:flex;flex-direction:column;gap:6px}'+
+ '.r63-gm-tl{left:14px;top:96px}'+
+ '.r63-gm-bl{left:14px;bottom:calc(96px + env(safe-area-inset-bottom))}'+
+ '.r63-gm-btn{width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.08);background:rgba(22,20,42,.86);color:#cfcbe6;display:grid;place-items:center;font-size:14px;cursor:pointer;backdrop-filter:blur(8px);padding:0}'+
+ '.r63-gm-btn:hover{background:rgba(108,123,255,.2);color:#fff}'+
+ '.r63-gm-hint{position:fixed;left:14px;bottom:calc(74px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:5px;font-size:9.5px;color:#8b87a3;z-index:40}'+
+ '.r63-gm-hint i{width:14px;height:14px;border-radius:4px;display:inline-grid;place-items:center;background:rgba(255,255,255,.06);font-style:normal}'+
+ '@media(min-width:901px){.r63-gm-bl{bottom:30px}.r63-gm-hint{bottom:10px}.r63-gm-tl{left:270px;top:86px}.r63-gm-bl,.r63-gm-hint{left:284px}}';
+ document.head.appendChild(st);
+}
+try{
+ var _gmOrig=views.goalmap;
+ views.goalmap=function(root){
+  _gmOrig(root);
+  try{
+   var head=root.querySelector('.page-head');if(head)head.classList.add('r63-gm-head');
+   var t=document.createElement('div');t.className='r63-gm-title';
+   t.innerHTML='<span class="ico">'+svgIcon('map',14)+'</span>Карта целей <span class="info">ⓘ</span>';
+   root.insertBefore(t,root.firstChild);
+   var tl=document.createElement('div');tl.className='r63-gm-float r63-gm-tl';
+   tl.innerHTML='<button type="button" class="r63-gm-btn" title="Отменить" aria-label="Отменить" onclick="try{mapUndoDo()}catch(e){}">↶</button>'+
+    '<button type="button" class="r63-gm-btn" title="Повторить" aria-label="Повторить" onclick="try{mapRedoDo()}catch(e){}">↷</button>'+
+    '<button type="button" class="r63-gm-btn" title="Сбросить масштаб" aria-label="Сбросить масштаб" onclick="try{zoomMap(0,1);updateMap();}catch(e){}">↺</button>';
+   root.appendChild(tl);
+   var bl=document.createElement('div');bl.className='r63-gm-float r63-gm-bl';
+   bl.innerHTML='<button type="button" class="r63-gm-btn" title="Приблизить" aria-label="Приблизить" onclick="try{zoomMap(0.1)}catch(e){}">+</button>'+
+    '<button type="button" class="r63-gm-btn" title="Отдалить" aria-label="Отдалить" onclick="try{zoomMap(-0.1)}catch(e){}">−</button>'+
+    '<button type="button" class="r63-gm-btn" title="Свернуть/развернуть" aria-label="Свернуть или развернуть" onclick="try{collapseAllMap()}catch(e){}">'+svgIcon('expand',14)+'</button>'+
+    '<button type="button" class="r63-gm-btn" title="Обновить карту" aria-label="Обновить карту" onclick="try{updateMap()}catch(e){}">'+svgIcon('lock',13)+'</button>';
+   root.appendChild(bl);
+   var hint=document.createElement('div');hint.className='r63-gm-hint';
+   hint.innerHTML='<i>ⓘ</i>Кликни — редактировать';
+   root.appendChild(hint);
+  }catch(err){}
+ };
+}catch(err){}
 try{render();}catch(err){}
 })();
 
