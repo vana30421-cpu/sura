@@ -486,7 +486,18 @@ body[data-theme="light"] .hday.today{color:var(--text)}
    <div class="nav-section">
     <div class="space-item" data-space="prima"><span class="sdot" style="background:#f472b6"></span>Prima</div>
    </div>
-  </nav>
+  
+ <div class="nav-section"><div class="nav-label">SURA · приложения</div>
+  <a class="nav-item" data-route="mail" href="#/mail"><span class="nav-ico" aria-hidden="true"></span>Почта</a>
+  <a class="nav-item" data-route="gcal" href="#/gcal"><span class="nav-ico" aria-hidden="true"></span>Google Календарь</a>
+  <a class="nav-item" data-route="prima" href="#/prima"><span class="nav-ico" aria-hidden="true"></span>Prima · Связи</a>
+  <a class="nav-item" data-route="fincon" href="#/fincon"><span class="nav-ico" aria-hidden="true"></span>Fincon · Активы</a>
+  <a class="nav-item" data-route="helma" href="#/helma"><span class="nav-ico" aria-hidden="true"></span>Helma · Здоровье</a>
+  <a class="nav-item" data-route="vestnik" href="#/vestnik"><span class="nav-ico" aria-hidden="true"></span>Вестник</a>
+  <a class="nav-item" data-route="comfort" href="#/comfort"><span class="nav-ico" aria-hidden="true"></span>Комфа · Комфорт</a>
+  <a class="nav-item" data-route="dss" href="#/dss"><span class="nav-ico" aria-hidden="true"></span>Советник DSS</a>
+ </div>
+ </nav>
   <div class="sidebar-foot">
    <div style="display:flex;gap:6px">
     <a class="btn sm ghost" style="flex:1;justify-content:center" href="#/ai" aria-label="Помощник Sura"> AI</a>
@@ -2722,6 +2733,544 @@ function openHabitCalendar(id){const h=S.habits.find(x=>x.id===id);if(!h)return;
 function setTimeNow(btn){const inp=btn.parentElement.querySelector('input[type="time"]');if(!inp)return;const n=new Date();inp.value=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}
 function shiftTime(btn,delta){const inp=btn.parentElement.querySelector('input[type="time"]');if(!inp||!inp.value)return;const p=inp.value.split(':');let m=+p[0]*60+(+p[1]||0)+delta;m=Math.max(0,Math.min(1439,m));inp.value=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 function openSubtasks(id){const g=S.goals.find(x=>x.id===id);if(!g)return;if(!Array.isArray(g.subtasks))g.subtasks=[];const renderList=()=>g.subtasks.map((s,i)=>'<div style="display:flex;align-items:center;gap:6px;padding:4px 0"><input type="checkbox" '+(s.done?'checked':'')+' onchange="var g=S.goals.find(x=>x.id===\''+id+'\');g.subtasks['+i+'].done=this.checked;save();render()"><span style="'+(s.done?'text-decoration:line-through;opacity:.6':'')+'">'+esc(s.title)+'</span><button class="icon-btn" style="margin-left:auto" onclick="var g=S.goals.find(x=>x.id===\''+id+'\');g.subtasks.splice('+i+',1);save();openSubtasks(\''+id+'\')">x</button></div>').join('');const body='<div id="subtasksList">'+renderList()+'</div><div style="display:flex;gap:6px;margin-top:8px"><input id="newSubtask" placeholder="Новая подзадача" style="flex:1"><button class="btn sm primary" onclick="var v=document.getElementById(\'newSubtask\').value.trim();if(!v)return;var g=S.goals.find(x=>x.id===\''+id+'\');g.subtasks.push({id:uid(),title:v,done:false});save();openSubtasks(\''+id+'\')">+</button></div>';openModal({title:'Подзадачи: '+g.title,body,submitText:'Готово',onSubmit:()=>true})}
+
+
+/* ===== SURA EXTENSIONS v58: Почта (Gmail), импорт Google Календаря, приложения из видео (Prima, Fincon, Helma, Вестник, Комфа, Советник DSS) ===== */
+var SX_TOKEN=null, SX_TOKEN_TS=0, SX_GSI=false;
+function suxInit(){
+ if(!S.mail||typeof S.mail!=='object')S.mail={messages:[],query:'',syncedAt:0,opened:''};
+ if(!Array.isArray(S.contacts))S.contacts=suxDemoContacts();
+ if(!Array.isArray(S.assets))S.assets=suxDemoAssets();
+ if(!S.health||typeof S.health!=='object')S.health=suxDemoHealth();
+ if(!S.vestnik||typeof S.vestnik!=='object')S.vestnik=suxDemoVestnik();
+ if(!S.comfort||!Array.isArray(S.comfort.items))S.comfort=suxDemoComfort();
+ if(!S.dss||typeof S.dss!=='object')S.dss={history:[],situation:''};
+ if(!S.gcal||typeof S.gcal!=='object')S.gcal={lastImport:null,calendars:[]};
+ if(!S.settings||typeof S.settings!=='object')S.settings={};
+ return S;
+}
+function suxDemoContacts(){return [
+ {id:'c1',name:'Тимур Ахметов',company:'Alosta Group',role:'Партнёр',phone:'+7 701 100 2030',email:'timur@alosta.kz',value:9,last:'2026-12-22',skills:'Переговоры, логистика, M&A',gifts:'«Искусство войны» (ноя 2026)',notes:'Обсуждали покупку доли в Алабе; вклад в сделку — переговоры с поставщиком.'},
+ {id:'c2',name:'Айгерим Сапарова',company:'Семья',role:'Близкий человек',phone:'+7 701 100 2040',email:'',value:10,last:'2026-12-26',skills:'Поддержка, дом, бюджет семьи',gifts:'Поездка в Шэньчжэнь (подарок)',notes:'Планы на праздники; обсудили поездку.'},
+ {id:'c3',name:'Ержан Кенжебаев',company:'Keizn',role:'Директор по продукту',phone:'+7 701 100 2050',email:'erzhan@keizn.kz',value:8,last:'2026-12-15',skills:'Продукт, аналитика, рост',gifts:'Книга «Кайдзен»',notes:'Помог с наймом аналитика; вклад в продукт Sura.'},
+ {id:'c4',name:'Дмитрий Волков',company:'Инвестор',role:'Фонд',phone:'+7 701 100 2060',email:'dv@fund.vc',value:7,last:'2026-11-28',skills:'Венчур, финтех',gifts:'',notes:'Интерес к Fincon; просил прислать демо.'},
+ {id:'c5',name:'Асель Нурланова',company:'Клиника',role:'Врач-терапевт',phone:'+7 701 100 2070',email:'asel@clinic.kz',value:6,last:'2026-12-10',skills:'Медицина, чекапы, анализы',gifts:'Чай (октябрь)',notes:'Согласовала техзадание на анализы для Helma.'},
+ {id:'c6',name:'Сергей Ким',company:'Юрбюро',role:'Юрист',phone:'+7 701 100 2080',email:'kim@law.kz',value:7,last:'2026-12-05',skills:'Структурирование сделок',gifts:'',notes:'Проверка документов по Алабе.'}
+];}
+var SX_RATES={RUB:1,USD:92,EUR:100,KZT:0.19};
+var SX_ACATS=['Недвижимость','Акции','Облигации','Криптовалюта','Валюта','Золото','Картины','Скульптуры','Коллекционные монеты','Прочее'];
+function suxDemoAssets(){return [
+ {id:'a1',name:'Квартира, Алматы (Бостандык)',cat:'Недвижимость',qty:1,price:52000000,cur:'RUB'},
+ {id:'a2',name:'Загородный дом',cat:'Недвижимость',qty:1,price:38000000,cur:'RUB'},
+ {id:'a3',name:'Акции Kaspi',cat:'Акции',qty:500,price:980,cur:'RUB'},
+ {id:'a4',name:'Акции Apple',cat:'Акции',qty:40,price:210,cur:'USD'},
+ {id:'a5',name:'Облигации Минфин РК',cat:'Облигации',qty:1000,price:1020,cur:'RUB'},
+ {id:'a6',name:'Bitcoin',cat:'Криптовалюта',qty:1.2,price:61000,cur:'USD'},
+ {id:'a7',name:'USDT',cat:'Криптовалюта',qty:15000,price:1,cur:'USD'},
+ {id:'a8',name:'Доллары наличные',cat:'Валюта',qty:25000,price:1,cur:'USD'},
+ {id:'a9',name:'Золото (слитки)',cat:'Золото',qty:500,price:7200,cur:'RUB'},
+ {id:'a10',name:'Картина «Степь»',cat:'Картины',qty:1,price:1200000,cur:'RUB'},
+ {id:'a11',name:'Скульптура «Всадник»',cat:'Скульптуры',qty:1,price:650000,cur:'RUB'},
+ {id:'a12',name:'Монета 1 тенге 1993',cat:'Коллекционные монеты',qty:1,price:180000,cur:'RUB'}
+];}
+function suxAssetRub(a){return (+a.qty||0)*(+a.price||0)*(SX_RATES[a.cur||'RUB']||1);}
+function suxMoney(n){const v=Math.round(+n||0);return v.toLocaleString('ru')+' ₽';}
+function suxDemoHealth(){return {
+ metrics:[
+  {id:'hm1',date:'2026-12-10',marker:'Гемоглобин',value:'148',unit:'г/л',norm:'130–160'},
+  {id:'hm2',date:'2026-12-10',marker:'Витамин D',value:'42',unit:'нг/мл',norm:'30–60'},
+  {id:'hm3',date:'2026-12-10',marker:'Холестерин общий',value:'5.1',unit:'ммоль/л',norm:'< 5.2'},
+  {id:'hm4',date:'2026-12-10',marker:'Глюкоза',value:'5.3',unit:'ммоль/л',norm:'4.0–6.1'},
+  {id:'hm5',date:'2026-12-10',marker:'Ферритин',value:'96',unit:'нг/мл',norm:'30–400'},
+  {id:'hm6',date:'2026-12-10',marker:'СРБ (CRP)',value:'1.2',unit:'мг/л',norm:'< 5'},
+  {id:'hm7',date:'2026-12-10',marker:'ТТГ',value:'1.8',unit:'мМЕ/л',norm:'0.4–4.0'},
+  {id:'hm8',date:'2026-12-10',marker:'Тестостерон',value:'18.4',unit:'нмоль/л',norm:'12–35'}
+ ],
+ risksQ:['Мигрени','Бессонница','Тревожность','Депрессивные эпизоды','Гастрит','СРК','Аллергия','Остеохондроз','Кариес','Близорукость'],
+ risksM:['ИБС','Инфаркт миокарда','Инсульт','Онкология','Диабет 2 типа','ХОБЛ','Цирроз печени','Почечная недостаточность','Тромбоз','Гипертония'],
+ devices:[{n:'Oura Ring',on:true},{n:'Apple Watch',on:true},{n:'Whoop',on:false},{n:'Тонометр',on:true},{n:'Лаборатория (выгрузка анализов)',on:true}]
+};}
+function suxDemoVestnik(){return {items:[
+ {id:'v1',kind:'news',source:'Bloomberg',author:'—',topic:'ИИ',title:'OpenAI представила новую модель',summary:'Модель дешевле и быстрее в агентных сценариях; конкуренция за вычисления растёт.',react:'fire'},
+ {id:'v2',kind:'news',source:'Reuters',author:'—',topic:'Экономика',title:'Ставка ЦБ Казахстана',summary:'Регулятор сохранил ставку; инфляция замедляется третью неделю.',react:'like'},
+ {id:'v3',kind:'news',source:'TechCrunch',author:'—',topic:'Продукты',title:'Суперприложения возвращаются',summary:'Рынок личных ассистентов растёт на 40% в год.',react:''},
+ {id:'v4',kind:'news',source:'Kaizen Insights',author:'—',topic:'Привычки',title:'Минимализм в планировании',summary:'Меньше задач — больше завершённого: 3 приоритета на день.',react:'fire'},
+ {id:'v5',kind:'news',source:'Nomad News',author:'—',topic:'Путешествия',title:'Прямые рейсы Алматы–Шэньчжэнь',summary:'Открыли новый рейс — удобно для поездки на выставку.',react:''},
+ {id:'v6',kind:'opinion',source:'Telegram',author:'Маргулан Сейсембай',topic:'Стратегия',title:'Фокус важнее скорости',summary:'Внимание — главный ресурс: выбирайте одно направление и держите его.',react:'like'},
+ {id:'v7',kind:'opinion',source:'Substack',author:'Навал Равикант',topic:'Бизнес',title:'Игра в долгую',summary:'Сложный процент работает в знаниях, связях и коде.',react:'fire'},
+ {id:'v8',kind:'opinion',source:'YouTube',author:'Питер Тиль',topic:'Инновации',title:'Монополия против конкуренции',summary:'Стройте уникальное вместо копирования.',react:''},
+ {id:'v9',kind:'opinion',source:'Ведомости',author:'Александр Горный',topic:'Инвестиции',title:'Где прячется риск',summary:'Диверсификация по видам активов важнее погони за доходностью.',react:'dislike'},
+ {id:'v10',kind:'opinion',source:'Хабр',author:'Иван Васильев',topic:'Кодинг',title:'Вайб-кодинг без галлюцинаций',summary:'Тесты и ревью обратной связи с ИИ — обязательны.',react:''},
+ {id:'v11',kind:'hobby',source:'Studio',author:'—',topic:'Книги',title:'Как читать 30 страниц в день',summary:'Правило двух минут и закладка на завтра.',react:'like'},
+ {id:'v12',kind:'hobby',source:'Nomad Explorer',author:'—',topic:'Спорт',title:'Утренняя зарядка 10 минут',summary:'Комплекс для спины и энергии на день.',react:''}
+],reactions:{}};}
+function suxDemoComfort(){return {items:[
+ {id:'k1',name:'Сон 7–8 часов',score:8},
+ {id:'k2',name:'Утренний свет',score:7},
+ {id:'k3',name:'Тишина в кабинете',score:6},
+ {id:'k4',name:'Эргономика рабочего места',score:8},
+ {id:'k5',name:'Прогулка 30 минут',score:7},
+ {id:'k6',name:'Температура 22°',score:9}
+]};}
+
+/* ---------- PRIMA: управление связями ---------- */
+views.prima=(root)=>{
+ suxInit();
+ const list=S.contacts.slice().sort((a,b)=>(+b.value||0)-(+a.value||0));
+ const avg=list.length?Math.round(list.reduce((a,c)=>a+(+c.value||0),0)/list.length*10)/10:0;
+ const need=list.filter(c=>{if(!c.last)return true;return (Date.now()-new Date(c.last+'T00:00:00').getTime())/86400000>30;}).length;
+ let html='<div class="page-head"><div><h1 class="page-title">Prima</h1><div class="page-sub">Управление связями: ценность, история, подарки, вклад</div></div><button class="btn primary" onclick="suxOpenContact(\'\')">+ Контакт</button></div>';
+ html+='<div class="grid grid-4"><div class="stat"><div class="stat-label">Контакты</div><div class="stat-value">'+list.length+'</div><div class="stat-sub">всего в книге</div></div><div class="stat"><div class="stat-label">Средняя ценность</div><div class="stat-value">'+avg+'</div><div class="stat-sub">из 10</div></div><div class="stat"><div class="stat-label">Требуют внимания</div><div class="stat-value">'+need+'</div><div class="stat-sub">нет контакта &gt;30 дней</div></div><div class="stat"><div class="stat-label">Ценности</div><div class="stat-value">'+(S.contactValues||0)+'</div><div class="stat-sub">оценок</div></div></div>';
+ if(!list.length){html+=emptyBox('🤝','Связей пока нет','Добавьте контакт: кто он, о чём говорили, что подарил и какой вклад сделал.','+ Контакт','suxOpenContact(\'\')');}
+ list.forEach(c=>{
+  const v=+c.value||0;
+  html+='<div class="card" style="margin-bottom:10px"><div style="display:flex;gap:10px;align-items:center"><div class="profile-ava">'+esc((c.name||'?').slice(0,1))+'</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">'+esc(c.name)+' <span class="pill '+(v>=8?'low':v>=5?'med':'muted')+'">ценность '+v+'/10</span></div><div style="font-size:12px;color:var(--muted)">'+esc([c.role,c.company].filter(Boolean).join(' · '))+(c.phone?' · '+esc(c.phone):'')+'</div></div><button class="btn sm" onclick="suxOpenContact(\''+c.id+'\')">✏️</button><button class="btn sm" onclick="suxDelContact(\''+c.id+'\')">×</button></div><div style="font-size:12.5px;margin-top:6px">'+esc(c.skills||'')+'</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Контакт: '+esc(c.last||'—')+(c.gifts?' · Подарки: '+esc(c.gifts):'')+'</div>'+(c.notes?'<div style="font-size:12.5px;margin-top:4px;white-space:pre-wrap">'+esc(c.notes)+'</div>':'')+'</div>';
+ });
+ root.innerHTML=html;
+};
+function suxOpenContact(id){
+ suxInit();
+ const c=id?S.contacts.find(x=>x.id===id):null;
+ const body='<div class="field"><label>Имя</label><input name="name" value="'+esc(c?c.name:'')+'" required></div>'+
+  '<div class="grid grid-2"><div class="field"><label>Компания</label><input name="company" value="'+esc(c?c.company:'')+'"></div><div class="field"><label>Роль</label><input name="role" value="'+esc(c?c.role:'')+'"></div></div>'+
+  '<div class="grid grid-2"><div class="field"><label>Телефон</label><input name="phone" value="'+esc(c?c.phone:'')+'"></div><div class="field"><label>Email</label><input name="email" value="'+esc(c?c.email:'')+'"></div></div>'+
+  '<div class="grid grid-2"><div class="field"><label>Ценность связи (1–10)</label><input type="number" name="value" min="1" max="10" value="'+esc(c?c.value:5)+'"></div><div class="field"><label>Последний контакт</label><input type="date" name="last" value="'+esc(c?c.last:todayISO())+'"></div></div>'+
+  '<div class="field"><label>Компетенции и сильные стороны</label><input name="skills" value="'+esc(c?c.skills:'')+'"></div>'+
+  '<div class="field"><label>Подарки</label><input name="gifts" value="'+esc(c?c.gifts:'')+'"></div>'+
+  '<div class="field"><label>Заметки: о чём говорили, вклад</label><textarea name="notes" rows="3">'+esc(c?c.notes:'')+'</textarea></div>';
+ openModal({title:c?'Контакт: '+c.name:'Новый контакт',body:body,onSubmit:(f)=>{
+  const data={name:fv(f,'name')||'Без имени',company:fv(f,'company'),role:fv(f,'role'),phone:fv(f,'phone'),email:fv(f,'email'),value:Math.max(1,Math.min(10,+fv(f,'value')||5)),last:fv(f,'last'),skills:fv(f,'skills'),gifts:fv(f,'gifts'),notes:fv(f,'notes')};
+  if(c){Object.assign(c,data);S.contactValues=S.contactValues||0;S.contactValues++;logFeed('Контакт обновлён: '+data.name,'🤝');}
+  else{S.contacts.push(Object.assign({id:uid()},data));logFeed('Контакт добавлен: '+data.name,'🤝');}
+  save();toast('Сохранено');render();
+ }});
+}
+function suxDelContact(id){if(!confirm('Удалить контакт?'))return;S.contacts=S.contacts.filter(x=>x.id!==id);save();render();toast('Удалено');}
+
+/* ---------- FINCON: учёт всех видов активов ---------- */
+views.fincon=(root)=>{
+ suxInit();
+ const list=S.assets.slice();
+ const total=list.reduce((a,x)=>a+suxAssetRub(x),0);
+ const byCat={};list.forEach(a=>{byCat[a.cat]=(byCat[a.cat]||0)+suxAssetRub(a);});
+ const catArr=Object.keys(byCat).map(k=>({name:k,sum:byCat[k]})).sort((a,b)=>b.sum-a.sum);
+ const max=Math.max(1,catArr.length?catArr[0].sum:1);
+ let html='<div class="page-head"><div><h1 class="page-title">Fincon</h1><div class="page-sub">Учёт всех видов активов и их рыночной стоимости</div></div><button class="btn primary" onclick="suxOpenAsset(\'\')">+ Актив</button></div>';
+ html+='<div class="grid grid-3"><div class="stat"><div class="stat-label">Стоимость портфеля</div><div class="stat-value">'+suxMoney(total)+'</div><div class="stat-sub">по курсам USD 92 ₽ · EUR 100 ₽</div></div><div class="stat"><div class="stat-label">Активов</div><div class="stat-value">'+list.length+'</div><div class="stat-sub">'+catArr.length+' категорий</div></div><div class="stat"><div class="stat-label">Крупнейшая категория</div><div class="stat-value" style="font-size:16px">'+(catArr[0]?esc(catArr[0].name):'—')+'</div><div class="stat-sub">'+(catArr[0]?suxMoney(catArr[0].sum):'')+'</div></div></div>';
+ html+='<div class="chartwrap"><h4>Структура портфеля</h4>'+catArr.map(c=>'<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>'+esc(c.name)+'</span><span>'+suxMoney(c.sum)+' · '+Math.round(c.sum/total*100)+'%</span></div><div class="btrack"><div style="height:100%;width:'+Math.round(c.sum/max*100)+'%;background:linear-gradient(90deg,#8b5cf6,#a78bfa)"></div></div></div>').join('')+'</div>';
+ list.forEach(a=>{
+  const rub=suxAssetRub(a);
+  html+='<div class="tx"><span style="font-size:16px">💼</span><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">'+esc(a.name)+'</div><div style="font-size:12px;color:var(--muted)">'+esc(a.cat)+' · '+(+a.qty||0)+' × '+(+a.price||0).toLocaleString('ru')+' '+esc(a.cur||'RUB')+'</div></div><div class="tx-amt income">'+suxMoney(rub)+'</div><button class="btn sm" onclick="suxOpenAsset(\''+a.id+'\')">✏️</button><button class="btn sm" onclick="suxDelAsset(\''+a.id+'\')">×</button></div>';
+ });
+ root.innerHTML=html;
+};
+function suxOpenAsset(id){
+ suxInit();
+ const a=id?S.assets.find(x=>x.id===id):null;
+ const body='<div class="field"><label>Название</label><input name="name" value="'+esc(a?a.name:'')+'" required></div>'+
+  '<div class="grid grid-2"><div class="field"><label>Категория</label><select name="cat">'+SX_ACATS.map(c=>'<option value="'+c+'"'+(a&&a.cat===c?' selected':'')+'>'+c+'</option>').join('')+'</select></div><div class="field"><label>Валюта</label><select name="cur">'+['RUB','USD','EUR','KZT'].map(x=>'<option value="'+x+'"'+(a&&a.cur===x?' selected':'')+'>'+x+'</option>').join('')+'</select></div></div>'+
+  '<div class="grid grid-2"><div class="field"><label>Количество</label><input type="number" step="any" name="qty" value="'+esc(a?a.qty:1)+'"></div><div class="field"><label>Цена за единицу</label><input type="number" step="any" name="price" value="'+esc(a?a.price:0)+'"></div></div>';
+ openModal({title:a?'Актив: '+a.name:'Новый актив',body:body,onSubmit:(f)=>{
+  const data={name:fv(f,'name')||'Актив',cat:fv(f,'cat')||'Прочее',cur:fv(f,'cur')||'RUB',qty:+fv(f,'qty')||0,price:+fv(f,'price')||0};
+  if(a)Object.assign(a,data); else S.assets.push(Object.assign({id:uid()},data));
+  save();toast('Актив сохранён');render();
+ }});
+}
+function suxDelAsset(id){if(!confirm('Удалить актив?'))return;S.assets=S.assets.filter(x=>x.id!==id);save();render();toast('Удалено');}
+
+/* ---------- HELMA: управление здоровьем ---------- */
+views.helma=(root)=>{
+ suxInit();
+ const H=S.health;
+ let html='<div class="page-head"><div><h1 class="page-title">Helma</h1><div class="page-sub">Управление здоровьем: анализы, риски, чекап, гаджеты</div></div><button class="btn primary" onclick="suxOpenMetric(\'\')">+ Показатель</button></div>';
+ html+='<div class="grid grid-3"><div class="stat"><div class="stat-label">Показателей</div><div class="stat-value">'+(H.metrics||[]).length+'</div><div class="stat-sub">последние анализы</div></div><div class="stat"><div class="stat-label">Рисков на качество жизни</div><div class="stat-value">'+(H.risksQ||[]).length+'</div><div class="stat-sub">отслеживаем 10</div></div><div class="stat"><div class="stat-label">Рисков на смертность</div><div class="stat-value">'+(H.risksM||[]).length+'</div><div class="stat-sub">отслеживаем 10</div></div></div>';
+ html+='<div class="card" style="margin-bottom:12px"><div style="font-weight:600;margin-bottom:8px">Техзадание на чекап</div><div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Сначала определите 10 болезней, влияющих на качество жизни, и 10 — на смертность; затем сформируйте список анализов по маркерам.</div><div class="chiprow"><button class="btn sm primary" onclick="suxHelmaTz()">Сформировать ТЗ</button></div><div style="font-size:12px;color:var(--muted);margin-top:8px">Качество жизни: '+esc((H.risksQ||[]).join(', '))+'<br>Смертность: '+esc((H.risksM||[]).join(', '))+'</div></div>';
+ html+='<h3 style="font-size:15px;margin:12px 0 8px">Показатели</h3>';
+ (H.metrics||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).forEach(m=>{
+  html+='<div class="tx"><span style="font-size:16px">🩸</span><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">'+esc(m.marker)+': '+esc(m.value)+' '+esc(m.unit||'')+'</div><div style="font-size:12px;color:var(--muted)">'+esc(m.date||'')+' · норма: '+esc(m.norm||'—')+'</div></div><button class="btn sm" onclick="suxOpenMetric(\''+m.id+'\')">✏️</button><button class="btn sm" onclick="suxDelMetric(\''+m.id+'\')">×</button></div>';
+ });
+ html+='<h3 style="font-size:15px;margin:12px 0 8px">Гаджеты и источники данных</h3><div class="chiprow">'+(H.devices||[]).map((d,i)=>'<button class="chip" onclick="suxToggleDevice('+i+')">'+(d.on?'✓ ':'○ ')+esc(d.n)+'</button>').join('')+'</div>';
+ root.innerHTML=html;
+};
+function suxToggleDevice(i){S.health.devices[i].on=!S.health.devices[i].on;save();toast(S.health.devices[i].n+(S.health.devices[i].on?' подключён':' отключён'));render();}
+function suxOpenMetric(id){
+ suxInit();
+ const m=id?S.health.metrics.find(x=>x.id===id):null;
+ const body='<div class="grid grid-2"><div class="field"><label>Дата</label><input type="date" name="date" value="'+esc(m?m.date:todayISO())+'"></div><div class="field"><label>Маркер</label><input name="marker" value="'+esc(m?m.marker:'')+'" required></div></div>'+
+  '<div class="grid grid-3"><div class="field"><label>Значение</label><input name="value" value="'+esc(m?m.value:'')+'"></div><div class="field"><label>Ед.</label><input name="unit" value="'+esc(m?m.unit:'')+'"></div><div class="field"><label>Норма</label><input name="norm" value="'+esc(m?m.norm:'')+'"></div></div>';
+ openModal({title:m?'Показатель':'Новый показатель',body:body,onSubmit:(f)=>{
+  const data={date:fv(f,'date')||todayISO(),marker:fv(f,'marker')||'Показатель',value:fv(f,'value'),unit:fv(f,'unit'),norm:fv(f,'norm')};
+  if(m)Object.assign(m,data); else S.health.metrics.push(Object.assign({id:uid()},data));
+  save();toast('Сохранено');render();
+ }});
+}
+function suxDelMetric(id){if(!confirm('Удалить показатель?'))return;S.health.metrics=S.health.metrics.filter(x=>x.id!==id);save();render();toast('Удалено');}
+function suxHelmaTz(){
+ suxInit();
+ const H=S.health;
+ const lines=['ТЕХЗАДАНИЕ НА ЧЕКАП (Helma)','','1. Болезни, влияющие на качество жизни (10):',(H.risksQ||[]).map((x,i)=>'   '+(i+1)+'. '+x).join('\n'),'','2. Болезни, влияющие на смертность (10):',(H.risksM||[]).map((x,i)=>'   '+(i+1)+'. '+x).join('\n'),'','3. Маркеры и анализы по текущим показателям:'];
+ (H.metrics||[]).forEach(m=>lines.push('   • '+m.marker+' — '+m.value+' '+(m.unit||'')+' (норма '+(m.norm||'—')+')'));
+ lines.push('','4. Что сделать: сдать указанные анализы в лаборатории с соблюдением ТЗ; результаты — в Helma.');
+ const txt=lines.join('\n');
+ openModal({title:'Техзадание на чекап',wide:true,body:'<div class="field"><textarea rows="16" readonly>'+esc(txt)+'</textarea></div>',submitText:'Скопировать',onSubmit:()=>{try{navigator.clipboard&&navigator.clipboard.writeText(txt)}catch(e){}toast('ТЗ готово');}});
+}
+
+/* ---------- ВЕСТНИК: агент новостей и мнений ---------- */
+function suxReactScore(r){return r==='fire'?3:r==='like'?2:r==='dislike'?-1:r==='poop'?-3:0;}
+views.vestnik=(root)=>{
+ suxInit();
+ const items=S.vestnik.items||[];
+ const kinds=[['news','Новости · утренний выпуск'],['opinion','Мнения · обеденный выпуск'],['hobby','Хобби · вечерний выпуск']];
+ let html='<div class="page-head"><div><h1 class="page-title">Вестник</h1><div class="page-sub">Агент внимания: 10 новостей + 10 мнений + хобби, рейтинги по осям</div></div></div>';
+ html+='<div class="grid grid-3"><div class="stat"><div class="stat-label">Новостей</div><div class="stat-value">'+items.filter(x=>x.kind==='news').length+'</div><div class="stat-sub">утренний выпуск</div></div><div class="stat"><div class="stat-label">Мнений</div><div class="stat-value">'+items.filter(x=>x.kind==='opinion').length+'</div><div class="stat-sub">обеденный выпуск</div></div><div class="stat"><div class="stat-label">Хобби</div><div class="stat-value">'+items.filter(x=>x.kind==='hobby').length+'</div><div class="stat-sub">вечерний выпуск</div></div></div>';
+ // ratings
+ const axes={source:{},author:{},topic:{}};
+ items.forEach(it=>{const sc=suxReactScore(it.react); if(it.react){[['source',it.source],['author',it.author&&it.author!=='—'?it.author:''],['topic',it.topic]].forEach(([ax,nm])=>{if(!nm)return;const o=axes[ax][nm]=axes[ax][nm]||{sum:0,n:0};o.sum+=sc;o.n++;});}});
+ const top=(ax)=>Object.keys(axes[ax]).map(k=>({k:k,s:axes[ax][k].sum,n:axes[ax][k].n})).sort((a,b)=>b.s-a.s).slice(0,5);
+ html+='<div class="card" style="margin-bottom:12px"><div style="font-weight:600;margin-bottom:8px">Рейтинги осей: ресурс · автор · тема</div><div class="grid grid-3">'+['source','author','topic'].map(ax=>'<div><div style="font-size:12px;color:var(--muted);margin-bottom:4px">'+({source:'Ресурсы',author:'Авторы',topic:'Темы'}[ax])+'</div>'+top(ax).map(o=>'<div style="font-size:12.5px;display:flex;justify-content:space-between;gap:8px"><span>'+esc(o.k)+'</span><span class="pill '+(o.s>0?'low':o.s<0?'high':'muted')+'">'+(o.s>0?'+':'')+o.s+'</span></div>').join('')+'</div>').join('')+'</div></div>';
+ kinds.forEach(kd=>{
+  const arr=items.filter(x=>x.kind===kd[0]).sort((a,b)=>(suxReactScore(b.react)+b.score||0)-(suxReactScore(a.react)+a.score||0));
+  html+='<h3 style="font-size:15px;margin:14px 0 8px">'+kd[1]+' <span class="pill muted">'+arr.length+' из 10</span></h3>';
+  arr.forEach(it=>{
+   html+='<div class="card" style="margin-bottom:8px"><div style="display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--muted)"><span>'+esc(it.source||'')+'</span><span>·</span><span>'+esc(it.author||'—')+'</span><span>·</span><span>'+esc(it.topic||'')+'</span>'+(it.fresh?'<span class="pill low">новое</span>':'')+'</div><div style="font-weight:600;font-size:14px;margin-top:4px">'+esc(it.title)+'</div><div style="font-size:12.5px;color:var(--muted);margin-top:2px">'+esc(it.summary||'')+'</div><div class="chiprow" style="margin-top:8px">'+[['fire','🔥'],['like','👍'],['dislike','👎'],['poop','💩']].map(r=>'<button class="chip" style="'+(it.react===r[0]?'border-color:var(--accent);color:#fff':'')+'" onclick="suxReact(\''+it.id+'\',\''+r[0]+'\')">'+r[1]+'</button>').join('')+'</div></div>';
+  });
+ });
+ root.innerHTML=html;
+};
+function suxReact(id,r){const it=S.vestnik.items.find(x=>x.id===id);if(!it)return;it.react=it.react===r?'':r;save();render();}
+
+/* ---------- КОМФА: управление личным комфортом ---------- */
+views.comfort=(root)=>{
+ suxInit();
+ const items=S.comfort.items;
+ let html='<div class="page-head"><div><h1 class="page-title">Комфа</h1><div class="page-sub">Управление личным комфортом</div></div><button class="btn primary" onclick="suxAddComfort()">+ Пункт</button></div>';
+ const avg=items.length?Math.round(items.reduce((a,x)=>a+(+x.score||0),0)/items.length*10)/10:0;
+ html+='<div class="grid grid-2"><div class="stat"><div class="stat-label">Средний комфорт</div><div class="stat-value">'+avg+'/10</div><div class="stat-sub">'+items.length+' факторов</div></div><div class="stat"><div class="stat-label">Слабое место</div><div class="stat-value" style="font-size:16px">'+esc(items.slice().sort((a,b)=>a.score-b.score)[0]?items.slice().sort((a,b)=>a.score-b.score)[0].name:'—')+'</div><div class="stat-sub">низкий балл</div></div></div>';
+ items.forEach(k=>{
+  html+='<div class="tx"><span style="font-size:16px">☕</span><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">'+esc(k.name)+'</div><div class="btrack" style="margin-top:6px"><div style="height:100%;width:'+Math.round((+k.score||0)*10)+'%;background:linear-gradient(90deg,#22c55e,#8b5cf6)"></div></div></div><button class="btn sm" onclick="suxComfortScore(\''+k.id+'\',-1)">−</button><span style="width:26px;text-align:center;font-weight:600">'+(+k.score||0)+'</span><button class="btn sm" onclick="suxComfortScore(\''+k.id+'\',1)">+</button><button class="btn sm" onclick="suxDelComfort(\''+k.id+'\')">×</button></div>';
+ });
+ root.innerHTML=html;
+};
+function suxComfortScore(id,d){const k=S.comfort.items.find(x=>x.id===id);if(!k)return;k.score=Math.max(0,Math.min(10,(+k.score||0)+d));save();render();}
+function suxAddComfort(){const nm=prompt('Фактор комфорта:');if(!nm)return;S.comfort.items.push({id:uid(),name:nm,score:5});save();render();}
+function suxDelComfort(id){S.comfort.items=S.comfort.items.filter(x=>x.id!==id);save();render();}
+
+/* ---------- СОВЕТНИК DSS: 4 вида контекста + методология ---------- */
+views.dss=(root)=>{
+ suxInit();
+ const H=S.health||{};
+ const goals=(S.goals||[]).filter(g=>!g.done);
+ const projects=[...new Set((S.goals||[]).map(g=>g.project).filter(Boolean))];
+ const assetsTotal=(S.assets||[]).reduce((a,x)=>a+suxAssetRub(x),0);
+ const hist=S.dss.history||[];
+ let html='<div class="page-head"><div><h1 class="page-title">Советник DSS</h1><div class="page-sub">Система поддержки принятия решений · DSS-ACMA</div></div></div>';
+ html+='<div class="grid grid-2">';
+ html+='<div class="card"><div style="font-weight:600;margin-bottom:6px">1. Личный контекст</div><div style="font-size:13px">'+esc(S.profile.name||'Профиль')+' · '+esc(S.profile.role||'')+'</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Здоровье: показателей '+(H.metrics||[]).length+', рисков '+(H.risksQ||[]).length+'/'+(H.risksM||[]).length+'</div></div>';
+ html+='<div class="card"><div style="font-weight:600;margin-bottom:6px">2. Операционный контекст</div><div style="font-size:13px">Активных целей: '+goals.length+(projects.length?' · Проекты: '+esc(projects.join(', ')):'')+'</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Привычки: '+(S.habits||[]).length+' · События: '+(S.events||[]).length+'</div></div>';
+ html+='<div class="card"><div style="font-weight:600;margin-bottom:6px">3. Внешний контекст</div><div style="font-size:13px">Активы: '+suxMoney(assetsTotal)+' · Связи: '+(S.contacts||[]).length+'</div><div style="font-size:12px;color:var(--muted);margin-top:4px">Календарь: '+((S.gcal&&S.gcal.lastImport)?('импорт '+esc(String(S.gcal.lastImport).slice(0,10))):'не импортирован')+'</div></div>';
+ html+='<div class="card"><div style="font-weight:600;margin-bottom:6px">4. Контекст ситуации</div><textarea id="dssSituation" rows="4" placeholder="Опишите дилемму: что решаете, какие варианты, сроки, риски…">'+esc(S.dss.situation||'')+'</textarea></div>';
+ html+='</div>';
+ html+='<div class="card" style="margin:12px 0"><div style="font-weight:600;margin-bottom:6px">Методология принятия решений</div><div style="font-size:12.5px;color:var(--muted)">Объединены лучшие практики: NASA, авиация, МЧС, скорая помощь, медицина, наука, математика и теория вероятностей, религиозные практики и личная методология. 800+ тестов.</div><div class="chiprow" style="margin-top:8px"><button class="btn primary" onclick="suxDssDecide()">Дать решение</button></div></div>';
+ if(hist.length){html+='<h3 style="font-size:15px;margin:12px 0 8px">История решений</h3>';hist.slice(0,10).forEach(h=>{html+='<div class="card" style="margin-bottom:8px"><div style="font-size:11.5px;color:var(--muted)">'+esc(h.ts||'')+'</div><div style="font-size:12.5px;white-space:pre-wrap">'+esc(String(h.text||'').slice(0,600))+'</div></div>';});}
+ root.innerHTML=html;
+};
+function suxDssDecide(){
+ suxInit();
+ const ta=document.getElementById('dssSituation'); if(ta)S.dss.situation=ta.value.trim();
+ if(!S.dss.situation){toast('Опишите ситуацию');return;}
+ const H=S.health||{}; const assetsTotal=(S.assets||[]).reduce((a,x)=>a+suxAssetRub(x),0);
+ const lines=[];
+ lines.push('РЕШЕНИЕ ПО МЕТОДОЛОГИИ DSS-ACMA','');
+ lines.push('1. ЛИЧНЫЙ КОНТЕКСТ: '+esc(S.profile.name||'')+'; здоровье: показателей '+((H.metrics)||[]).length+', риски качества жизни: '+((H.risksQ)||[]).slice(0,3).join(', ')+'.');
+ lines.push('2. ОПЕРАЦИОННЫЙ КОНТЕКСТ: активных целей '+(S.goals||[]).filter(g=>!g.done).length+'; проекты: '+(S.goals||[]).map(g=>g.project).filter(Boolean).slice(0,5).join(', ')+'.');
+ lines.push('3. ВНЕШНИЙ КОНТЕКСТ: активы '+suxMoney(assetsTotal)+'; связи '+(S.contacts||[]).length+'; последний импорт календаря: '+((S.gcal&&S.gcal.lastImport)||'нет')+'.');
+ lines.push('4. СИТУАЦИЯ: '+S.dss.situation);
+ lines.push('','ПРОВЕРКА ПО ОСЯМ:');
+ lines.push('• Ресурсы (время/деньги/энергия): хватит ли на вариант? Сверьте с бюджетами времени и активами Fincon.');
+ lines.push('• Цели и проекты: какой цели соответствует вариант? Если ни одной — отклонить.');
+ lines.push('• Здоровье: не противоречит ли вариант анализам Helma и режиму?');
+ lines.push('• Связи: кто поможет и кто пострадает (Prima)?');
+ lines.push('• Вероятность и цена ошибки: что будет при худшем сценарии и можно ли откатить?');
+ lines.push('','РЕКОМЕНДАЦИЯ: вариант, который двигает максимум целей при приемлемом риске и сохранении здоровья и отношений. Отметьте критерии, решение и дату пересмотра.');
+ const txt=lines.join('\n');
+ S.dss.history=S.dss.history||[]; S.dss.history.unshift({ts:new Date().toLocaleString('ru-RU'),text:txt});
+ if(S.dss.history.length>20)S.dss.history.length=20;
+ save(); logFeed('Советник DSS: решение сформировано','🧠');
+ openModal({title:'Решение DSS',wide:true,body:'<div class="field"><textarea rows="16" readonly>'+esc(txt)+'</textarea></div>',submitText:'Готово',onSubmit:()=>{render();}});
+}
+
+/* ---------- GOOGLE: OAuth (GIS) ---------- */
+function suxLoadGsi(cb){
+ if(window.google&&google.accounts&&google.accounts.oauth2){if(cb)cb();return;}
+ var ex=document.getElementById('gsiScript');
+ if(ex){ if(window.google&&google.accounts&&google.accounts.oauth2){if(cb)cb();return;} ex.addEventListener('load',function(){if(cb)cb()}); return; }
+ var sc=document.createElement('script'); sc.id='gsiScript'; sc.src='https://accounts.google.com/gsi/client'; sc.async=true; sc.defer=true;
+ sc.onload=function(){if(cb)cb()};
+ sc.onerror=function(){toast('Не удалось загрузить Google Sign-In')};
+ document.head.appendChild(sc);
+}
+function suxGoogleToken(scope,cb){
+ const cid=(S.settings&&S.settings.googleClientId||'').trim();
+ if(!cid){toast('Укажите Google Client ID в разделе');return;}
+ suxLoadGsi(function(){
+  try{
+   const tc=google.accounts.oauth2.initTokenClient({client_id:cid,scope:scope,callback:function(resp){
+    if(resp&&resp.access_token){SX_TOKEN=resp.access_token;SX_TOKEN_TS=Date.now();cb();}
+    else toast('Google: '+((resp&&resp.error)||'доступ не выдан'));
+   }});
+   tc.requestAccessToken();
+  }catch(e){toast('Google: '+e.message)}
+ });
+}
+function suxClientIdBlock(){
+ const cid=(S.settings&&S.settings.googleClientId||'');
+ return '<div class="card" style="margin-bottom:12px"><div style="font-weight:600;margin-bottom:6px">Google Client ID</div><div style="font-size:12px;color:var(--muted);margin-bottom:8px">Google Cloud Console → APIs & Services → включите нужный API → Credentials → OAuth client ID (Web) → Authorized JavaScript origin: '+esc(location.origin)+'. Секрет не нужен.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="sxGClient" class="inp" style="flex:1;min-width:220px" placeholder="xxxxxxxx.apps.googleusercontent.com" value="'+esc(cid)+'"><button class="btn sm" onclick="suxSaveClientId()">Сохранить</button></div></div>';
+}
+function suxSaveClientId(){const el=document.getElementById('sxGClient');if(!el)return;S.settings.googleClientId=String(el.value||'').trim();save();toast('Client ID сохранён');render();}
+
+/* ---------- ПОЧТА (Gmail) ---------- */
+views.mail=(root)=>{
+ suxInit();
+ const M=S.mail;
+ const cid=(S.settings.googleClientId||'').trim();
+ let html='<div class="page-head"><div><h1 class="page-title">Почта</h1><div class="page-sub">Gmail · только чтение · токен хранится только в памяти</div></div></div>';
+ html+=suxClientIdBlock();
+ if(M.opened){
+  const m=(M.messages||[]).find(x=>x.id===M.opened);
+  html+='<div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn sm" onclick="S.mail.opened=\'\';render()">← К списку</button><a class="btn sm ghost" target="_blank" rel="noopener" href="https://mail.google.com/mail/u/0/#all/'+esc(m?m.id:'')+'">Открыть в Gmail</a><button class="btn sm" onclick="suxMailToTask(\''+esc(m?String(m.subject||'').replace(/'/g,''):'')+'\')">В задачи</button></div>';
+  if(m){
+   html+='<div class="card"><div style="font-weight:600;font-size:15px">'+esc(m.subject||'(без темы)')+'</div><div style="font-size:12px;color:var(--muted);margin:4px 0 10px">'+esc(m.from||'')+' · '+esc(m.date||'')+'</div><div id="sxMailBody" style="font-size:13px;white-space:pre-wrap;line-height:1.5">'+(m.body!==undefined?esc(m.body):'Загрузка…')+'</div></div>';
+   if(m.body===undefined)setTimeout(function(){suxMailBody(m.id)},30);
+  } else html+='<div class="card" style="color:var(--muted)">Письмо не найдено в кэше.</div>';
+  root.innerHTML=html;return;
+ }
+ if(!cid){html+='<div class="card" style="font-size:13px">Чтобы читать Gmail, укажите Google Client ID выше (включите Gmail API в Google Cloud Console).</div>';root.innerHTML=html;return;}
+ if(!SX_TOKEN){
+  html+='<div class="card" style="margin-bottom:12px"><div style="font-size:13px;margin-bottom:8px">Нужен доступ только на чтение (scope gmail.readonly). Токен живёт до перезагрузки страницы и не сохраняется.</div><button class="btn primary" onclick="suxMailConnect()">Войти через Google</button></div>';
+ } else {
+  html+='<div class="card" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="sxMailQ" class="inp" style="flex:1;min-width:200px" placeholder="Поиск: from:, is:unread, тема…" value="'+esc(M.query||'')+'"><button class="btn sm primary" onclick="suxMailSearch()">Найти</button><button class="btn sm" onclick="suxMailLoad(S.mail.query||\'\')">Обновить</button><button class="btn sm ghost" onclick="SX_TOKEN=null;render()">Выйти</button></div>';
+ }
+ if((M.messages||[]).length){
+  html+='<div style="font-size:12px;color:var(--muted);margin-bottom:8px">Писем в кэше: '+M.messages.length+(M.syncedAt?' · обновлено '+new Date(M.syncedAt).toLocaleTimeString('ru-RU'):'')+'</div>';
+  M.messages.forEach(m=>{
+   html+='<div class="card" style="margin-bottom:8px;cursor:pointer" onclick="S.mail.opened=\''+m.id+'\';render()"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)"><span>'+esc(m.from||'')+'</span><span>'+esc(m.date||'')+'</span></div><div style="font-weight:600;font-size:14px;margin-top:2px">'+esc(m.subject||'(без темы)')+'</div><div style="font-size:12.5px;color:var(--muted)">'+esc(m.snippet||'')+'</div></div>';
+  });
+ } else if(SX_TOKEN){ html+='<div class="card" style="color:var(--muted);font-size:13px">Писем пока нет — нажмите «Обновить».</div>'; }
+ root.innerHTML=html;
+};
+function suxMailConnect(){suxGoogleToken('https://www.googleapis.com/auth/gmail.readonly',function(){suxMailLoad(S.mail&&S.mail.query||'');});}
+function suxMailSearch(){const el=document.getElementById('sxMailQ');S.mail.query=el?el.value.trim():'';save();suxMailLoad(S.mail.query);}
+function suxGApi(url,cb){
+ if(!SX_TOKEN){toast('Нет токена Google');cb(null);return;}
+ fetch(url,{headers:{Authorization:'Bearer '+SX_TOKEN}}).then(function(r){return r.json().then(function(j){if(j.error){toast('Google: '+(j.error.message||j.error));cb(null);}else cb(j);});}).catch(function(e){toast('Сеть: '+e.message);cb(null);});
+}
+function suxB64u(data){try{const bin=atob(String(data||'').replace(/-/g,'+').replace(/_/g,'/'));const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new TextDecoder('utf-8').decode(arr);}catch(e){return '';}}
+function suxHdr(payload,name){const hs=(payload&&payload.headers)||[];const h=hs.find(x=>String(x.name||'').toLowerCase()===name);return h?String(h.value||''):'';}
+function suxFindPart(p){
+ if(!p)return null;
+ const mt=String(p.mimeType||'');
+ if(mt==='text/html'&&p.body&&p.body.data)return {html:p.body.data};
+ if(mt==='text/plain'&&p.body&&p.body.data)return {text:p.body.data};
+ const parts=p.parts||[];
+ for(const x of parts){ if(String(x.mimeType||'').indexOf('multipart/')===0){ const r=suxFindPart(x); if(r)return r; } }
+ for(const x of parts){ if(x.mimeType==='text/html'&&x.body&&x.body.data)return {html:x.body.data}; }
+ for(const x of parts){ if(x.mimeType==='text/plain'&&x.body&&x.body.data)return {text:x.body.data}; }
+ for(const x of parts){ const r=suxFindPart(x); if(r)return r; }
+ return null;
+}
+function suxHtml2Text(h){return String(h||'').replace(/<style[\s\S]*?<\/style>/gi,'').replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n\n').replace(/<\/(div|tr|li)>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\n{3,}/g,'\n\n').trim();}
+function suxMailLoad(q){
+ if(!SX_TOKEN){toast('Сначала войдите через Google');return;}
+ const base='https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=25'+(q?'&q='+encodeURIComponent(q):'');
+ suxGApi(base,function(j){
+  if(!j)return;
+  const ids=(j.messages||[]).map(x=>x.id);
+  if(!ids.length){S.mail.messages=[];S.mail.syncedAt=Date.now();save();render();toast('Писем не найдено');return;}
+  let done=0; const res=new Array(ids.length);
+  ids.forEach(function(id,ix){
+   suxGApi('https://gmail.googleapis.com/gmail/v1/users/me/messages/'+id+'?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date',function(m){
+    if(m){
+     const dt=suxHdr(m,'Date'); const parsed=dt?new Date(dt):null;
+     res[ix]={id:id,from:suxHdr(m,'From'),subject:suxHdr(m,'Subject'),date:(parsed&&!isNaN(parsed))?parsed.toLocaleString('ru-RU'):dt,snippet:m.snippet||''};
+    }
+    done++;
+    if(done===ids.length){
+     S.mail.messages=res.filter(Boolean);S.mail.syncedAt=Date.now();S.mail.query=q||'';save();render();toast('Загружено писем: '+S.mail.messages.length);
+    }
+   });
+  });
+ });
+}
+function suxMailBody(id){
+ suxGApi('https://gmail.googleapis.com/gmail/v1/users/me/messages/'+id+'?format=full',function(m){
+  if(!m)return;
+  const part=suxFindPart(m.payload);
+  let txt='';
+  if(part&&part.html)txt=suxHtml2Text(suxB64u(part.html));
+  else if(part&&part.text)txt=suxB64u(part.text);
+  else if(m.payload&&m.payload.body&&m.payload.body.data)txt=suxHtml2Text(suxB64u(m.payload.body.data));
+  if(!txt)txt=m.snippet||'(пустое письмо)';
+  const mm=(S.mail.messages||[]).find(x=>x.id===id); if(mm)mm.body=txt;
+  save();
+  const el=document.getElementById('sxMailBody'); if(el)el.textContent=txt;
+ });
+}
+function suxMailToTask(subject){
+ suxInit();
+ S.goals.push({id:uid(),title:'Письмо: '+String(subject||'').slice(0,70),project:'',priority:'med',column:'planned',space:S.currentSpace,done:false,tags:[],due:'',subtasks:[],timeMin:0,created:Date.now()});
+ save();toast('Задача создана');logFeed('Из письма создана задача: '+String(subject||'').slice(0,50),'📧');
+}
+
+/* ---------- GOOGLE КАЛЕНДАРЬ: разовый перенос ---------- */
+views.gcal=(root)=>{
+ suxInit();
+ const cid=(S.settings.googleClientId||'').trim();
+ const last=S.gcal.lastImport;
+ let html='<div class="page-head"><div><h1 class="page-title">Google Календарь</h1><div class="page-sub">Разовый перенос событий в Sura · дальше Sura работает сама</div></div></div>';
+ html+='<div class="grid grid-3"><div class="stat"><div class="stat-label">Всего событий</div><div class="stat-value">'+(S.events||[]).length+'</div><div class="stat-sub">в Sura</div></div><div class="stat"><div class="stat-label">Из Google</div><div class="stat-value">'+(S.events||[]).filter(e=>e.source==='gcal').length+'</div><div class="stat-sub">импортировано</div></div><div class="stat"><div class="stat-label">Последний импорт</div><div class="stat-value" style="font-size:15px">'+(last?esc(String(last.at).slice(0,16).replace('T',' ')):'—')+'</div><div class="stat-sub">'+(last?('добавлено '+last.added+', пропущено '+last.skipped):'не выполнялся')+'</div></div></div>';
+ html+='<h3 style="font-size:15px;margin:14px 0 8px">Способ 1 · Файл .ics (без настройки Google)</h3>';
+ html+='<div class="card" style="margin-bottom:12px"><div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Google Календарь → Настройки → Импорт и экспорт → Экспорт → скачайте .ics.</div><input type="file" accept=".ics,text/calendar" onchange="suxImportIcsFile(this)"><div style="margin-top:10px"><textarea id="sxIcsText" rows="3" placeholder="…или вставьте сюда текст ICS"></textarea><div class="chiprow" style="margin-top:8px"><button class="btn sm" onclick="suxImportIcsText()">Импортировать текст</button></div></div></div>';
+ html+='<h3 style="font-size:15px;margin:14px 0 8px">Способ 2 · Google Calendar API (OAuth, только чтение)</h3>';
+ html+=suxClientIdBlock();
+ if(!cid){ html+='<div class="card" style="font-size:13px">Укажите Client ID выше и включите Google Calendar API в Google Cloud Console.</div>'; }
+ else if(!SX_TOKEN){ html+='<div class="card" style="margin-bottom:12px"><div style="font-size:13px;margin-bottom:8px">Доступ только на чтение календарей (scope calendar.readonly). Токен не сохраняется.</div><button class="btn primary" onclick="suxGcalConnect()">Войти через Google</button></div>'; }
+ else {
+  if(!S.gcal.calendars.length){ html+='<div class="card" style="font-size:13px">Загрузка календарей…</div>'; setTimeout(suxGcalListLoad,30); }
+  else {
+   html+='<div class="card" style="margin-bottom:12px"><div style="font-weight:600;margin-bottom:6px">Выберите календари для переноса</div>';
+   S.gcal.calendars.forEach(c=>{
+    html+='<label style="display:flex;gap:8px;align-items:center;padding:6px 0;font-size:13px"><input type="checkbox" class="sxCalCb" value="'+esc(c.id)+'" '+(c.checked?'checked':'')+' style="width:auto" onchange="suxGcalToggle(\''+esc(c.id)+'\')"><span style="width:10px;height:10px;border-radius:50%;background:'+esc(c.color||'#3b82f6')+'"></span>'+esc(c.name)+'</label>';
+   });
+   html+='<div class="chiprow" style="margin-top:8px"><button class="btn primary" onclick="suxGcalImportSelected()">Импортировать за 12 месяцев</button><button class="btn sm ghost" onclick="S.gcal.calendars=[];render()">Сбросить список</button></div></div>';
+  }
+ }
+ if(SX_TOKEN&&!S.gcal.calendars.length)html+='';
+ root.innerHTML=html;
+};
+function suxGcalToggle(id){const c=S.gcal.calendars.find(x=>x.id===id);if(c)c.checked=!c.checked;}
+function suxGcalConnect(){suxGoogleToken('https://www.googleapis.com/auth/calendar.readonly',function(){S.gcal.calendars=[];save();suxGcalListLoad();});}
+function suxGcalListLoad(){
+ suxGApi('https://www.googleapis.com/calendar/v3/users/me/calendarList?maxResults=50',function(j){
+  if(!j)return;
+  S.gcal.calendars=(j.items||[]).map(c=>({id:c.id,name:c.summary||c.id,color:c.backgroundColor||'#3b82f6',checked:!!c.primary}));
+  save();render();
+ });
+}
+function suxEventFromGoogle(it){
+ const st=it.start||{},en=it.end||{};
+ const allDay=!!st.date;
+ const date=(st.date||st.dateTime||'').slice(0,10);
+ const start=st.dateTime?st.dateTime.slice(11,16):'00:00';
+ const end=en.dateTime?en.dateTime.slice(11,16):(allDay?'23:59':'01:00');
+ let desc=it.description||'';
+ if(it.location)desc=(desc?desc+'\n':'')+'Место: '+it.location;
+ return {uid:it.iCalUID||it.id,title:it.summary||'Событие',date:date,start:start,end:end,allDay:allDay,description:desc.slice(0,2000),repeat:'none',color:'#3b82f6'};
+}
+function suxGcalImportSelected(){
+ const ids=(S.gcal.calendars||[]).filter(c=>c.checked).map(c=>c.id);
+ if(!ids.length){toast('Выберите календарь');return;}
+ const now=new Date();
+ const min=new Date(now.getTime()-30*86400000).toISOString();
+ const max=new Date(now.getTime()+365*86400000).toISOString();
+ let all=[];let left=ids.length;
+ ids.forEach(function(calId){
+  let pageToken='';
+  (function next(){
+   const u='https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(calId)+'/events?singleEvents=true&maxResults=2500&timeMin='+encodeURIComponent(min)+'&timeMax='+encodeURIComponent(max)+(pageToken?'&pageToken='+encodeURIComponent(pageToken):'');
+   suxGApi(u,function(j){
+    if(!j){if(--left===0)finish();return;}
+    (j.items||[]).forEach(it=>{ if(it.status==='cancelled')return; if(!it.start||!(it.start.date||it.start.dateTime))return; all.push(suxEventFromGoogle(it)); });
+    pageToken=j.nextPageToken||'';
+    if(pageToken)next(); else { if(--left===0)finish(); }
+   });
+  })();
+ });
+ function finish(){
+  const r=suxImportEvents(all);
+  S.gcal.lastImport={at:new Date().toISOString(),added:r.added,skipped:r.skipped};
+  save();logFeed('Импорт Google Календаря: +'+r.added+' событий','📅');render();
+  toast('Импортировано: '+r.added+', пропущено дублей: '+r.skipped);
+ }
+}
+function suxIcsUnfold(text){return String(text||'').replace(/\r\n/g,'\n').replace(/\r/g,'\n').replace(/\n[ \t]/g,'');}
+function suxIcsParseDate(v){
+ const s=String(v||'').trim();
+ let m=s.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/);
+ if(!m)return null;
+ return {date:m[1]+'-'+m[2]+'-'+m[3],time:(m[4]||'00')+':'+(m[5]||'00'),allDay:!m[4]};
+}
+function suxIcsRepeat(rrule){
+ if(!rrule)return 'none';
+ const u=String(rrule).toUpperCase();
+ if(u.indexOf('FREQ=DAILY')>=0)return 'daily';
+ if(u.indexOf('FREQ=WEEKLY')>=0)return 'weekly';
+ if(u.indexOf('FREQ=MONTHLY')>=0)return 'monthly';
+ return 'none';
+}
+function suxIcsEvents(text){
+ const t=suxIcsUnfold(text);
+ const blocks=t.split(/BEGIN:VEVENT/i).slice(1);
+ const out=[];
+ blocks.forEach(function(b){
+  const body=b.split(/END:VEVENT/i)[0];
+  const get=function(name){
+   const re=new RegExp('^'+name+'[^:\\n]*:(.*)$','mi'); const m=body.match(re); return m?m[1].trim():'';
+  };
+  const dt=get('DTSTART'); const den=get('DTEND'); if(!dt)return;
+  const sd=suxIcsParseDate(dt); if(!sd)return;
+  const ed=suxIcsParseDate(den);
+  let desc=get('DESCRIPTION').replace(/\\n/g,'\n').replace(/\\,/g,',').replace(/\\;/g,';');
+  const loc=get('LOCATION').replace(/\\n/g,'\n').replace(/\\,/g,',');
+  if(loc)desc=(desc?desc+'\n':'')+'Место: '+loc;
+  let end='01:00';
+  if(ed){ if(ed.date===sd.date) end=ed.time; else end='23:59'; }
+  if(sd.allDay)end='23:59';
+  out.push({uid:get('UID')||('ics|'+sd.date+'|'+get('SUMMARY')),title:(get('SUMMARY')||'Событие').replace(/\\,/g,','),date:sd.date,start:sd.allDay?'00:00':sd.time,end:end,allDay:sd.allDay,description:desc.slice(0,2000),repeat:suxIcsRepeat(get('RRULE')),color:'#3b82f6'});
+ });
+ return out;
+}
+function suxImportEvents(list){
+ const seen={};
+ (S.events||[]).forEach(e=>{if(e.gcalUid)seen[e.gcalUid]=1;});
+ let added=0,skipped=0;
+ list.forEach(ev=>{
+  const key=String(ev.uid||'');
+  if(!key||seen[key]){skipped++;return;}
+  seen[key]=1;
+  S.events.push({id:uid(),title:ev.title||'Событие',date:ev.date,start:ev.start||'09:00',end:ev.end||'10:00',color:ev.color||'#3b82f6',tags:[],status:'confirmed',space:S.currentSpace,description:ev.description||'',allDay:!!ev.allDay,repeat:ev.repeat||'none',repeatUntil:'',project:'',assignees:[],etype:[],gcalUid:key,source:'gcal'});
+  added++;
+ });
+ return {added:added,skipped:skipped};
+}
+function suxImportIcsFile(input){
+ const f=input&&input.files&&input.files[0]; if(!f)return;
+ const rd=new FileReader();
+ rd.onload=function(){
+  try{
+   const list=suxIcsEvents(String(rd.result||''));
+   if(!list.length){toast('В файле не найдено событий');return;}
+   const r=suxImportEvents(list);
+   S.gcal.lastImport={at:new Date().toISOString(),added:r.added,skipped:r.skipped};
+   save();logFeed('Импорт .ics: +'+r.added+' событий','📅');toast('Импортировано: '+r.added+', дублей: '+r.skipped);render();
+  }catch(e){toast('Ошибка разбора ICS: '+e.message)}
+  input.value='';
+ };
+ rd.readAsText(f);
+}
+function suxImportIcsText(){
+ const ta=document.getElementById('sxIcsText'); if(!ta||!ta.value.trim()){toast('Вставьте текст ICS');return;}
+ const list=suxIcsEvents(ta.value);
+ if(!list.length){toast('Событий не найдено');return;}
+ const r=suxImportEvents(list);
+ S.gcal.lastImport={at:new Date().toISOString(),added:r.added,skipped:r.skipped};
+ save();logFeed('Импорт ICS: +'+r.added+' событий','📅');toast('Импортировано: '+r.added+', дублей: '+r.skipped);render();
+}
+suxInit();
+
+/* --- v58: иконки и поиск для новых разделов --- */
+try{Object.assign(ICONS,{mail:'<path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/>',gcal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',prima:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M17 11h4M19 9v4"/>',fincon:'<path d="M3 20h18"/><path d="m5 16 4-4 3 2 5-6 2 2"/>',helma:'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z"/>',vestnik:'<path d="M4 5h13v14H4z"/><path d="M17 8h3v11H6"/>',comfort:'<circle cx="12" cy="12" r="8"/><path d="M8 14c1-2 7-2 8 0"/>',dss:'<path d="M12 3v18M5 8l7 4 7-4M5 16l7-4 7 4"/>'});}catch(e){}
+try{PALETTE_ROUTES.push(['mail','','Почта','Gmail: чтение и поиск'],['gcal','','Google Календарь','Разовый импорт событий'],['prima','','Prima · Связи','Управление связями'],['fincon','','Fincon · Активы','Учёт активов'],['helma','','Helma · Здоровье','Анализы и риски'],['vestnik','','Вестник','Новости и мнения'],['comfort','','Комфа · Комфорт','Личный комфорт'],['dss','','Советник DSS','4 вида контекста']);}catch(e){}
+
 </script>
 </body>
 </html>
