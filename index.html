@@ -6966,5 +6966,437 @@ try{style();}catch(err){}
 })();
 
 </script>
+<script id="refScript67">
+/* ===== SURA v67: Второй мозг ↔ Obsidian (экспорт vault/.md, импорт принципов/задач/решений, папка, URI) ===== */
+(function(){
+'use strict';
+function e(v){try{return esc(String(v==null?'':v));}catch(err){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}}
+function uid2(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function ts(){try{return todayISO();}catch(err){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}}
+function ymd(ms){var d=new Date(ms||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function nf(n){n=Math.round(+n||0);return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+function rubOf(a){try{if(typeof suxAssetRub==='function'){var v=suxAssetRub(a);if(isFinite(v))return v;}}catch(err){}var r={RUB:1,USD:92,EUR:100,KZT:0.19,CNY:12.5,GBP:117}[a&&a.cur]||1;return (+a&&+a.qty||0)*(+a&&+a.price||0)*r;}
+function safeName(s){return String(s||'').replace(/[\\/:*?"<>|#^\[\]]/g,'_').replace(/\s+/g,' ').trim().slice(0,80)||'Без имени';}
+function cell(s){return String(s==null?'':s).replace(/\|/g,'\\|').replace(/\r?\n/g,' ');}
+function stat(html){
+ try{var el=document.getElementById('r67Status');if(el){el.innerHTML=html;}}catch(err){}
+}
+function notify(msg,ic){try{if(typeof toast==='function')toast(msg);}catch(err){}try{if(typeof logFeed==='function')logFeed(msg,ic||'🧠');}catch(err){}}
+
+/* ---------- построение Obsidian-vault из данных S ---------- */
+function fm(obj){var L=['---'];Object.keys(obj).forEach(function(k){var v=obj[k];if(Array.isArray(v))L.push(k+': ['+v.join(', ')+']');else L.push(k+': '+v);});L.push('---','');return L.join('\n');}
+function buildVault(){
+ var S=window.S||{};var H=S.health||{};var files=[];var T=ts();
+ var brain=(S.dss&&S.dss.brain)||[];var hist=(S.dss&&S.dss.history)||[];
+ /* Главная — MOC */
+ var main=fm({type:'moc',tags:['sura','second-brain'],updated:T});
+ main+='# Sura — Второй мозг\n\n';
+ main+='Карта содержания. Экспортировано из Sura '+T+'.\n\n';
+ main+='- [[Принципы]] — принципы и ценности ('+brain.length+')\n';
+ main+='- [[Решения]] — история решений DSS AKMA ('+hist.length+')\n';
+ main+='- [[Цели]] — цели и задачи ('+((S.goals||[]).length)+')\n';
+ main+='- [[Привычки]] — привычки\n- [[Здоровье]] — Helma\n- [[Финансы]] — Fincon\n- [[Связи]] — Prima\n- [[Вестник]] — дайджест\n- [[Комфорт]] — Комфа (M)\n';
+ files.push({path:'Sura/Главная.md',text:main});
+ /* Принципы */
+ var pr=fm({type:'principles',sura:'true',tags:['sura','second-brain','principles'],updated:T});
+ pr+='# Принципы · Второй мозг\n\nТег `#принцип` — строки ниже импортируются обратно в Sura (SDS · второй мозг).\n\n';
+ if(!brain.length)pr+='- Пока принципов нет — добавьте их в Sura или здесь.\n';
+ brain.forEach(function(b){pr+='- '+String(b).replace(/\r?\n/g,' ')+' #принцип\n';});
+ pr+='\n## Связи\n\n- [[Решения]]\n- [[Главная]]\n';
+ files.push({path:'Sura/Второй мозг/Принципы.md',text:pr});
+ /* Решения */
+ var dec=fm({type:'decisions',sura:'true',tags:['sura','second-brain','decisions'],updated:T});
+ dec+='# Решения · DSS AKMA\n\nКаждый блок `## <вопрос>` с ответом Sura импортируется обратно в историю решений.\n\n';
+ if(!hist.length)dec+='_Решений пока нет._\n';
+ hist.forEach(function(x){
+  var q=String(x.q||'Решение').replace(/\r?\n/g,' ').slice(0,140);
+  dec+='## '+q+'\n\n';
+  dec+='**Дата:** '+ymd(x.ts)+'\n\n';
+  String(x.a||'').split('\n').forEach(function(line){dec+=(line.trim()?'> '+line:'')+'\n';});
+  dec+='\n';
+ });
+ files.push({path:'Sura/Второй мозг/Решения.md',text:dec});
+ /* Цели / задачи */
+ var gl=fm({type:'tasks',sura:'true',tags:['sura','tasks'],updated:T});
+ gl+='# Цели и задачи\n\nЧекбоксы `- [ ]` с тегом `#sura` и датой `📅 YYYY-MM-DD` импортируются в Канбан Sura.\n\n';
+ if(!(S.goals||[]).length)gl+='_Целей пока нет._\n';
+ (S.goals||[]).forEach(function(g){
+  var title=String(g.title||'').replace(/\r?\n/g,' ').trim();if(!title)return;
+  var line='- ['+(g.done?'x':' ')+'] '+title;
+  if(g.project)line+=' #'+safeName(g.project).replace(/\s+/g,'_');
+  if(g.due)line+=' 📅 '+g.due;
+  line+=' #sura';
+  gl+=line+'\n';
+ });
+ files.push({path:'Sura/Цели.md',text:gl});
+ /* Привычки */
+ var hb=fm({type:'habits',sura:'true',tags:['sura','habits'],updated:T});
+ hb+='# Привычки\n\n';
+ var habits=S.habits||[];
+ if(!habits.length)hb+='_Привычек пока нет._\n';
+ habits.forEach(function(h){
+  var st=(h.history&&h.history[T])||'';
+  var mark=st==='done'?'✅':(st==='partial'?'🟡':(st==='fail'?'❌':'⬜'));
+  hb+='- '+mark+' '+e(h.name||'Привычка')+(h.time?' — '+h.time:'')+'\n';
+ });
+ files.push({path:'Sura/Привычки.md',text:hb});
+ /* Здоровье */
+ var hp=H.profile||{};var hf=fm({type:'health',sura:'true',tags:['sura','health'],updated:T});
+ hf+='# Здоровье · Helma\n\n';
+ hf+='## Профиль\n\n';
+ hf+='- Пол: '+(hp.gender||'—')+'\n- Возраст: '+(hp.age||'—')+'\n- Город: '+(hp.city||'—')+'\n- Сон: '+(hp.sleep||'—')+'\n- Спорт: '+(hp.sport||'—')+'\n- Образ жизни: '+(hp.lifestyle||'—')+'\n';
+ if(hp.complaints)hf+='- Жалобы: '+String(hp.complaints).replace(/\r?\n/g,' ')+'\n';
+ hf+='\n## Маркеры и анализы\n\n';
+ var metrics=H.metrics||[];
+ if(!metrics.length)hf+='_Показателей пока нет._\n';
+ else{hf+='| Дата | Маркер | Значение | Норма |\n|---|---|---|---|\n';metrics.forEach(function(m){hf+='| '+cell(m.date||'')+' | '+cell(m.marker||'')+' | '+cell((m.value||'')+' '+(m.unit||''))+' | '+cell(m.norm||'—')+' |\n';});}
+ hf+='\n## Топ-10: качество жизни\n\n'+((H.risksQ||[]).map(function(x,i){return (i+1)+'. '+x;}).join('\n')||'—')+'\n';
+ hf+='\n## Топ-10: смертность\n\n'+((H.risksM||[]).map(function(x,i){return (i+1)+'. '+x;}).join('\n')||'—')+'\n';
+ hf+='\n## Документы\n\n'+((H.docs||[]).map(function(d){return '- '+(d.name||'')+(d.type?' ['+d.type+']':'')+(d.date?' — '+d.date:'');}).join('\n')||'_нет_')+'\n';
+ files.push({path:'Sura/Здоровье.md',text:hf});
+ /* Финансы */
+ var total=0;var assets=S.assets||[];
+ var fin=fm({type:'finance',sura:'true',tags:['sura','finance'],updated:T});
+ fin+='# Финансы · Fincon\n\n';
+ if(!assets.length)fin+='_Активов пока нет._\n';
+ else{
+  fin+='| Актив | Категория | Кол-во | Цена | Валюта | В рублях |\n|---|---|---|---|---|---|\n';
+  assets.forEach(function(a){var v=rubOf(a);total+=v;fin+='| '+cell(a.name||'')+' | '+cell(a.cat||'')+' | '+cell(a.qty||1)+' | '+cell(nf(a.price||0))+' | '+cell(a.cur||'RUB')+' | '+cell(nf(v))+' |\n';});
+  fin+='\n**Итого капитал: '+nf(total)+' ₽**\n';
+ }
+ files.push({path:'Sura/Финансы.md',text:fin});
+ /* Связи + люди */
+ var rel=fm({type:'relations',sura:'true',tags:['sura','prima','relations'],updated:T});
+ rel+='# Связи · Prima (PRIMON)\n\n';
+ var contacts=S.contacts||[];
+ if(!contacts.length)rel+='_Контактов пока нет._\n';
+ contacts.forEach(function(c){
+  var nm=safeName(c.name);
+  rel+='- [['+nm+']]'+(c.company?' — '+c.company:'')+(c.role?' · '+c.role:'')+' · ценность '+(c.value||0)+'/10'+(c.last?' · контакт '+c.last:'')+'\n';
+  var cf=fm({type:'person',sura:'true',tags:['sura','person'],value:(c.value||0),last:(c.last||''),updated:T});
+  cf+='# '+e(c.name||nm)+'\n\n';
+  if(c.role)cf+='- Роль: '+c.role+'\n';
+  if(c.company)cf+='- Компания: '+c.company+'\n';
+  if(c.phone)cf+='- Телефон: '+c.phone+'\n';
+  if(c.email)cf+='- Email: '+c.email+'\n';
+  if(c.skills)cf+='- Навыки: '+c.skills+'\n';
+  if(c.notes)cf+='- Обсуждали: '+c.notes+'\n';
+  if(c.gifts)cf+='- Кто что дал / вклад: '+c.gifts+'\n';
+  if(c.last)cf+='- Последний контакт: '+c.last+'\n';
+  if((c.log||[]).length){cf+='\n## Журнал контактов\n\n';c.log.forEach(function(l){cf+='- '+l.date+(l.topic?' — '+l.topic:'')+(l.gave?' · дал: '+l.gave:'')+(l.got?' · получил: '+l.got:'')+(l.contribution?' · вклад: '+l.contribution:'')+'\n';});}
+  cf+='\n[[Связи]]\n';
+  files.push({path:'Sura/Люди/'+nm+'.md',text:cf});
+ });
+
+ files.push({path:'Sura/Связи.md',text:rel});
+ /* Вестник */
+ var V=S.vestnik||{};var vt=fm({type:'vestnik',sura:'true',tags:['sura','vestnik'],updated:T});
+ vt+='# Вестник\n\nТемы: '+((V.topics||[]).join(', ')||'—')+'\n\n';
+ ((V.items||[]).slice(0,40)).forEach(function(it){
+  vt+='## '+String(it.title||'Материал')+'\n\n';
+  vt+='- Выпуск: '+(it.kind==='news'?'Утро':(it.kind==='opinion'?'Обед':'Вечер'))+'\n- Источник: '+(it.source||'—')+(it.author&&it.author!=='—'?' · '+it.author:'')+'\n- Тема: '+(it.topic||'—')+'\n';
+  if(it.react)vt+='- Оценка: '+it.react+'\n';
+  if(it.summary)vt+='\n'+it.summary+'\n';
+  vt+='\n';
+ });
+ if(!(V.items||[]).length)vt+='_Материалов пока нет._\n';
+ files.push({path:'Sura/Вестник.md',text:vt});
+ /* Комфорт */
+ var C=S.comfort||{};var cm=fm({type:'comfort',sura:'true',tags:['sura','comfort'],updated:T});
+ cm+='# Комфорт · Комфа (M)\n\n';
+ ((C.items||[]).forEach(function(k){cm+='- '+String(k.name||'Сфера')+' — '+(k.score||0)+'/10\n';}));
+ if(!(C.items||[]).length)cm+='_Сфер пока нет._\n';
+ files.push({path:'Sura/Комфорт.md',text:cm});
+ return files;
+}
+
+/* ---------- ZIP (store, без сжатия) ---------- */
+var CRCT=(function(){var t=new Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+function crc32(u8){var c=0xFFFFFFFF;for(var i=0;i<u8.length;i++)c=CRCT[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipBytes(files){
+ var enc=new TextEncoder();
+ var items=files.map(function(f){var n=enc.encode(f.path),d=enc.encode(f.text);return {n:n,d:d,crc:crc32(d)};});
+ var off=0,parts=[],central=[];
+ items.forEach(function(it){
+  var lh=new Uint8Array(30+it.n.length),dv=new DataView(lh.buffer);
+  dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint16(6,0,true);dv.setUint16(8,0,true);dv.setUint16(10,0,true);dv.setUint16(12,0,true);
+  dv.setUint32(14,it.crc,true);dv.setUint32(18,it.d.length,true);dv.setUint32(22,it.d.length,true);dv.setUint16(26,it.n.length,true);dv.setUint16(28,0,true);
+  lh.set(it.n,30);
+  var localOff=off;parts.push(lh,it.d);off+=lh.length+it.d.length;
+  var ch=new Uint8Array(46+it.n.length),cv=new DataView(ch.buffer);
+  cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0,true);cv.setUint16(10,0,true);cv.setUint16(12,0,true);cv.setUint16(14,0,true);
+  cv.setUint32(16,it.crc,true);cv.setUint32(20,it.d.length,true);cv.setUint32(24,it.d.length,true);cv.setUint16(28,it.n.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,localOff,true);
+  ch.set(it.n,46);central.push(ch);
+ });
+ var cdStart=off;central.forEach(function(ch){parts.push(ch);off+=ch.length;});
+ var eo=new Uint8Array(22),ev=new DataView(eo.buffer);
+ ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);ev.setUint16(8,items.length,true);ev.setUint16(10,items.length,true);ev.setUint32(12,off-cdStart,true);ev.setUint32(16,cdStart,true);ev.setUint16(20,0,true);
+ parts.push(eo);off+=22;
+ var out=new Uint8Array(off),p=0;parts.forEach(function(a){out.set(a,p);p+=a.length;});
+ return out;
+}
+function dl(bytes,name,mime){
+ try{
+  var blob=new Blob([bytes],{type:mime||'application/octet-stream'});
+  var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){try{a.remove();URL.revokeObjectURL(url);}catch(err){}},900);
+ }catch(err){stat('Не удалось скачать файл: '+e(err.message));}
+}
+
+/* ---------- экспорт ---------- */
+function exportZip(){
+ var files=buildVault();var bytes=zipBytes(files);dl(bytes,'Sura-Obsidian-Vault.zip','application/zip');
+ stat('Экспортировано '+files.length+' заметок → Sura-Obsidian-Vault.zip. Распакуйте в Obsidian (Open folder as vault) — внутри [[ссылки]], теги и frontmatter.');
+ notify('Второй мозг → Obsidian: скачан vault ('+files.length+' заметок)','🧠');
+}
+function exportMd(){
+ var files=buildVault();var out='';
+ files.forEach(function(f){out+='\n<!-- ==== '+f.path+' ==== -->\n'+f.text+'\n';});
+ dl(new TextEncoder().encode(out),'Sura-Second-Brain.md','text/markdown');
+ stat('Экспортировано одним Markdown-файлом: Sura-Second-Brain.md ('+files.length+' разделов).');
+ notify('Второй мозг → Obsidian: скачан Markdown','🧠');
+}
+
+/* ---------- импорт из Markdown ---------- */
+function mergeParsed(a,b){
+ if(b.principles)b.principles.forEach(function(x){a.principles.push(x);});
+ if(b.tasks)b.tasks.forEach(function(x){a.tasks.push(x);});
+ if(b.decisions)b.decisions.forEach(function(x){a.decisions.push(x);});
+}
+function parseFront(txt){
+ var fmv={},body=txt;
+ var m=txt.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+ if(m){
+  body=txt.slice(m[0].length);
+  m[1].split(/\r?\n/).forEach(function(line){
+   var i=line.indexOf(':');if(i<0)return;var k=line.slice(0,i).trim().toLowerCase();var v=line.slice(i+1).trim();
+   if(/^\[.*\]$/.test(v))fmv[k]=v.slice(1,-1).split(',').map(function(x){return x.trim().replace(/^['"]|['"]$/g,'').toLowerCase();}).filter(Boolean);
+   else fmv[k]=v.replace(/^['"]|['"]$/g,'');
+  });
+ }
+ return {fm:fmv,body:body};
+}
+function hasTag(fm,body,tag){if(fm.tags&&fm.tags.indexOf(tag)>=0)return true;return new RegExp('#'+tag+'(?![a-zа-я0-9_-])','i').test(body);}
+function parseMd(txt,filename,explicit){
+ var res={principles:[],tasks:[],decisions:[]};
+ txt=String(txt||'');
+ var pf=parseFront(txt),fm=pf.fm,body=pf.body;
+ var fname=String(filename||'').toLowerCase();
+ var type=String(fm.type||'').toLowerCase();
+ var isSura=!!explicit||String(fm.sura||'')==='true'||hasTag(fm,body,'sura')||/sura|сура/.test(fname)||type==='principles'||type==='tasks'||type==='decisions'||type==='principles';
+ /* tasks */
+ body.split(/\r?\n/).forEach(function(line){
+  var mm=line.match(/^\s*[-*]\s+\[( |x|X)\]\s+(.+?)\s*$/);
+  if(!mm)return;
+  var done=mm[1].toLowerCase()==='x';
+  var rest=mm[2];
+  if(!isSura&&!/#sura\b/i.test(rest))return;
+  var due='';var dm=rest.match(/📅\s*(\d{4}-\d{2}-\d{2})/)||rest.match(/due::\s*(\d{4}-\d{2}-\d{2})/)||rest.match(/@due\((\d{4}-\d{2}-\d{2})\)/);
+  if(dm){due=dm[1];rest=rest.replace(dm[0],' ');}
+  var project='';var pm=rest.match(/#project\/([A-Za-zА-Яа-яЁё0-9_-]+)/);
+  if(pm){project=pm[1];rest=rest.replace(pm[0],' ');}
+  rest=rest.replace(/#(sura|задача|task)\b/gi,' ').replace(/\s+/g,' ').trim();
+  if(rest)res.tasks.push({title:rest,done:done,due:due,project:project});
+ });
+ /* principles */
+ var prMode=type==='principles'||/принцип/.test(fname)||/principle/i.test(fname)||/^#\s*Принципы/m.test(body)||/Второй мозг/i.test(fname);
+ if(prMode){
+  body.split(/\r?\n/).forEach(function(line){
+   var t=line.trim();if(!t)return;
+   var mm=t.match(/^(?:[-*+]|>)\s+(.+)$/);
+   if(!mm)return;
+   var item=mm[1].replace(/#(принцип|principle|sura|второй_мозг)\b/gi,'').replace(/\s+/g,' ').trim();
+   if(!item||/^\[[ xX]\]/.test(mm[1]))return;
+   if(item.length<4)return;
+   res.principles.push(item);
+  });
+ } else {
+  body.split(/\r?\n/).forEach(function(line){
+   var mm=line.match(/(?:^|\s)#(?:принцип|principle)\s+([^#\n]+)/);
+   if(mm){var it=mm[1].trim();if(it)res.principles.push(it);}
+  });
+ }
+ /* decisions */
+ var decMode=type==='decisions'||type==='decision'||/решен/.test(fname)||/^#\s*Решения/m.test(body);
+ if(decMode){
+  if(type==='decision'){var q0=(body.match(/^#\s*(.+)$/m)||[])[1]||filename||'Решение';res.decisions.push({q:String(q0).trim(),a:body.trim()});}
+  else{
+   var chunks=body.split(/^##\s+/m).slice(1);
+   chunks.forEach(function(ch){
+    var nl=ch.indexOf('\n');var q=(nl>=0?ch.slice(0,nl):ch).trim();var a=(nl>=0?ch.slice(nl+1):'').trim();
+    if(!q||q.toLowerCase()==='связи'||q.toLowerCase()==='qe')return;
+    if(!a)return;
+    a=a.split(/\r?\n/).map(function(l){return l.replace(/^>\s?/,'');}).join('\n').trim();
+    res.decisions.push({q:q,a:a});
+   });
+  }
+ }
+ return res;
+}
+function applyImport(parsed,source){
+ var S=window.S||{};var addP=0,addT=0,addD=0;
+ S.dss=S.dss||{};S.dss.brain=Array.isArray(S.dss.brain)?S.dss.brain:[];
+ (parsed.principles||[]).forEach(function(p){
+  p=String(p||'').trim();if(!p)return;
+  var dup=S.dss.brain.some(function(x){return String(x||'').trim().toLowerCase()===p.toLowerCase();});
+  if(!dup){S.dss.brain.push(p);addP++;}
+ });
+ S.goals=Array.isArray(S.goals)?S.goals:[];
+ (parsed.tasks||[]).forEach(function(t){
+  var title=String(t.title||'').trim();if(!title)return;
+  var dup=S.goals.some(function(g){return String(g.title||'').trim().toLowerCase()===title.toLowerCase();});
+  if(dup)return;
+  S.goals.push({id:uid2('g'),title:title,project:t.project||'',priority:'medium',column:'planned',space:S.currentSpace||'focal',done:!!t.done,tags:[],due:t.due||'',subtasks:[],timeMin:0,created:Date.now()});
+  addT++;
+ });
+ S.dss.history=Array.isArray(S.dss.history)?S.dss.history:[];
+ (parsed.decisions||[]).forEach(function(d){
+  var q=String(d.q||'').trim();if(!q)return;
+  var dup=S.dss.history.some(function(x){return String(x.q||'').trim().toLowerCase()===q.toLowerCase();});
+  if(!dup){S.dss.history.unshift({ts:Date.now(),q:q,a:String(d.a||'')});addD++;}
+ });
+ if(addP||addT||addD){
+  try{save();}catch(err){}
+  notify('Obsidian → Sura: принципов +'+addP+', задач +'+addT+', решений +'+addD,'🧠');
+  try{render();}catch(err){}
+ }
+ return {p:addP,t:addT,d:addD,src:source||''};
+}
+function readFileText(file){
+ if(file&&typeof file.text==='function')return file.text();
+ return new Promise(function(res,rej){try{var fr=new FileReader();fr.onload=function(){res(String(fr.result||''));};fr.onerror=function(){rej(new Error('read error'));};fr.readAsText(file);}catch(err){rej(err);}});
+}
+function pickFiles(){
+ var inp=document.getElementById('r67File');if(inp){try{inp.value='';inp.click();}catch(err){}}
+}
+var filePicked=function(inp){
+ try{
+  var files=Array.prototype.slice.call(inp.files||[]);if(!files.length)return;
+  var acc={principles:[],tasks:[],decisions:[]};var done=0;
+  Promise.all(files.map(function(f){
+   return readFileText(f).then(function(txt){mergeParsed(acc,parseMd(txt,f.name,true));done++;}).catch(function(){done++;});
+  })).then(function(){
+   var r=applyImport(acc,'files');
+   stat('Импортировано из '+files.length+' файлов Obsidian: принципов +'+r.p+', задач +'+r.t+', решений +'+r.d+'. Новые данные сразу в SDS, Канбане и брифинге.');
+  });
+ }catch(err){stat('Ошибка импорта: '+e(err.message));}
+};
+
+/* ---------- синхронизация с папкой Obsidian (File System Access API) ---------- */
+function scanDir(dir,acc,explicit){
+ var it=dir.entries?dir.entries():dir[Symbol.asyncIterator]();
+ var chain=Promise.resolve();
+ function step(){
+  return it.next().then(function(res){
+   if(res.done)return acc;
+   var name=res.value[0],handle=res.value[1];
+   if(handle.kind==='file'&&/\.md$/i.test(name)){
+    return handle.getFile().then(readFileText).then(function(txt){mergeParsed(acc,parseMd(txt,name,explicit));return step();}).catch(function(){return step();});
+   }
+   if(handle.kind==='directory'&&name!=='.obsidian'&&name!=='node_modules'&&name!=='.git'){
+    return scanDir(handle,acc,explicit).then(function(){return step();});
+   }
+   return step();
+  });
+ }
+ return step();
+}
+function pickFolder(){
+ try{
+  if(!window.showDirectoryPicker){stat('Этот браузер не даёт доступ к папке. Используйте «Скачать .zip» и «Импорт из файлов .md».');return;}
+  stat('Выберите папку вашего Obsidian-vault…');
+  window.showDirectoryPicker().then(function(dir){
+   return dir.getDirectoryHandle('Sura',{create:true}).then(function(suraDir){
+    /* 1) импорт существующих заметок из Sura/ */
+    return scanDir(suraDir,{principles:[],tasks:[],decisions:[]},true).then(function(acc){
+     var r=applyImport(acc,'folder');
+     /* 2) запись актуального vault в Sura/ */
+     var files=buildVault();var chain=Promise.resolve();
+     files.forEach(function(f){
+      chain=chain.then(function(){
+       var parts=f.path.split('/').slice(1);
+       var d=Promise.resolve(suraDir);
+       for(var i=0;i<parts.length-1;i++){(function(nm){d=d.then(function(dd){return dd.getDirectoryHandle(nm,{create:true});});})(parts[i]);}
+       return d.then(function(dd){return dd.getFileHandle(parts[parts.length-1],{create:true});}).then(function(fh){
+        if(fh.createWritable)return fh.createWritable().then(function(w){return w.write(f.text).then(function(){return w.close();});});
+        return fh;
+       });
+      });
+     });
+     return chain.then(function(){
+      stat('Синхронизировано с папкой Obsidian: импорт принципов +'+r.p+', задач +'+r.t+', решений +'+r.d+'; записано '+files.length+' заметок в папку «Sura».');
+      notify('Второй мозг ↔ Obsidian: синхронизация с папкой выполнена','🧠');
+     });
+    });
+   });
+  }).catch(function(err){if(err&&err.name==='AbortError'){stat('Выбор папки отменён.');return;}stat('Ошибка синхронизации с папкой: '+e(err&&err.message||err));});
+ }catch(err){stat('Ошибка: '+e(err.message));}
+}
+
+/* ---------- открыть в Obsidian по URI ---------- */
+function obsUri(){
+ try{
+  var S=window.S||{};S.integrations=S.integrations||{};
+  var vault=window.prompt('Имя вашего Obsidian-vault (как в Obsidian):',S.integrations.obsidianVault||'Brain');
+  if(vault===null)return;vault=String(vault||'').trim();if(!vault)return;
+  S.integrations.obsidianVault=vault;try{save();}catch(err){}
+  var files=buildVault();
+  var pr=files.filter(function(f){return /Принципы\.md$/.test(f.path);})[0];
+  var content=pr?pr.text:'# Принципы · Второй мозг\n';
+  var url='obsidian://new?vault='+encodeURIComponent(vault)+'&file='+encodeURIComponent('Sura/Второй мозг/Принципы')+'&content='+encodeURIComponent(content);
+  try{window.open(url,'_blank');}catch(err){try{location.href=url;}catch(err2){}}
+  stat('Открываю Obsidian: создаётся заметка «Sura/Второй мозг/Принципы» в vault «'+e(vault)+'». Если Obsidian не открылся — проверьте имя vault.');
+ }catch(err){stat('Ошибка URI: '+e(err.message));}
+}
+
+/* ---------- карточка интеграции в разделе SDS ---------- */
+function cardHtml(){
+ var S=window.S||{};var brain=((S.dss&&S.dss.brain)||[]).length;var hist=((S.dss&&S.dss.history)||[]).length;
+ var vault=(S.integrations&&S.integrations.obsidianVault)||'';
+ return '<div class="card" id="r67ObsCard" style="margin:12px 0;border:1px solid rgba(139,92,246,.4);background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(108,123,255,.05))">'+
+  '<div style="font-weight:800;font-size:15px;margin-bottom:4px">🧠 Второй мозг ↔ Obsidian</div>'+
+  '<div style="font-size:12px;color:#b7b2d4;line-height:1.5;margin-bottom:10px">Принципов: '+brain+' · решений: '+hist+(vault?' · vault: «'+e(vault)+'»':'')+'. Экспорт всех данных Sura в Obsidian-совместимые Markdown-заметки (frontmatter, теги, [[ссылки]], таблицы) и обратный импорт принципов, задач (`- [ ] … #sura 📅 дата`) и решений.</div>'+
+  '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'+
+   '<button type="button" class="btn primary sm" onclick="v67ExportZip()">⬇ Скачать Obsidian-vault (.zip)</button>'+
+   '<button type="button" class="btn sm" onclick="v67ExportMd()">📄 Скачать одним Markdown</button>'+
+   '<button type="button" class="btn sm" onclick="v67PickFiles()">📥 Импорт из файлов .md</button>'+
+   '<button type="button" class="btn sm" onclick="v67PickFolder()">📂 Синхронизировать с папкой Obsidian</button>'+
+   '<button type="button" class="btn sm" onclick="v67ObsUri()">✈ Отправить в Obsidian (URI)</button>'+
+  '</div>'+
+  '<input type="file" id="r67File" accept=".md,.markdown,.txt" multiple style="display:none" onchange="v67FilePicked(this)">'+
+  '<div id="r67Status" style="font-size:11.5px;color:#a9b4ff;line-height:1.45">Формат: заметки в папке Sura/ · принципы — список с тегом #принцип · задачи — чекбоксы с #sura и 📅 YYYY-MM-DD · решения — разделы ## вопрос.</div>'+
+ '</div>';
+}
+function inject(root){
+ try{
+  if(!root)return;
+  var current=String(root.innerHTML||'');
+  if(current.indexOf('r67ObsCard')>=0)return;
+  root.innerHTML=current+cardHtml();
+ }catch(err){}
+}
+try{
+ var odss=views.dss;
+ if(typeof odss==='function'&&!views.__r67wrapped){
+  views.dss=function(root){odss(root);inject(root);};
+  views.__r67wrapped=true;
+ }
+}catch(err){}
+
+window.v67ExportZip=exportZip;
+window.v67ExportMd=exportMd;
+window.v67PickFiles=pickFiles;
+window.v67FilePicked=filePicked;
+window.v67PickFolder=pickFolder;
+window.v67ObsUri=obsUri;
+window.v67BuildVault=buildVault;
+window.v67ParseMd=parseMd;
+window.v67ApplyImport=applyImport;
+window.v67ZipBytes=zipBytes;
+try{inject(document.getElementById('view'));}catch(err){}
+})();
+
+</script>
 </body>
 </html>
