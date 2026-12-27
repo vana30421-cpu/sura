@@ -44,5 +44,84 @@
   "categories": [
     "productivity",
     "lifestyle"
+  ],
+  "shortcuts": [
+    {
+      "name": "Почта",
+      "short_name": "Почта",
+      "url": "./index.html#/mail",
+      "icons": [
+        {
+          "src": "icon-sun-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Google Календарь",
+      "short_name": "Календарь",
+      "url": "./index.html#/gcal",
+      "icons": [
+        {
+          "src": "icon-sun-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Привычки и фокус",
+      "short_name": "Фокус",
+      "url": "./index.html#/focus",
+      "icons": [
+        {
+          "src": "icon-sun-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Prima · Связи",
+      "short_name": "Prima",
+      "url": "./index.html#/prima",
+      "icons": [
+        {
+          "src": "icon-sun-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Fincon · Активы",
+      "short_name": "Fincon",
+      "url": "./index.html#/fincon",
+      "icons": [
+        {
+          "src": "icon-sun-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Helma · Здоровье",
+      "short_name": "Helma",
+      "url": "./index.html#/helma",
+      "icons": [
+        {
+          "src": "icon-sun-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Вестник",
+      "short_name": "Вестник",
+      "url": "./index.html#/vestnik",
+      "icons": [
+        {
+          "src": "icon-sun-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
