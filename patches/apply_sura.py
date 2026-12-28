@@ -258,6 +258,38 @@ if _TZ_SAVE_OLD in s:
 else:
     print("MISSING: setTz guard", file=sys.stderr)
 
+
+# === 28.12.2026, 21:55: удаление события в окне редактирования; сохранение не падает молча; починка синтаксиса push ===
+_PUSH_BAD = "JSON.stringify({subscription:sub,events:(S.events||[]).filter(e=>e.reminders&&e.reminders.length)}})"
+_PUSH_OK  = "JSON.stringify({subscription:sub,events:(S.events||[]).filter(e=>e.reminders&&e.reminders.length)})})"
+if _PUSH_BAD in s:
+    s = s.replace(_PUSH_BAD, _PUSH_OK)
+else:
+    print("MISSING: push syntax", file=sys.stderr)
+
+_DEL_OLD = "openModal({title:e?'Редактировать событие':'Новое событие',body,onSubmit:f=>{"
+_DEL_NEW = "if(e){body+='<div style=\"margin-top:12px\"><button type=\"button\" class=\"btn sm\" onclick=\"deleteEvent(\\''+e.id+'\\')\">Удалить событие</button></div>';}\n openModal({title:e?'Редактировать событие':'Новое событие',body,onSubmit:f=>{"
+if _DEL_OLD in s:
+    s = s.replace(_DEL_OLD, _DEL_NEW, 1)
+else:
+    print("MISSING: modal delete anchor", file=sys.stderr)
+
+_SV_OLD = "save();render();return true"
+_SV_NEW = "try{save();}catch(err){toast('Не удалось сохранить: '+err.message);}render();return true"
+n = s.count(_SV_OLD)
+if n:
+    s = s.replace(_SV_OLD, _SV_NEW)
+else:
+    print("MISSING: save render", file=sys.stderr)
+print("save-render patched:", n, file=sys.stderr)
+
+
+_PUSH2_BAD = "e.reminders.length)}}});"
+_PUSH2_OK  = "e.reminders.length)})});"
+if _PUSH2_BAD in s:
+    s = s.replace(_PUSH2_BAD, _PUSH2_OK)
+else:
+    print("MISSING: push2 syntax", file=sys.stderr)
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
 
