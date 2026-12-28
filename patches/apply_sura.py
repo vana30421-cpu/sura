@@ -188,6 +188,34 @@ if _w_old in s:
 else:
     print("MISSING: wallet seed", file=sys.stderr)
 
+
+# === 28.12.2026: убрать демо-данные из прода + новый ключ push ===
+for _o, _n in [(_g_old, _g_new), (_e_old, _e_new), (_t_old, _t_new), (_h_old, _h_new),
+               (_mn_old, _mn_new), (_b_old, _b_new), (_f_old, _f_new), (_w_old, _w_new)]:
+    if _n in s:
+        s = s.replace(_n, _o, 1)
+
+_OLDPUSH = "const VAPID_PUBLIC_KEY='BJdXQsGMMvZmrpjtsG16SPuQSu2QRFApTtAxKBAShQCYYQyZY9QubmhD_azQKxY1c841W9S1b3pmTr9_aHaAaIU';"
+_NEWPUSH = "const VAPID_PUBLIC_KEY='BKL6M0kzohVx5lYWd1kW6JvzpSU_vjLGKDgNzNR9qHjMnDWd7Uub9VqQGKCf6C3ZqtsFIE9-vXdmhzfIfzV1dJI';"
+if _OLDPUSH in s:
+    s = s.replace(_OLDPUSH, _NEWPUSH, 1)
+else:
+    print("MISSING: vapid key", file=sys.stderr)
+
+_SRV_OLD = "function pushServer(){ return (S.settings&&S.settings.pushServer)||''; }"
+_SRV_NEW = "function pushServer(){ return (S.settings&&S.settings.pushServer)||'https://sura-push.vana30421.workers.dev'; }"
+if _SRV_OLD in s:
+    s = s.replace(_SRV_OLD, _SRV_NEW, 1)
+else:
+    print("MISSING: push server", file=sys.stderr)
+
+_AUTO_OLD = "window.save=function(){ if(typeof _origSave==='function') _origSave(); if(!navigator.onLine){ queueOfflineChange({type:'state',ts:Date.now()}); } else { pushSyncEvents(); } };"
+_AUTO_NEW = _AUTO_OLD + "\nsetTimeout(function(){ try{ if(typeof Notification!=='undefined' && Notification.permission==='granted' && 'serviceWorker' in navigator && 'PushManager' in window){ pushSubscribe(); } }catch(e){} }, 2500);"
+if _AUTO_OLD in s:
+    s = s.replace(_AUTO_OLD, _AUTO_NEW, 1)
+else:
+    print("MISSING: push auto", file=sys.stderr)
+
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
 
