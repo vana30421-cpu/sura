@@ -358,6 +358,13 @@ _B4 = "const isR62=col.classList.contains('r62-col');const pxPerMin=isR62?(44/60
 if _A4 in s: s = s.replace(_A4, _B4)
 else: print("MISSING: pxpermin", file=sys.stderr)
 
+
+# === 28.12.2026, 22:14: красная полоска текущего времени в рабочем календаре r62 ===
+_R62_OLD = "  });\n  h+='</div>';\n });\n h+='</div></div>';return h;\n}"
+_R62_NEW = "  });\n  if(e(d)===tod()){var _nd=new Date();var _nm=_nd.getHours()*60+_nd.getMinutes();if(_nm>=minH*60&&_nm<=maxH*60){h+='<div class=\"nowline\" style=\"top:'+((_nm-minH*60)/60*44).toFixed(1)+'px\"><span>'+hm(_nm)+'</span></div>';}}\n  h+='</div>';\n });\n h+='</div></div>';return h;\n}"
+if _R62_OLD in s: s = s.replace(_R62_OLD, _R62_NEW, 1)
+else: print("MISSING: r62 nowline", file=sys.stderr)
+
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
 
