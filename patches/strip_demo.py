@@ -50,6 +50,7 @@ def strip_demo_empty_state(s):
     nb = re.sub(r"spaces:\[[\s\S]*?\],profile", "spaces:[{id:'focal',name:'Focal',color:'#8b5cf6'}],profile", nb, count=1)
     # shared calendars from other people
     nb = re.sub(r"st\.sharedCals\s*=\s*\[[\s\S]*?\];", "st.sharedCals=[];", nb)
+    nb = re.sub(r"tags:\[\{id:'t1'[\s\S]*?\}\]", 'tags:[]', nb)
     return s[:start] + nb + s[end:]
 
 

@@ -229,6 +229,19 @@ try:
 except Exception as _e:
     print("strip_demo failed:", _e, file=sys.stderr)
 
+
+# === 28.12.2026, 21:40: плюс создаёт событие на просматриваемый день; ловим ошибки рендера ===
+_ADD_OLD = "openEvent(null,todayISO(),'09:00')"
+_ADD_NEW = "openEvent(null,(S&&S.calDate)||todayISO(),'09:00')"
+if _ADD_OLD in s:
+    s = s.replace(_ADD_OLD, _ADD_NEW)
+else:
+    print("MISSING: plus date", file=sys.stderr)
+
+_ERR_JS = "<script>window.addEventListener('error',function(ev){try{if(window.toast)toast('Ошибка: '+(ev.message||'сбой'));}catch(e){}});window.addEventListener('unhandledrejection',function(ev){try{if(window.toast)toast('Ошибка: '+((ev.reason&&ev.reason.message)||'сбой'));}catch(e){}});</script>"
+if _ERR_JS not in s:
+    s = s.replace("</body>", _ERR_JS + "</body>", 1)
+
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
 
