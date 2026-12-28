@@ -242,6 +242,22 @@ _ERR_JS = "<script>window.addEventListener('error',function(ev){try{if(window.to
 if _ERR_JS not in s:
     s = s.replace("</body>", _ERR_JS + "</body>", 1)
 
+
+# === 28.12.2026, 21:45: новый событие по умолчанию в Москве (UTC+3), часовой пояс не сбрасывается в пустой ===
+_TZ_DEF_OLD = "(e?(e.tz||'Алматы (UTC+5)'):'Алматы (UTC+5)')"
+_TZ_DEF_NEW = "(e?(e.tz||'Москва (UTC+3)'):'Москва (UTC+3)')"
+if _TZ_DEF_OLD in s:
+    s = s.replace(_TZ_DEF_OLD, _TZ_DEF_NEW)
+else:
+    print("MISSING: event tz default", file=sys.stderr)
+
+_TZ_SAVE_OLD = "function setTz(v){S.settings.tz=v;"
+_TZ_SAVE_NEW = "function setTz(v){if(!v){return}S.settings.tz=v;"
+if _TZ_SAVE_OLD in s:
+    s = s.replace(_TZ_SAVE_OLD, _TZ_SAVE_NEW, 1)
+else:
+    print("MISSING: setTz guard", file=sys.stderr)
+
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
 
