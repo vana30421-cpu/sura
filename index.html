@@ -1885,7 +1885,7 @@ function renderMonth(root,html,date){
  root.innerHTML=html;
 }
 function openMonthDay(iso){S.calMode='day';S.calDate=iso;save();render()}
-let calDrag=null, calLastMovedId=null;
+let calDrag=null, calLastMovedId=null, calTaskDrag=null;
 function calDragStart(e,ev,blk){
  if(ev.pinned){return;}
  e.preventDefault();e.stopPropagation();
@@ -1898,7 +1898,37 @@ function calDragStart(e,ev,blk){
  calDrag.holdTimer=setTimeout(()=>{if(calDrag&&!calDrag.moved&&!calDrag.cancelled)calDrag.active=true;},250);
  try{blk.setPointerCapture(e.pointerId);}catch(err){}
 }
+function calTaskDragStart(e,ev,span){
+ if(ev.pinned) return;
+ e.preventDefault();e.stopPropagation();
+ calTaskDrag={id:ev.id,ev:ev,span:span,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,active:false,cancelled:false,moved:false,holdTimer:null,targetCol:null,targetMin:0};
+ calTaskDrag.holdTimer=setTimeout(()=>{if(calTaskDrag&&!calTaskDrag.moved&&!calTaskDrag.cancelled)calTaskDrag.active=true;},250);
+}
 function calPointerMove(e){
+ if(calTaskDrag && e.pointerId===calTaskDrag.pointerId){
+  const dx=e.clientX-calTaskDrag.startX,dy=e.clientY-calTaskDrag.startY;
+  if(Math.abs(dx)<8 && Math.abs(dy)<8) return;
+  if(!calTaskDrag.active){if(calTaskDrag.holdTimer){clearTimeout(calTaskDrag.holdTimer);calTaskDrag.holdTimer=null;}calTaskDrag.cancelled=true;return;}
+  if(calTaskDrag.cancelled) return;
+  e.preventDefault();
+  let g=document.getElementById('calTaskGhost');
+  if(!g){g=document.createElement('div');g.id='calTaskGhost';g.style.cssText='position:fixed;z-index:9999;padding:4px 8px;border-radius:6px;background:#6c7bff;color:#fff;font-size:12px;pointer-events:none;';document.body.appendChild(g);}
+  g.style.left=(e.clientX+12)+'px';g.style.top=(e.clientY+12)+'px';
+  document.querySelectorAll('.r62-col').forEach(c=>c.style.outline='');
+  const cols=Array.from(document.querySelectorAll('.r62-col'));
+  const col=cols.find(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right;});
+  if(col){
+   col.style.outline='2px solid #6c7bff';
+   const isR62=true;const pxPerMin=44/60;
+   const hEl=document.querySelector('.r62-hours');const first=hEl&&hEl.firstElementChild?hEl.firstElementChild.textContent:'';const mm=first.match(/(\d{1,2}):/);const baseMin=mm?(+mm[1])*60:0;
+   const colRect=col.getBoundingClientRect();const y=e.clientY-colRect.top;
+   const mins=Math.max(0,Math.min(1380,Math.round((baseMin+y/pxPerMin)/15)*15));
+   g.textContent=calTaskDrag.ev.title+' → '+hm(mins);
+   calTaskDrag.targetCol=col;calTaskDrag.targetMin=mins;
+  } else { calTaskDrag.targetCol=null; g.textContent=calTaskDrag.ev.title; }
+  calTaskDrag.moved=true;
+  return;
+ }
  if(!calDrag||e.pointerId!==calDrag.pointerId)return;
  const dx=e.clientX-calDrag.startX,dy=e.clientY-calDrag.startY;
  if(Math.abs(dx)<8 && Math.abs(dy)<8)return;
@@ -1939,12 +1969,43 @@ function calPointerMove(e){
  calDrag.newDate=newDate;calDrag.newStart=newStart;calDrag.newEnd=newEnd;calDrag.moved=true;
 }
 function calPointerUp(e){
+ if(calTaskDrag && e.pointerId===calTaskDrag.pointerId){
+  if(calTaskDrag.holdTimer){clearTimeout(calTaskDrag.holdTimer);calTaskDrag.holdTimer=null;}
+  const g=document.getElementById('calTaskGhost'); if(g) g.remove();
+  document.querySelectorAll('.r62-col').forEach(c=>c.style.outline='');
+  const moved=calTaskDrag.moved&&!calTaskDrag.cancelled;
+  const ev=calTaskDrag.ev;
+  if(ev && moved && calTaskDrag.targetCol){
+   const date=calTaskDrag.targetCol.dataset.date;
+   const start=hm(calTaskDrag.targetMin);
+   const end=hm(calTaskDrag.targetMin+30);
+   ev.date=date; ev.start=start; ev.end=end; ev.allDay=false;
+   logFeed('Задача запланирована: '+ev.title+' → '+fmtDate(date)+' '+start,'');
+   save();
+   showUndo('Задача запланирована. Отменить?',()=>{const e2=S.events.find(x=>x.id===ev.id);if(e2){e2.allDay=true;e2.start='00:00';e2.end='23:59';save();render();}});
+   render();
+   calLastMovedId=ev.id;setTimeout(()=>{calLastMovedId=null;},400);
+  }
+  calTaskDrag=null;
+  return;
+ }
  if(!calDrag||e.pointerId!==calDrag.pointerId)return;
  if(calDrag.holdTimer){clearTimeout(calDrag.holdTimer);calDrag.holdTimer=null;}
  const moved=calDrag.moved&&!calDrag.cancelled;
  const ev=S.events.find(x=>x.id===calDrag.id);
  const pre={date:calDrag.origDate,start:calDrag.origStart,end:calDrag.origEnd};
  try{calDrag.blk.releasePointerCapture(calDrag.pointerId);}catch(err){}
+ const dropEl=document.elementFromPoint(e.clientX,e.clientY);
+ const inAllDay=!!(dropEl && dropEl.closest && dropEl.closest('.r62-allday'));
+ if(ev&&moved && inAllDay){
+  ev.allDay=true; ev.start='00:00'; ev.end='23:59';
+  logFeed('Событие без времени: '+ev.title,'');
+  save();
+  showUndo('Время снято. Отменить?',()=>{const e2=S.events.find(x=>x.id===ev.id);if(e2){e2.allDay=false;e2.start=calDrag.origStart;e2.end=calDrag.origEnd;save();render();}});
+  render();
+  calLastMovedId=ev.id;setTimeout(()=>{calLastMovedId=null;},400);
+  calDrag=null;return;
+ }
  if(ev&&moved){
   ev.date=calDrag.newDate||ev.date;
   if(!ev.allDay){ev.start=hm(calDrag.newStart);ev.end=hm(calDrag.newEnd);}
@@ -5043,6 +5104,28 @@ views.analytics=function(root){
  h+='<div class="r61-barline"><span class="t">Доля Миссии</span><span class="b"><i style="width:0%"></i></span><span class="v">0%</span></div>';
  h+=svgLines(months,[{color:'#6c7bff',vals:[0,0,0,0,0,0,0,0,0,0,0,0]},{color:'#5eead4',vals:[8,10,12,13,15,16,17,18,19,20,21,22]}],320,110);
  h+='<div class="ref-hint">% Миссии за год: 0%. Запланируйте время на миссию, чтобы выйти из «Остального».</div></div>';
+ // --- sphere analytics from calendar ---
+ (function(){
+  var today=todayISO();
+  var evs=(S.events||[]).filter(function(e){return !e.allDay;});
+  var bySphere={};
+  evs.forEach(function(e){
+   if(!e.date||!e.start||!e.end)return;
+   var mins=minOf(e.end)-minOf(e.start); if(mins<=0)return;
+   var sp=e.project||(e.tags&&e.tags.length?e.tags[0]:'Без сферы')||'Без сферы';
+   bySphere[sp]=(bySphere[sp]||0)+mins;
+  });
+  var total=Object.keys(bySphere).reduce(function(a,k){return a+bySphere[k];},0);
+  h+='<div class="ref-card"><div class="ref-card-head"><div class="ref-card-title"><span class="rci">⏱</span>Расписание по сферам (из календаря)</div></div>';
+  h+='<div class="ref-hint">Всего: '+Math.round(total/60*10)/10+' ч за всё время</div>';
+  h+='<table class="ref-tbl"><thead><tr><th>Сфера</th><th>Минуты</th><th>Часы</th><th>Доля</th></tr></thead><tbody>';
+  Object.keys(bySphere).sort(function(a,b){return bySphere[b]-bySphere[a];}).forEach(function(sp){
+   var m=bySphere[sp]; var pc=total?Math.round(m/total*100):0;
+   h+='<tr><td>'+e(sp)+'</td><td>'+m+'</td><td>'+Math.round(m/60*10)/10+'</td><td>'+pc+'%</td></tr>';
+  });
+  if(!Object.keys(bySphere).length) h+='<tr><td colspan="4">Нет событий со временем</td></tr>';
+  h+='</tbody></table></div>';
+ })();
  h+='</div></div>';root.innerHTML=h;
 };
 
@@ -5195,7 +5278,7 @@ function renderCalGrid(days){
  var rows=maxH-minH+1;var hgt=rows*44;
  var cols='42px repeat('+days.length+',minmax(78px,1fr))';
  var h='<div class="r62-cal">';
- var ad='';days.forEach(function(d){evOn(d).filter(function(x){return x.allDay;}).forEach(function(x){ad+='<span style="background:'+e(evColor(x,0))+'" onclick="try{openEvent(\''+e(x.id)+'\')}catch(err){}">'+(x.pinned?'🔒 ':'')+e(x.title||'')+(x.reminders&&x.reminders.length?' 🔔'+x.reminders.length:'')+'</span>';});});
+ var ad='';days.forEach(function(d){evOn(d).filter(function(x){return x.allDay;}).forEach(function(x){ad+='<span data-eid="'+e(x.id)+'" style="background:'+e(evColor(x,0))+'" onclick="try{openEvent(\''+e(x.id)+'\')}catch(err){}">'+(x.pinned?'🔒 ':'')+e(x.title||'')+(x.reminders&&x.reminders.length?' 🔔'+x.reminders.length:'')+'</span>';});});
  if(ad)h+='<div class="r62-allday">'+ad+'</div>';
  h+='<div class="r62-head" style="grid-template-columns:'+cols+'"><div></div>';
  days.forEach(function(d){var dd=pd(d);h+='<div class="r62-hcell'+(d===tod()?' today':'')+'">'+wdShort()[wdIdx(d)]+'<b>'+dd.getDate()+'</b></div>';});
@@ -5267,6 +5350,14 @@ views.calendar=function(root){
     blk.addEventListener('pointerdown',function(e){
      var ev=(S.events||[]).find(function(x){return x.id===eid;});
      if(ev && typeof calDragStart==='function') calDragStart(e,ev,blk);
+    });
+   });
+   root.querySelectorAll('.r62-allday span').forEach(function(span){
+    var eid=span.getAttribute('data-eid'); if(!eid) return;
+    span.style.touchAction='none';
+    span.addEventListener('pointerdown',function(e){
+     var ev=(S.events||[]).find(function(x){return x.id===eid;});
+     if(ev && typeof calTaskDragStart==='function') calTaskDragStart(e,ev,span);
     });
    });
   }catch(err){}
