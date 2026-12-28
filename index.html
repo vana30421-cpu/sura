@@ -3088,7 +3088,7 @@ function setTz(v){S.settings.tz=v;save();toast('Часовой пояс сохр
 async function enableNotify(){
  if(typeof Notification==='undefined'){toast('Уведомления не поддерживаются браузером');return}
  if(S.settings.notify&&Notification.permission==='granted'){S.settings.notify=false;save();toast('Напоминания выключены');render();return}
- try{const p=await Notification.requestPermission();if(p==='granted'){S.settings.notify=true;save();toast('Напоминания включены');try{new Notification('Sura',{body:'Уведомления о привычках включены.',icon:'icon-192.png'})}catch(e){}}else{S.settings.notify=false;toast('Уведомления запрещены. Разреши их для этого сайта в настройках браузера и попробуй снова.')}}catch(e){toast('Не удалось включить уведомления')}
+ try{const p=await Notification.requestPermission();if(p==='granted'){S.settings.notify=true;save();try{await pushSubscribe();}catch(e){}toast('Напоминания включены');try{new Notification('Sura',{body:'Уведомления о привычках включены.',icon:'icon-192.png'})}catch(e){}}else{S.settings.notify=false;toast('Уведомления запрещены. Разреши их для этого сайта в настройках браузера и попробуй снова.')}}catch(e){toast('Не удалось включить уведомления')}
  render();
 }
 async function requestNotifyPermission(){
@@ -5168,8 +5168,8 @@ try{render();}catch(err){}
 })();
 
 // ---- Web Push + offline queue (v77) ----
-const VAPID_PUBLIC_KEY='BJdXQsGMMvZmrpjtsG16SPuQSu2QRFApTtAxKBAShQCYYQyZY9QubmhD_azQKxY1c841W9S1b3pmTr9_aHaAaIU';
-function pushServer(){ return (S.settings&&S.settings.pushServer)||''; }
+const VAPID_PUBLIC_KEY='BKL6M0kzohVx5lYWd1kW6JvzpSU_vjLGKDgNzNR9qHjMnDWd7Uub9VqQGKCf6C3ZqtsFIE9-vXdmhzfIfzV1dJI';
+function pushServer(){ return (S.settings&&S.settings.pushServer)||'https://sura-push.vana30421.workers.dev'; }
 function urlBase64ToUint8Array(b64){ const pad='='.repeat((4-b64.length%4)%4); const b=atob((b64+pad).replace(/-/g,'+').replace(/_/g,'/')); const out=new Uint8Array(b.length); for(let i=0;i<b.length;i++) out[i]=b.charCodeAt(i); return out; }
 async function pushSubscribe(){
   try{
@@ -5219,6 +5219,7 @@ window.addEventListener('online',flushOfflineQueue);
 // auto-sync on save hook: wrap save
 const _origSave=window.save;
 window.save=function(){ if(typeof _origSave==='function') _origSave(); if(!navigator.onLine){ queueOfflineChange({type:'state',ts:Date.now()}); } else { pushSyncEvents(); } };
+setTimeout(function(){ try{ if(typeof Notification!=='undefined' && Notification.permission==='granted' && 'serviceWorker' in navigator && 'PushManager' in window){ pushSubscribe(); } }catch(e){} }, 2500);
 
 </script>
 <script id="refScript62">
