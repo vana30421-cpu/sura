@@ -1905,26 +1905,37 @@ function calPointerMove(e){
  if(!calDrag.active){if(calDrag.holdTimer){clearTimeout(calDrag.holdTimer);calDrag.holdTimer=null;}calDrag.cancelled=true;return;}
  if(calDrag.cancelled)return;
  e.preventDefault();
- const cols=Array.from(document.querySelectorAll('.cal-col'));
+ const cols=Array.from(document.querySelectorAll('.r62-col,.cal-col'));
  let col=cols.find(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right;});
  if(!col)col=calDrag.col;
  const colRect=col.getBoundingClientRect();
+ const isR62=col.classList.contains('r62-col');
+ const pxPerMin=isR62?(44/60):1;
+ let baseMin=0;
+ if(isR62){const hEl=document.querySelector('.r62-hours');const first=hEl&&hEl.firstElementChild?hEl.firstElementChild.textContent:'';const mm=first.match(/(\d{1,2}):/);if(mm)baseMin=(+mm[1])*60;}
  const y=e.clientY-colRect.top;
+ const toMin=(px)=>baseMin+px/pxPerMin;
  const snapM=15;
  const snap=(v)=>Math.max(0,Math.min(1380,Math.round(v/snapM)*snapM));
  const ev=S.events.find(x=>x.id===calDrag.id); if(!ev)return;
  let newDate=col.dataset.date||calDrag.origDate;
  let newStart,newEnd;
  if(calDrag.mode==='resize-top'){
-  newStart=snap(y);newEnd=minOf(calDrag.origEnd);if(newStart>newEnd-15)newStart=newEnd-15;newDate=calDrag.origDate;
+  newStart=snap(toMin(y));newEnd=minOf(calDrag.origEnd);if(newStart>newEnd-15)newStart=newEnd-15;newDate=calDrag.origDate;
  }else if(calDrag.mode==='resize-bottom'){
-  newStart=minOf(calDrag.origStart);newEnd=snap(y);if(newEnd<newStart+15)newEnd=newStart+15;newDate=calDrag.origDate;
+  newStart=minOf(calDrag.origStart);newEnd=snap(toMin(y));if(newEnd<newStart+15)newEnd=newStart+15;newDate=calDrag.origDate;
  }else{
-  newStart=snap(y-calDrag.grabOffsetY);newEnd=newStart+calDrag.dur;if(newEnd>1439){newEnd=1439;newStart=newEnd-calDrag.dur;}
+  newStart=snap(toMin(y-calDrag.grabOffsetY));newEnd=newStart+calDrag.dur;if(newEnd>1439){newEnd=1439;newStart=newEnd-calDrag.dur;}
  }
  const blk=calDrag.blk;
- blk.style.top=newStart+'px';blk.style.height=Math.max(15,newEnd-newStart)+'px';
- const tspan=blk.querySelector('.t');if(tspan)tspan.textContent=hm(newStart)+'–'+hm(newEnd);
+ if(isR62){
+  const topPx=(newStart-baseMin)*pxPerMin;const hPx=Math.max(22,(newEnd-newStart)*pxPerMin);
+  blk.style.top=topPx.toFixed(1)+'px';blk.style.height=hPx.toFixed(1)+'px';
+  const sm=blk.querySelector('small');if(sm)sm.textContent=hm(newStart)+'–'+hm(newEnd);
+ }else{
+  blk.style.top=newStart+'px';blk.style.height=Math.max(15,newEnd-newStart)+'px';
+  const tspan=blk.querySelector('.t');if(tspan)tspan.textContent=hm(newStart)+'–'+hm(newEnd);
+ }
  calDrag.newDate=newDate;calDrag.newStart=newStart;calDrag.newEnd=newEnd;calDrag.moved=true;
 }
 function calPointerUp(e){
@@ -4393,7 +4404,7 @@ function evsOn(iso){try{return eventsOn(iso)||[];}catch(err){return [];}}
 function evLoad(iso){var m=0;evsOn(iso).forEach(function(ev){if(ev.allDay)return;var a=minOf(ev.start||'00:00'),b=minOf(ev.end||ev.start||'00:00');if(b>a)m+=b-a;});return m;}
 function evRow(ev){
  var col=ev.color||'#6c7bff';
- return '<div class="ref-ev" onclick="try{openEvent(\''+e(ev.id)+'\')}catch(err){}"><span class="ref-ev-dot" style="background:'+e(col)+'"></span><div style="min-width:0;flex:1"><div class="ref-ev-t">'+e(ev.title||'Событие')+'</div><div class="ref-ev-m">'+(ev.allDay?'Весь день':(e(ev.start||'')+(ev.end?'–'+e(ev.end):'')))+(ev.place?' · '+e(ev.place):'')+'</div></div><span class="ref-ev-time">'+(ev.allDay?'—':e(ev.start||''))+'</span></div>';
+ return '<div class="ref-ev" onclick="if(window.calLastMovedId===\''+e(ev.id)+'\')return;try{openEvent(\''+e(ev.id)+'\')}catch(err){}"><span class="ref-ev-dot" style="background:'+e(col)+'"></span><div style="min-width:0;flex:1"><div class="ref-ev-t">'+e(ev.title||'Событие')+'</div><div class="ref-ev-m">'+(ev.allDay?'Весь день':(e(ev.start||'')+(ev.end?'–'+e(ev.end):'')))+(ev.place?' · '+e(ev.place):'')+'</div></div><span class="ref-ev-time">'+(ev.allDay?'—':e(ev.start||''))+'</span></div>';
 }
 function dayLabel(iso){var d=D0(iso);return MD[d.getDay()].toUpperCase()+' · '+d.getDate()+' '+MG[d.getMonth()].toUpperCase();}
 function habitsForToday(iso){
@@ -4788,7 +4799,7 @@ function taskCard(g){
  return h;
 }
 function evCard(ev){
- return '<div class="r61-task"><span class="stripe" style="background:'+e(ev.color||'#6c7bff')+'"></span><div class="body"><div class="row1"><div class="ttl" style="cursor:pointer" onclick="try{openEvent(\''+e(ev.id)+'\')}catch(err){}">'+e(ev.title||'Событие')+'</div><span class="r61-tag">'+e((ev.date||'').split('-').reverse().join('.'))+'</span><div class="acts"><button type="button" title="Удалить" onclick="v61EventDel(\''+e(ev.id)+'\')">'+sv('trash',13)+'</button></div></div><div class="meta"><span>'+(ev.allDay?'Весь день':e((ev.start||'')+(ev.end?'–'+ev.end:'')))+'</span>'+(ev.place?'<span>'+e(ev.place)+'</span>':'')+(ev.description?'<span>'+e(String(ev.description).slice(0,60))+'</span>':'')+'</div></div></div>';
+ return '<div class="r61-task"><span class="stripe" style="background:'+e(ev.color||'#6c7bff')+'"></span><div class="body"><div class="row1"><div class="ttl" style="cursor:pointer" onclick="if(window.calLastMovedId===\''+e(ev.id)+'\')return;try{openEvent(\''+e(ev.id)+'\')}catch(err){}">'+e(ev.title||'Событие')+'</div><span class="r61-tag">'+e((ev.date||'').split('-').reverse().join('.'))+'</span><div class="acts"><button type="button" title="Удалить" onclick="v61EventDel(\''+e(ev.id)+'\')">'+sv('trash',13)+'</button></div></div><div class="meta"><span>'+(ev.allDay?'Весь день':e((ev.start||'')+(ev.end?'–'+ev.end:'')))+'</span>'+(ev.place?'<span>'+e(ev.place)+'</span>':'')+(ev.description?'<span>'+e(String(ev.description).slice(0,60))+'</span>':'')+'</div></div></div>';
 }
 views.events=function(root){
  var tab=S.refEvTab||'all';
@@ -4819,7 +4830,7 @@ views.events=function(root){
   if(!withDue.length&&!noDue.length)h+='<div class="ref-card"><div class="ref-hint">Задач нет. Нажмите «+ Задача», чтобы добавить.</div></div>';
  }
  if(tab!=='task'){
-  h+='<div class="r61-sec-head"><span>События</span><span class="cnt">'+evf.length+'</span><span class="sp"><button type="button" class="r61-btn sm" onclick="v61EventAdd()">+ Событие</button></span></div>';
+  h+='<div class="r61-sec-head"><span>События</span><span class="cnt">'+evf.length+'</span><span class="sp"><button type="button" class="r61-btn sm" onclick="openEvent(null,todayISO(),\'09:00\')">+ Событие</button></span></div>';
   h+=evf.length?evf.map(evCard).join(''):'<div class="ref-card"><div class="ref-hint">Событий нет. Нажмите «+ Событие», чтобы добавить.</div></div>';
  }
  h+='</div>';root.innerHTML=h;
@@ -5184,7 +5195,7 @@ function renderCalGrid(days){
  var rows=maxH-minH+1;var hgt=rows*44;
  var cols='42px repeat('+days.length+',minmax(78px,1fr))';
  var h='<div class="r62-cal">';
- var ad='';days.forEach(function(d){evOn(d).filter(function(x){return x.allDay;}).forEach(function(x){ad+='<span style="background:'+e(evColor(x,0))+'" onclick="try{openEvent(\''+e(x.id)+'\')}catch(err){}">'+e(x.title||'')+'</span>';});});
+ var ad='';days.forEach(function(d){evOn(d).filter(function(x){return x.allDay;}).forEach(function(x){ad+='<span style="background:'+e(evColor(x,0))+'" onclick="try{openEvent(\''+e(x.id)+'\')}catch(err){}">'+(x.pinned?'🔒 ':'')+e(x.title||'')+(x.reminders&&x.reminders.length?' 🔔'+x.reminders.length:'')+'</span>';});});
  if(ad)h+='<div class="r62-allday">'+ad+'</div>';
  h+='<div class="r62-head" style="grid-template-columns:'+cols+'"><div></div>';
  days.forEach(function(d){var dd=pd(d);h+='<div class="r62-hcell'+(d===tod()?' today':'')+'">'+wdShort()[wdIdx(d)]+'<b>'+dd.getDate()+'</b></div>';});
@@ -5192,14 +5203,14 @@ function renderCalGrid(days){
  for(var hr=minH;hr<=maxH;hr++)h+='<div>'+pad2(hr)+':00</div>';
  h+='</div>';
  days.forEach(function(d,di){
-  h+='<div class="r62-col" style="height:'+hgt+'px">';
+  h+='<div class="r62-col" data-date="'+e(d)+'" style="height:'+hgt+'px">';
   var list=evOn(d).filter(function(x){return !x.allDay;});
   list.forEach(function(ev,ei){
    var st=minOfT(ev.start||'08:00'),en=minOfT(ev.end||ev.start||'09:00');if(en<=st)en=st+30;
    var top=(st-minH*60)/60*44;var hh=Math.max(22,(en-st)/60*44);
    if(top<0){hh+=top;top=0;}if(top+hh>hgt)hh=hgt-top;
    var cl=evColor(ev,di*3+ei);
-   h+='<div class="r62-ev" style="top:'+top.toFixed(1)+'px;height:'+hh.toFixed(1)+'px;background:'+e(cl)+'" onclick="try{openEvent(\''+e(ev.id)+'\')}catch(err){}"><b>'+e(ev.title||'Событие')+'</b>'+(hh>34?'<small>'+e(ev.start||'')+(ev.end?'–'+e(ev.end):'')+'</small>':'')+'</div>';
+   h+='<div class="r62-ev" data-eid="'+e(ev.id)+'" data-pinned="'+(ev.pinned?'1':'0')+'" style="top:'+top.toFixed(1)+'px;height:'+hh.toFixed(1)+'px;background:'+e(cl)+';touch-action:none" onclick="if(window.calLastMovedId===\''+e(ev.id)+'\')return;try{openEvent(\''+e(ev.id)+'\')}catch(err){}"><b>'+ (ev.pinned?'🔒 ':'') + e(ev.title||'Событие') + (ev.reminders&&ev.reminders.length?' 🔔'+ev.reminders.length:'')+'</b>'+(hh>34?'<small>'+e(ev.start||'')+(ev.end?'–'+e(ev.end):'')+'</small>':'')+'</div>';
   });
   h+='</div>';
  });
@@ -5246,10 +5257,22 @@ views.calendar=function(root){
  else if(mode==='year')h+=renderCalYear(date);
  else h+=renderCalGrid(days);
  h+='</div>';
- h+='<button type="button" class="r62-fab" aria-label="Создать событие" title="Создать событие" onclick="if(typeof v61EventAdd===\'function\')v61EventAdd();else try{openEvent();}catch(e){}">+</button>';
+ h+='<button type="button" class="r62-fab" aria-label="Создать событие" title="Создать событие" onclick="openEvent(null,todayISO(),\'09:00\')">+</button>';
  root.innerHTML=h;
+ setTimeout(function(){
+  try{
+   root.querySelectorAll('.r62-ev').forEach(function(blk){
+    var eid=blk.getAttribute('data-eid'); if(!eid) return;
+    blk.style.touchAction='none';
+    blk.addEventListener('pointerdown',function(e){
+     var ev=(S.events||[]).find(function(x){return x.id===eid;});
+     if(ev && typeof calDragStart==='function') calDragStart(e,ev,blk);
+    });
+   });
+  }catch(err){}
+ },0);
 };
-
+ 
 /* ---------- KANBAN GOALS ---------- */
 var KCOLS=[['planned','Бэклог','#f87171'],['inprogress','На контроле','#ef4444'],['week','На неделе','#fbbf24'],['today','Сегодня','#3b82f6'],['done','Готово','#22c55e']];
 function kbSet(k,v){try{if(k==='proj')S.r62KbProj=v;else if(k==='prio')S.r62KbPrio=v;else if(k==='status')S.r62KbStatus=v;else if(k==='q')S.r62KbQ=v;else if(k==='only')S.r62KbOnly=!!v;save();render();}catch(err){}}
