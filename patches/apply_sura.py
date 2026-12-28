@@ -336,6 +336,28 @@ if _NLC_OLD in s:
 else:
     print("MISSING: nowline cond", file=sys.stderr)
 
+
+# === 28.12.2026, 22:10: перенос событий мышью без задержки; перенос из полосы «весь день» в сетку на cal-col ===
+_A1 = "if(!calTaskDrag.active){if(calTaskDrag.holdTimer){clearTimeout(calTaskDrag.holdTimer);calTaskDrag.holdTimer=null;}calTaskDrag.cancelled=true;return;}"
+_B1 = "if(!calTaskDrag.active){if(calTaskDrag.holdTimer){clearTimeout(calTaskDrag.holdTimer);calTaskDrag.holdTimer=null;}calTaskDrag.active=true;}"
+if _A1 in s: s = s.replace(_A1, _B1)
+else: print("MISSING: task active", file=sys.stderr)
+
+_A2 = "if(!calDrag.active){if(calDrag.holdTimer){clearTimeout(calDrag.holdTimer);calDrag.holdTimer=null;}calDrag.cancelled=true;return;}"
+_B2 = "if(!calDrag.active){if(calDrag.holdTimer){clearTimeout(calDrag.holdTimer);calDrag.holdTimer=null;}calDrag.active=true;}"
+if _A2 in s: s = s.replace(_A2, _B2)
+else: print("MISSING: drag active", file=sys.stderr)
+
+_A3 = "document.querySelectorAll('.r62-col').forEach(c=>c.style.outline='');\n  const cols=Array.from(document.querySelectorAll('.r62-col'));"
+_B3 = "document.querySelectorAll('.r62-col,.cal-col').forEach(c=>c.style.outline='');\n  const cols=Array.from(document.querySelectorAll('.r62-col,.cal-col'));"
+if _A3 in s: s = s.replace(_A3, _B3)
+else: print("MISSING: cols", file=sys.stderr)
+
+_A4 = "const isR62=true;const pxPerMin=44/60;\n   const hEl=document.querySelector('.r62-hours');const first=hEl&&hEl.firstElementChild?hEl.firstElementChild.textContent:'';const mm=first.match(/(\\d{1,2}):/);const baseMin=mm?(+mm[1])*60:0;"
+_B4 = "const isR62=col.classList.contains('r62-col');const pxPerMin=isR62?(44/60):1;\n   let baseMin=0;if(isR62){const hEl=document.querySelector('.r62-hours');const first=hEl&&hEl.firstElementChild?hEl.firstElementChild.textContent:'';const mm=first.match(/(\\d{1,2}):/);if(mm)baseMin=(+mm[1])*60;}"
+if _A4 in s: s = s.replace(_A4, _B4)
+else: print("MISSING: pxpermin", file=sys.stderr)
+
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
 
