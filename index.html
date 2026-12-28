@@ -4637,6 +4637,16 @@ views.profile=function(root){
  else team.slice(0,4).forEach(function(t){h+='<div class="r61-row"><span class="r61-mini-ava" style="width:28px;height:28px;font-size:10px">'+e(initials(t.name||'U'))+'</span><div style="min-width:0;flex:1"><div class="t">'+e(t.name||'Участник')+'</div><div class="s">'+e(t.role||'Команда')+'</div></div></div>';});
  h+='</div>';
  h+='<div class="ref-card"><a class="ref-link-card" href="#/settings"><span>Настройки и интеграции</span><small>Календари, уведомления, AI-ключ, тема</small></a></div>';
+ (function(){
+  var evs=(S.events||[]).filter(function(e){return !e.allDay;});
+  var bySphere={};var total=0;
+  evs.forEach(function(e){if(!e.start||!e.end)return;var mins=minOf(e.end)-minOf(e.start);if(mins<=0)return;var sp=e.project||(e.tags&&e.tags.length?e.tags[0]:'Без сферы')||'Без сферы';bySphere[sp]=(bySphere[sp]||0)+mins;total+=mins;});
+  h+='<div class="ref-card"><div class="ref-card-title" style="margin-bottom:4px"><span class="rci">⏱</span>Расписание по сферам</div>';
+  h+='<div class="ref-hint">Всего: '+Math.round(total/60*10)/10+' ч</div>';
+  Object.keys(bySphere).sort(function(a,b){return bySphere[b]-bySphere[a];}).forEach(function(sp){var pc=total?Math.round(bySphere[sp]/total*100):0;h+='<div class="r61-barline"><span class="t">'+e(sp)+'</span><span class="b"><i style="width:'+pc+'%"></i></span><span class="v">'+Math.round(bySphere[sp]/60*10)/10+' ч · '+pc+'%</span></div>';});
+  if(!Object.keys(bySphere).length)h+='<div class="ref-hint">Нет событий со временем</div>';
+  h+='</div>';
+ })();
  h+='</div>';root.innerHTML=h;
 };
 function v61EditProfile(){
