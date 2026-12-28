@@ -1996,7 +1996,8 @@ function calPointerUp(e){
  const pre={date:calDrag.origDate,start:calDrag.origStart,end:calDrag.origEnd};
  try{calDrag.blk.releasePointerCapture(calDrag.pointerId);}catch(err){}
  const dropEl=document.elementFromPoint(e.clientX,e.clientY);
- const inAllDay=!!(dropEl && dropEl.closest && dropEl.closest('.r62-allday'));
+ const bodyEl=document.querySelector('.r62-body');
+ const inAllDay=!!(dropEl && dropEl.closest && dropEl.closest('.r62-allday')) || !!(bodyEl && e.clientY < bodyEl.getBoundingClientRect().top);
  if(ev&&moved && inAllDay){
   ev.allDay=true; ev.start='00:00'; ev.end='23:59';
   logFeed('Событие без времени: '+ev.title,'');
