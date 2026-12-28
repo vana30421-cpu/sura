@@ -311,6 +311,15 @@ if _PN_OLD in s:
 else:
     print("MISSING: pinned", file=sys.stderr)
 
+
+# === 28.12.2026, 22:02: линия текущего времени поверх всех событий ===
+_NL_OLD = ".nowline{position:absolute;left:0;right:0;height:2px;background:#f59e0b;z-index:5;pointer-events:none}"
+_NL_NEW = ".nowline{position:absolute;left:0;right:0;height:2px;background:#f59e0b;z-index:9999;pointer-events:none;box-shadow:0 0 8px rgba(245,158,11,.9)} .nowline span{z-index:9999}"
+if _NL_OLD in s:
+    s = s.replace(_NL_OLD, _NL_NEW, 1)
+else:
+    print("MISSING: nowline css", file=sys.stderr)
+
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
 
