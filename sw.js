@@ -1,4 +1,4 @@
-const CACHE =  'sura-v76';
+const CACHE =  'sura-v77';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-sun-192.png', './icon-sun-512.png', './apple-touch-sun.png'];
 
 self.addEventListener('install', e => {
@@ -32,4 +32,22 @@ self.addEventListener('fetch', e => {
       return r;
     }))
   );
+});
+
+
+self.addEventListener('push', e => {
+  let data={};
+  try{ data=e.data?e.data.json():{}; }catch(err){ data={title:'Sura',body:e.data?e.data.text():''}; }
+  const title=data.title||'Sura';
+  const opts={body:data.body||'',icon:data.icon||'./icon-sun-192.png',badge:data.badge||'./icon-sun-192.png',tag:data.tag||'sura',data:data.url?{url:data.url}:{},renotify:true};
+  e.waitUntil(self.registration.showNotification(title,opts));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url=(e.notification.data&&e.notification.data.url)||'./';
+  e.waitUntil(clients.matchAll({type:'window'}).then(list=>{
+    for(const c of list){ if(c.url.includes(url) && 'focus' in c) return c.focus(); }
+    if(clients.openWindow) return clients.openWindow(url);
+  }));
 });

@@ -5167,6 +5167,59 @@ try{mountSidebar();mountBottom();syncSidebar();}catch(err){}
 try{render();}catch(err){}
 })();
 
+// ---- Web Push + offline queue (v77) ----
+const VAPID_PUBLIC_KEY='BJdXQsGMMvZmrpjtsG16SPuQSu2QRFApTtAxKBAShQCYYQyZY9QubmhD_azQKxY1c841W9S1b3pmTr9_aHaAaIU';
+function pushServer(){ return (S.settings&&S.settings.pushServer)||''; }
+function urlBase64ToUint8Array(b64){ const pad='='.repeat((4-b64.length%4)%4); const b=atob((b64+pad).replace(/-/g,'+').replace(/_/g,'/')); const out=new Uint8Array(b.length); for(let i=0;i<b.length;i++) out[i]=b.charCodeAt(i); return out; }
+async function pushSubscribe(){
+  try{
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)){ toast('Push не поддерживается'); return; }
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub){ sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)}); }
+    const srv=pushServer();
+    if(srv){ await fetch(srv+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub,events:(S.events||[]).filter(e=>e.reminders&&e.reminders.length)}}); }
+    try{ toast('Подписка на уведомления включена'); }catch(e){}
+    return sub;
+  }catch(err){ try{toast('Ошибка подписки: '+err.message);}catch(e){} }
+}
+async function pushUnsubscribe(){
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription();
+    if(sub){ const srv=pushServer(); if(srv) await fetch(srv+'/unsubscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})}); await sub.unsubscribe(); }
+    try{toast('Подписка отключена');}catch(e){}
+  }catch(err){}
+}
+async function pushSyncEvents(){
+  const srv=pushServer(); if(!srv) return;
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription();
+    if(!sub) return;
+    await fetch(srv+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint,events:(S.events||[]).filter(e=>e.reminders&&e.reminders.length)}}});
+  }catch(err){}
+}
+// offline queue
+function offlineQueue(){ try{ return JSON.parse(localStorage.getItem('sura_offline_queue')||'[]'); }catch(e){ return []; } }
+function queueOfflineChange(ch){ const q=offlineQueue(); q.push(ch); localStorage.setItem('sura_offline_queue',JSON.stringify(q)); }
+async function flushOfflineQueue(){
+  if(!navigator.onLine) return;
+  const q=offlineQueue(); if(!q.length) return;
+  const srv=pushServer(); if(!srv) { localStorage.removeItem('sura_offline_queue'); return; }
+  try{
+    for(const ch of q){
+      await fetch(srv+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(ch)});
+    }
+    localStorage.removeItem('sura_offline_queue');
+    try{toast('Офлайн-изменения синхронизированы');}catch(e){}
+  }catch(err){}
+}
+window.addEventListener('online',flushOfflineQueue);
+// auto-sync on save hook: wrap save
+const _origSave=window.save;
+window.save=function(){ if(typeof _origSave==='function') _origSave(); if(!navigator.onLine){ queueOfflineChange({type:'state',ts:Date.now()}); } else { pushSyncEvents(); } };
+
 </script>
 <script id="refScript62">
 /* ===== SURA v62: Calendar (Focal 1:1) + Kanban goals ===== */
