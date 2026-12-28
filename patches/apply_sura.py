@@ -268,7 +268,7 @@ else:
     print("MISSING: push syntax", file=sys.stderr)
 
 _DEL_OLD = "openModal({title:e?'Редактировать событие':'Новое событие',body,onSubmit:f=>{"
-_DEL_NEW = "if(e){body+='<div style=\"margin-top:12px\"><button type=\"button\" class=\"btn sm\" onclick=\"deleteEvent(\\''+e.id+'\\')\">Удалить событие</button></div>';}\n openModal({title:e?'Редактировать событие':'Новое событие',body,onSubmit:f=>{"
+_DEL_NEW = "openModal({title:e?'Редактировать событие':'Новое событие',body:body+(e?'<div style=\"margin-top:12px\"><button type=\"button\" class=\"btn sm\" onclick=\"deleteEvent(\\''+e.id+'\\')\">Удалить событие</button></div>':''),onSubmit:f=>{"
 if _DEL_OLD in s:
     s = s.replace(_DEL_OLD, _DEL_NEW, 1)
 else:
