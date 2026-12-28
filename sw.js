@@ -1,4 +1,4 @@
-const CACHE =  'sura-v82';
+const CACHE =  'sura-v83';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-sun-192.png', './icon-sun-512.png', './apple-touch-sun.png'];
 
 self.addEventListener('install', e => {

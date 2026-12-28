@@ -290,6 +290,27 @@ if _PUSH2_BAD in s:
     s = s.replace(_PUSH2_BAD, _PUSH2_OK)
 else:
     print("MISSING: push2 syntax", file=sys.stderr)
+
+# === 28.12.2026, 21:58: событие сохранялось как «весь день» (00:00-23:59) из-за f.allDay; дата «плюса» = просматриваемый день ===
+if "openEvent(null,todayISO()" in s:
+    s = s.replace("openEvent(null,todayISO()", "openEvent(null,(S.calDate||todayISO())")
+else:
+    print("MISSING: plus date all", file=sys.stderr)
+
+_AL_OLD = "allDay=!!f.allDay;"
+_AL_NEW = "allDay=!!(f.allDay&&f.allDay.checked);"
+if _AL_OLD in s:
+    s = s.replace(_AL_OLD, _AL_NEW)
+else:
+    print("MISSING: allDay", file=sys.stderr)
+
+_PN_OLD = "pinned:!!f.pinned"
+_PN_NEW = "pinned:!!(f.pinned&&f.pinned.checked)"
+if _PN_OLD in s:
+    s = s.replace(_PN_OLD, _PN_NEW)
+else:
+    print("MISSING: pinned", file=sys.stderr)
+
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
 
