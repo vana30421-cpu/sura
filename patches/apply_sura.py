@@ -320,6 +320,22 @@ if _NL_OLD in s:
 else:
     print("MISSING: nowline css", file=sys.stderr)
 
+
+# === 28.12.2026, 22:07: полоска текущего времени красная и всегда видна на колонке сегодня ===
+_NL2_OLD = ".nowline{position:absolute;left:0;right:0;height:2px;background:#f59e0b;z-index:9999;pointer-events:none;box-shadow:0 0 8px rgba(245,158,11,.9)} .nowline span{z-index:9999}"
+_NL2_NEW = ".nowline{position:absolute;left:0;right:0;height:3px;background:#ef4444;z-index:9999;pointer-events:none;box-shadow:0 0 10px rgba(239,68,68,.95)} .nowline span{z-index:9999;background:#ef4444;color:#fff;left:4px;top:-10px}"
+if _NL2_OLD in s:
+    s = s.replace(_NL2_OLD, _NL2_NEW, 1)
+else:
+    print("MISSING: nowline red", file=sys.stderr)
+
+_NLC_OLD = "if(m>=0&&m<=1350){const line=document.createElement('div');line.className='nowline';line.style.top=m+'px';line.innerHTML='<span>'+hm(m)+'</span>';col.appendChild(line)}"
+_NLC_NEW = "if(m>=0){const line=document.createElement('div');line.className='nowline';line.style.top=Math.min(m,1344)+'px';line.innerHTML='<span>'+hm(m)+'</span>';col.appendChild(line)}"
+if _NLC_OLD in s:
+    s = s.replace(_NLC_OLD, _NLC_NEW, 1)
+else:
+    print("MISSING: nowline cond", file=sys.stderr)
+
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
 
