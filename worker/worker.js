@@ -137,7 +137,7 @@ export default {
         const body=await request.json();
         const sub=body.subscription;
         if(!sub || !sub.endpoint) return json({ok:false,error:'no subscription'});
-        await env.SUBS.put('sub:'+sub.endpoint, JSON.stringify({subscription:sub, events:body.events||[], sent:{}, ts:Date.now()}));
+        await env.SUBS.put('sub:'+sub.endpoint, JSON.stringify({subscription:sub, events:body.events||[], tasks:body.tasks||[], sent:{}, ts:Date.now()}));
         return json({ok:true});
       }
       if(request.method==='POST' && url.pathname==='/unsubscribe'){
@@ -152,11 +152,23 @@ export default {
           const existing=await env.SUBS.get(key);
           let obj = existing? JSON.parse(existing) : {subscription:null, sent:{}};
           if(body.events) obj.events=body.events;
+          if(body.tasks) obj.tasks=body.tasks;
           if(body.subscription) obj.subscription=body.subscription;
           obj.sent={};
           if(obj.subscription) await env.SUBS.put(key, JSON.stringify(obj));
         }
         return json({ok:true});
+      }
+      if(request.method==='GET' && url.pathname==='/data'){
+        const list=await env.SUBS.list({prefix:'sub:'});
+        const events=[]; const tasks=[]; const seenE=new Set(); const seenT=new Set();
+        for(const k of list.keys){
+          const raw=await env.SUBS.get(k.name); if(!raw) continue;
+          let obj; try{ obj=JSON.parse(raw); }catch(e){ continue; }
+          for(const ev of (obj.events||[])){ const key=(ev.id||'')+'|'+(ev.title||'')+'|'+(ev.date||''); if(seenE.has(key)) continue; seenE.add(key); events.push(ev); }
+          for(const tk of (obj.tasks||[])){ const key=(tk.id||'')+'|'+(tk.title||tk.name||''); if(seenT.has(key)) continue; seenT.add(key); tasks.push(tk); }
+        }
+        return json({ok:true, events, tasks, updated_at:Date.now()});
       }
       if(request.method==='GET' && url.pathname==='/health') return json({ok:true, ts:Date.now()});
       if((request.method==='GET'||request.method==='POST') && url.pathname==='/tick'){ const r=await runReminders(env, Date.now()); return json({ok:true, ...r}); }
@@ -179,3 +191,4 @@ export default {
     console.log('cron', JSON.stringify(r));
   }
 };
+
