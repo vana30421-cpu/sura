@@ -216,6 +216,19 @@ if _AUTO_OLD in s:
 else:
     print("MISSING: push auto", file=sys.stderr)
 
+
+# === 28.12.2026: вычистить демо-данные из emptyState (Маргулан, Айгерим, демо-цели) ===
+try:
+    sys.path.insert(0, 'patches')
+    from strip_demo import strip_demo_empty_state
+    s = strip_demo_empty_state(s)
+    from strip_demo import disable_demo_functions
+    s = disable_demo_functions(s)
+    from strip_demo import strip_personal
+    s = strip_personal(s)
+except Exception as _e:
+    print("strip_demo failed:", _e, file=sys.stderr)
+
 open(path, 'w', encoding='utf-8').write(s)
 print("done")
 
