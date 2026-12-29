@@ -1339,7 +1339,7 @@ function markHabit(id,type){
  }else if(type==='undo'){delete h.history[t];if(h.failNotes)delete h.failNotes[t];logFeed('Отметка отменена: '+h.name,'↩')}
  save();render()
 }
-function archiveHabit(id){const h=S.habits.find(x=>x.id===id);if(!h)return;h.archived=!h.archived;logFeed((h.archived?'В архив: ':'Восстановлено: ')+h.name,'');save();render()}
+function archiveHabit(id){const h=S.habits.find(x=>x.id===id);if(!h)return;h.archived=!h.archived;if(h.archived)h.archivedAt=todayISO();else delete h.archivedAt;logFeed((h.archived?'В архив: ':'Восстановлено: ')+h.name,'');save();render()}
 function deleteHabit(id){if(!confirm('Удалить привычку?'))return;const h=S.habits.find(x=>x.id===id);S.habits=S.habits.filter(x=>x.id!==id);logFeed('Удалена привычка: '+(h?h.name:''),'');save();render()}
 function openHabit(id){
  const h=id?S.habits.find(x=>x.id===id):null;
@@ -2453,19 +2453,20 @@ let archiveFilter='all';
 views.archive=(root)=>{
  let html='<div class="page-head"><div><h1 class="page-title">Архив</h1></div></div>';
  html+='<div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap">';
- ['all','habits','goals','events'].forEach(t=>{
-   const L={all:'Все',habits:'Привычки',goals:'Цели',events:'События'}[t];
+ ['all','habits','goals','events','notes'].forEach(t=>{
+   const L={all:'Все',habits:'Привычки',goals:'Цели',events:'События',notes:'Заметки'}[t];
    html+='<button class="btn sm'+(archiveFilter===t?' primary':'')+'" onclick="archiveFilter=\''+t+'\';render()">'+L+'</button>';
  });
  html+='</div>';
  const showHabits=archiveFilter==='all'||archiveFilter==='habits';
  const showGoals=archiveFilter==='all'||archiveFilter==='goals';
  const showEvents=archiveFilter==='all'||archiveFilter==='events';
+ const showNotes=archiveFilter==='all'||archiveFilter==='notes';
  if(showHabits){
   const ah=S.habits.filter(h=>h.archived);
   html+='<h3 style="font-size:15px;margin:0 0 8px">Привычки в архиве</h3>';
   if(ah.length===0)html+=emptyBox('','В архиве пусто','Сюда попадают привычки, которые вы отправите в архив.','+ Привычка','openHabit()');
-  ah.forEach(h=>{html+='<div class="card" style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="font-size:20px">'+esc(h.emoji)+'</span><div style="flex:1;font-weight:600">'+esc(h.name)+'</div><button class="btn sm" onclick="archiveHabit(\''+h.id+'\')">Восстановить</button><button class="btn sm danger" onclick="deleteHabit(\''+h.id+'\')"></button></div>'});
+  ah.forEach(h=>{html+='<div class="card" style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><span style="font-size:20px">'+esc(h.emoji)+'</span><div style="flex:1"><div style="font-weight:600">'+esc(h.name)+'</div><div style="font-size:12px;color:var(--muted)">В архиве с '+(h.archivedAt?fmtDate(h.archivedAt):'—')+'</div></div><button class="btn sm" onclick="archiveHabit(\''+h.id+'\')">Вернуть</button><button class="btn sm danger" onclick="deleteHabit(\''+h.id+'\')"></button></div>'});
  }
  if(showGoals){
   const doneGoals=S.goals.filter(g=>g.done);
@@ -2478,6 +2479,12 @@ views.archive=(root)=>{
   html+='<h3 style="font-size:15px;margin:14px 0 8px">Отменённые события</h3>';
   if(canceled.length===0)html+=emptyBox('','Отменённых событий нет','Отменённые события будут храниться здесь.','К событиям','location.hash=\'#/events\'');
   canceled.forEach(e=>{html+='<div class="card" style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="flex:1;text-decoration:line-through;color:var(--muted)">'+esc(e.title)+'</div><button class="btn sm danger" onclick="deleteEvent(\''+e.id+'\')"></button></div>'});
+ }
+ if(showNotes){
+  const an=(S.notes||[]).filter(n=>n.archived);
+  html+='<h3 style="font-size:15px;margin:14px 0 8px">Архив заметок</h3>';
+  if(an.length===0)html+=emptyBox('','Архив заметок пуст','Здесь появятся заметки, отправленные в архив.','К заметкам','location.hash=\'#/ai\'');
+  an.forEach(n=>{html+='<div class="card" style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div style="flex:1"><div style="font-weight:600">'+esc(n.title||'Заметка')+'</div><div style="font-size:12px;color:var(--muted)">В архиве с '+(n.archivedAt||'—')+'</div></div><button class="btn sm" onclick="archiveNote(\''+n.id+'\')">Вернуть</button><button class="btn sm danger" onclick="deleteNote(\''+n.id+'\')"></button></div>'});
  }
  root.innerHTML=html;
 };
@@ -2838,8 +2845,9 @@ function aiToolSummary(kind,answers){
 }
 function saveNote(kind,title,text){S.notes.unshift({id:uid(),tool:kind,title,text,date:todayISO(),created:Date.now()});if(S.notes.length>100)S.notes.length=100;save()}
 function deleteNote(id){if(!confirm('Удалить заметку?'))return;S.notes=S.notes.filter(n=>n.id!==id);save();render()}
+function archiveNote(id){const n=(S.notes||[]).find(x=>x.id===id);if(!n)return;n.archived=!n.archived;if(n.archived)n.archivedAt=todayISO();else delete n.archivedAt;save();render()}
 function highlightMatch(text,q){const s=String(text||'');const qq=String(q||'').trim();if(!qq)return esc(s);const re=new RegExp('('+qq.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');return esc(s).replace(re,'<mark>$1</mark>');}
-function filterNotes(){const q=String(S.notesQuery||'').trim().toLowerCase();const list=q?S.notes.filter(n=>{const hay=[n.title,n.text,n.tool].concat(Array.isArray(n.tags)?n.tags:[]).join(' ').toLowerCase();return hay.includes(q)}):S.notes;const box=document.getElementById('notesList');if(!box)return;if(!S.notes.length){box.innerHTML='<div style="color:var(--muted);font-size:13px">Пока пусто. Пройдите один из инструментов — итог сохранится здесь.</div>';return;}if(!list.length){box.innerHTML='<div style="color:var(--muted);font-size:13px">Ничего не найдено.</div>';return;}box.innerHTML=list.slice(0,20).map(n=>'<div class="toolnote"><div class="tool-head"><b style="font-size:13.5px">'+highlightMatch(n.title,S.notesQuery)+'</b><button class="icon-btn" style="padding:3px 7px" onclick="deleteNote(\''+n.id+'\')" title="Удалить заметку" aria-label="Удалить заметку">×</button></div><pre>'+highlightMatch(n.text,S.notesQuery)+'</pre></div>').join('');}
+function filterNotes(){const q=String(S.notesQuery||'').trim().toLowerCase();const list=q?S.notes.filter(n=>{const hay=[n.title,n.text,n.tool].concat(Array.isArray(n.tags)?n.tags:[]).join(' ').toLowerCase();return hay.includes(q)}):S.notes;const box=document.getElementById('notesList');if(!box)return;if(!S.notes.length){box.innerHTML='<div style="color:var(--muted);font-size:13px">Пока пусто. Пройдите один из инструментов — итог сохранится здесь.</div>';return;}if(!list.length){box.innerHTML='<div style="color:var(--muted);font-size:13px">Ничего не найдено.</div>';return;}box.innerHTML=list.slice(0,20).map(n=>'<div class="toolnote"><div class="tool-head"><b style="font-size:13.5px">'+highlightMatch(n.title,S.notesQuery)+'</b><button class="icon-btn" style="padding:3px 7px" onclick="archiveNote(\''+n.id+'\')" title="В архив" aria-label="В архив">📦</button><button class="icon-btn" style="padding:3px 7px" onclick="deleteNote(\''+n.id+'\')" title="Удалить заметку" aria-label="Удалить заметку">×</button></div><pre>'+highlightMatch(n.text,S.notesQuery)+'</pre></div>').join('');}
 function runAiTool(text){
  const t=S.chat.tool;if(!t||!t.active||!AI_TOOLS[t.kind])return null;
  const raw=String(text||'').trim();
@@ -2868,7 +2876,7 @@ views.ai=(root)=>{
  html+='<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px;font-size:16px"> Заметки инструментов</h3>';
  html+='<div style="margin-bottom:8px"><input id="notesSearch" type="search" placeholder="Поиск по заметкам" value="'+esc(S.notesQuery||'')+'" oninput="S.notesQuery=this.value;save();filterNotes()" style="width:100%"></div>';
  html+='<div id="notesList"></div>';
- function _renderNotesList(){const q=String(S.notesQuery||'').trim().toLowerCase();const list=q?S.notes.filter(n=>{const hay=[n.title,n.text,n.tool].concat(Array.isArray(n.tags)?n.tags:[]).join(' ').toLowerCase();return hay.includes(q)}):S.notes;const box=document.getElementById('notesList');if(!box)return;if(!S.notes.length){box.innerHTML='<div style="color:var(--muted);font-size:13px">Пока пусто. Пройдите один из инструментов — итог сохранится здесь.</div>';return;}if(!list.length){box.innerHTML='<div style="color:var(--muted);font-size:13px">Ничего не найдено.</div>';return;}box.innerHTML=list.slice(0,20).map(n=>'<div class="toolnote"><div class="tool-head"><b style="font-size:13.5px">'+highlightMatch(n.title,S.notesQuery)+'</b><button class="icon-btn" style="padding:3px 7px" onclick="deleteNote(\''+n.id+'\')" title="Удалить заметку" aria-label="Удалить заметку">×</button></div><pre>'+highlightMatch(n.text,S.notesQuery)+'</pre></div>').join('');}
+ function _renderNotesList(){const q=String(S.notesQuery||'').trim().toLowerCase();const list=q?S.notes.filter(n=>{const hay=[n.title,n.text,n.tool].concat(Array.isArray(n.tags)?n.tags:[]).join(' ').toLowerCase();return hay.includes(q)}):S.notes;const box=document.getElementById('notesList');if(!box)return;if(!S.notes.length){box.innerHTML='<div style="color:var(--muted);font-size:13px">Пока пусто. Пройдите один из инструментов — итог сохранится здесь.</div>';return;}if(!list.length){box.innerHTML='<div style="color:var(--muted);font-size:13px">Ничего не найдено.</div>';return;}box.innerHTML=list.slice(0,20).map(n=>'<div class="toolnote"><div class="tool-head"><b style="font-size:13.5px">'+highlightMatch(n.title,S.notesQuery)+'</b><button class="icon-btn" style="padding:3px 7px" onclick="archiveNote(\''+n.id+'\')" title="В архив" aria-label="В архив">📦</button><button class="icon-btn" style="padding:3px 7px" onclick="deleteNote(\''+n.id+'\')" title="Удалить заметку" aria-label="Удалить заметку">×</button></div><pre>'+highlightMatch(n.text,S.notesQuery)+'</pre></div>').join('');}
  _renderNotesList();
  html+='</div>';
  root.innerHTML=html;
@@ -4693,7 +4701,7 @@ function h61Note(id,val){
  try{var h=(S.habits||[]).filter(function(x){return x.id===id;})[0];if(!h)return;h.failNotes=h.failNotes||{};h.failNotes[h61Sel()]=String(val||'');save();}catch(err){}
 }
 function h61Archive(id){
- try{var h=(S.habits||[]).filter(function(x){return x.id===id;})[0];if(!h)return;h.archived=!h.archived;save();try{toast(h.archived?'В архиве':'Возвращена');}catch(err){}render();}catch(err){}
+ try{var h=(S.habits||[]).filter(function(x){return x.id===id;})[0];if(!h)return;h.archived=!h.archived;if(h.archived)h.archivedAt=todayISO();else delete h.archivedAt;save();try{toast(h.archived?'В архиве':'Возвращена');}catch(err){}render();}catch(err){}
 }
 function h61Delete(id){
  try{if(typeof confirm==='function'&&!confirm('Удалить привычку?'))return;S.habits=(S.habits||[]).filter(function(x){return x.id!==id;});save();render();}catch(err){}
@@ -4793,7 +4801,7 @@ views.habits=function(root){
  h+='<div class="ref-qlist">'+['Сколько раз в неделю у меня тренировки и йога?','Где анализ внедрения моих привычек?','Какие у меня привычки?','Статистика привычек за месяц','Что такое петля привычки?'].map(function(q){return '<button type="button" class="ref-qbtn" onclick="v61HabitAsk(\''+e(q).replace(/'/g,"\\'")+'\')">'+e(q)+'</button>';}).join('')+'</div>';
  h+='<div class="ref-ai-inputrow"><input id="v61HabChatIn" placeholder="Спросите о встречах или создайте нов…" onkeydown="if(event.key===\'Enter\'){event.preventDefault();v61HabitSend()}"><button type="button" class="ref-send" onclick="v61HabitSend()" aria-label="Отправить">'+sv('chevR',14)+'</button></div></div>';
  h+='<div class="r61-sec-head" style="margin-top:14px"><span>Архив</span><span class="cnt">'+arch.length+'</span></div>';
- if(arch.length){h+=arch.map(function(x){return '<div class="r61-row"><span class="ico">'+e(x.emoji||'📦')+'</span><div style="min-width:0;flex:1"><div class="t">'+e(x.name||'')+'</div><div class="s">в архиве</div></div><button type="button" class="r61-btn sm ghost" onclick="v61HabitArchive(\''+e(x.id)+'\')">Вернуть</button></div>';}).join('');}
+ if(arch.length){h+=arch.map(function(x){return '<div class="r61-row"><span class="ico">'+e(x.emoji||'📦')+'</span><div style="min-width:0;flex:1"><div class="t">'+e(x.name||'')+'</div><div class="s">в архиве с '+(x.archivedAt?x.archivedAt:'—')+'</div></div><button type="button" class="r61-btn sm ghost" onclick="v61HabitArchive(\''+e(x.id)+'\')">Вернуть</button></div>';}).join('');}
  else h+='<div class="ref-hint">Архив пуст.</div>';
  h+='</div>';root.innerHTML=h;
  function wideCells(days,ws,x,sel){var out2='';for(var i=0;i<7;i++){var di=ad(ws,i);var dd=D0(di);var stv=(x.history||{})[di]||'';var cls=stv==='done'?'done':stv==='fail'?'fail':stv==='partial'?'partial':'';if(days.indexOf(wdIx(di))<0)cls+=' off';if(di===sel)cls+=' sel';out2+='<div class="ref-hday'+cls+'" onclick="v61HabitDay(\''+di+'\')"><span>'+MS[wdIx(di)]+'</span><i></i></div>';}return out2;}
