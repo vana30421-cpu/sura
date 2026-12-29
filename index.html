@@ -4810,6 +4810,14 @@ views.habits=function(root){
   h+='</div>';
  });
  if(!hs.length)h+='<div class="ref-card"><div class="ref-hint">Привычек пока нет. Нажмите «+ Добавить привычку», чтобы начать.</div></div>';
+ h+='<div class="ref-card" style="padding:10px 12px;margin-bottom:10px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">Статистика за неделю</div>';
+ wd7.forEach(function(di){
+  var planned=hs.filter(function(h){var days=Array.isArray(h.days)?h.days:[];return !days.length||days.indexOf(wdIx(di))>=0;}).length;
+  var done=hs.filter(function(h){var days=Array.isArray(h.days)?h.days:[];return (!days.length||days.indexOf(wdIx(di))>=0)&&((h.history||{})[di]==='done');}).length;
+  var pct=planned?Math.round(done/planned*100):0;
+  h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><div style="width:28px;font-size:11px">'+e(MS[wdIx(di)])+'</div><div style="flex:1"><div class="ref-progress"><i style="display:block;width:'+pct+'%"></i></div></div><div style="font-size:11px;width:42px;text-align:right">'+done+'/'+planned+'</div></div>';
+ });
+ h+='</div>';
  // AI panel
  h+='<div class="ref-ai-panel"><div class="ref-ai-head"><span class="ref-avatar-dot" style="width:22px;height:22px;border-radius:7px;display:inline-grid;place-items:center;background:rgba(108,123,255,.18);color:#a5b0ff">'+sv('ai',13)+'</span>ИИ-ассистент</div>';
  h+='<div class="ref-ai-msgs" id="v61HabMsgs">'+ (function(){var m=[{role:'ai',text:'Привет! Спросите меня о календаре, задачах и целях — или создайте событие прямо здесь.'}];H61.chat.forEach(function(x){m.push(x);});return m.map(function(x){return '<div class="'+(x.role==='user'?'ref-bubble-user':'ref-bubble-ai')+'">'+e(x.text)+'</div>';}).join('');})() +'</div>';
