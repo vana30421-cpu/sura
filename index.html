@@ -5214,7 +5214,7 @@ async function pushSubscribe(){
     let sub=await reg.pushManager.getSubscription();
     if(!sub){ sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)}); }
     const srv=pushServer();
-    if(srv){ await fetch(srv+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub,events:(S.events||[]).filter(e=>e.reminders&&e.reminders.length),tasks:(S.goals||[]).map(g=>({id:g.id,title:g.title,project:g.project||g.space||'',done:!!g.done}))}); }
+    if(srv){ await fetch(srv+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub,events:(S.events||[]).filter(e=>e.reminders&&e.reminders.length),tasks:(S.goals||[]).map(g=>({id:g.id,title:g.title,project:g.project||g.space||'',done:!!g.done}))})}); }
     try{ toast('Подписка на уведомления включена'); }catch(e){}
     return sub;
   }catch(err){ try{toast('Ошибка подписки: '+err.message);}catch(e){} }
