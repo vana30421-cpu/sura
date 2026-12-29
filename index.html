@@ -4771,6 +4771,17 @@ views.habits=function(root){
  var weekStart=ad(sel,-wdIx(sel));
  var hs=(S.habits||[]).filter(function(x){return !x.archived;});
  var arch=(S.habits||[]).filter(function(x){return x.archived;});
+ var __now=new Date();var __nowMin=__now.getHours()*60+__now.getMinutes();
+ var __remCandidates=[];
+ (S.habits||[]).forEach(function(x){
+  if(x.archived)return;
+  var days=Array.isArray(x.days)?x.days:[];if(days.length&&days.indexOf(wdIx(sel))<0)return;
+  var times=(Array.isArray(x.reminders)&&x.reminders.length)?x.reminders:[(x.time||'08:00')];
+  times.forEach(function(tm){var parts=String(tm||'').split(':');var mm=(+parts[0]||0)*60+(+parts[1]||0);__remCandidates.push({h:x,mm:mm,tm:tm});});
+ });
+ __remCandidates.sort(function(a,b){return a.mm-b.mm;});
+ var __next=__remCandidates.filter(function(c){return c.mm>=__nowMin;})[0]||__remCandidates[0];
+ var nextRemText=__next?('Ближайшее: '+__next.tm+' — '+(__next.h.emoji||'')+' '+(__next.h.name||'Привычка')):'Напоминаний на сегодня нет.';
  var wd7=[];for(var i=0;i<7;i++)weekStart&&wd7.push(ad(weekStart,i));
  var doneDays=0;hs.forEach(function(x){if((x.history||{})[sel]==='done')doneDays++;});
  var totalH=hs.length;var pct=totalH?Math.round(doneDays/totalH*100):0;
@@ -4779,15 +4790,19 @@ views.habits=function(root){
  var h='<div class="r61-scope">';
  h+='<div class="r61-head"><div><h2>Привычки</h2><p>Норма 3/3 дня · цель на день</p></div><div class="sp"><button type="button" class="r61-btn sm ghost" onclick="location.hash=\'#/heatmap\'" title="Тепловая карта">'+sv('heatmap',13)+'</button><button type="button" class="r61-btn sm ghost" onclick="location.hash=\'#/analytics\'" title="Аналитика">'+sv('analytics',13)+'</button></div></div>';
  h+='<button type="button" class="ref-habit-add" onclick="v61AddHabit()">+ Добавить привычку</button>';
+ h+='<div class="ref-card" style="padding:10px 12px;margin-bottom:10px"><div style="font-size:12px;font-weight:700">Ближайшее напоминание</div><div class="ref-hint" style="margin-top:4px">'+e(nextRemText)+'</div></div>';
  h+='<div class="r61-hab-weeknav"><button type="button" class="ref-ico-btn" onclick="v61HabitWeek(-1)" aria-label="Предыдущая неделя">'+sv('chevL',14)+'</button><div class="rng">'+e(rng)+'</div><button type="button" class="ref-ico-btn" onclick="v61HabitWeek(1)" aria-label="Следующая неделя">'+sv('chevR',14)+'</button></div>';
  h+='<div class="ref-weekstrip">'+wd7.map(function(di){var dd=D0(di);var cl=di===sel?' sel':(di===T0()?' today':'')+(di>T0()?' future':'');return '<div class="ref-wd'+cl+'" onclick="v61HabitDay(\''+di+'\')"><span>'+MD[dd.getDay()].slice(0,2)+'</span><b>'+dd.getDate()+'</b></div>';}).join('')+'</div>';
  h+='<div class="ref-card" style="padding:10px 12px"><div style="display:flex;align-items:center;gap:8px"><div style="font-size:12px;font-weight:700;flex:1">Выполнено '+doneDays+' из '+totalH+'</div><b class="r61-muted">'+pct+'%</b></div><div class="ref-progress"><i style="display:block;width:'+pct+'%"></i></div><div class="ref-hint" style="margin-top:5px">Цель на день: норма '+Math.min(normDays,3)+'/3 дня</div></div>';
  hs.forEach(function(x){
   var cnt=hCount(x,sel),tgt=hTarget(x);var cp=Math.round(cnt/tgt*100);
   var days=(x.days||[0,1,2,3,4,5,6]);
+  var __rts=(Array.isArray(x.reminders)&&x.reminders.length)?x.reminders:[(x.time||'08:00')];
+  var __due=__rts.some(function(tm){var parts=String(tm||'').split(':');var mm=(+parts[0]||0)*60+(+parts[1]||0);return Math.abs(mm-__nowMin)<=15;});
+  var __cardStyle=__due?' style="border:1px solid rgba(251,191,36,.75);box-shadow:0 0 0 2px rgba(251,191,36,.2)"':'';
   var hd='<div class="ref-hdays">'+wideCells(days,weekStart,x,sel)+'</div>';
   var st=(x.history||{})[sel]||'';
-  h+='<div class="ref-habit-card"><div class="ref-habit-head"><div class="ref-habit-dot" style="background:'+e(x.color||'#6c7bff')+'"></div><div style="min-width:0;flex:1"><div class="ref-habit-name">'+e(x.emoji||'')+' '+e(x.name||'Привычка')+'</div><div class="ref-habit-meta">Цель '+tgt+' ч/день'+(x.time?' · '+e(x.time):'')+'</div></div><div class="ref-habit-tools"><button type="button" class="ref-ico-btn" title="В архив" onclick="v61HabitArchive(\''+e(x.id)+'\')">'+sv('book',13)+'</button><button type="button" class="ref-ico-btn" title="Изменить" onclick="v61HabitEdit(\''+e(x.id)+'\')">'+sv('edit',13)+'</button><button type="button" class="ref-ico-btn" title="Удалить" onclick="v61HabitDel(\''+e(x.id)+'\')">'+sv('trash',13)+'</button></div></div>';
+  h+='<div class="ref-habit-card"'+__cardStyle+'><div class="ref-habit-head"><div class="ref-habit-dot" style="background:'+e(x.color||'#6c7bff')+'"></div><div style="min-width:0;flex:1"><div class="ref-habit-name">'+e(x.emoji||'')+' '+e(x.name||'Привычка')+'</div><div class="ref-habit-meta">Цель '+tgt+' ч/день'+(x.time?' · '+e(x.time):'')+' · напоминание '+e(__rts.join(', '))+'</div></div><div class="ref-habit-tools"><button type="button" class="ref-ico-btn" title="В архив" onclick="v61HabitArchive(\''+e(x.id)+'\')">'+sv('book',13)+'</button><button type="button" class="ref-ico-btn" title="Изменить" onclick="v61HabitEdit(\''+e(x.id)+'\')">'+sv('edit',13)+'</button><button type="button" class="ref-ico-btn" title="Удалить" onclick="v61HabitDel(\''+e(x.id)+'\')">'+sv('trash',13)+'</button></div></div>';
   h+='<div class="ref-habit-count">'+cnt+'/'+tgt+' <span style="color:var(--muted)">×</span></div>';
   h+='<div class="ref-habit-controls"><div class="ref-habit-pct">'+cp+'%</div><button type="button" class="ref-habit-ctl" onclick="v61HabitDec(\''+e(x.id)+'\')" aria-label="Минус">−</button><button type="button" class="ref-habit-ctl" onclick="v61HabitInc(\''+e(x.id)+'\')" aria-label="Плюс">+</button><button type="button" class="ref-habit-do" onclick="v61HabitMark(\''+e(x.id)+'\')">✓ Выполнить</button></div>';
   h+=hd;
